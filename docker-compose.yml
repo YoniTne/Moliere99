@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: voltaire_db
+    environment:
+      POSTGRES_USER: superuser
+      POSTGRES_PASSWORD: superpassword
+      POSTGRES_DB: voltaire_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U superuser -d voltaire_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: voltaire_backend
+    ports:
+      - "6543:6543"
+    environment:
+      DATABASE_URL: "postgresql://superuser:superpassword@db:5432/voltaire_db"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: voltaire_frontend
+    ports:
+      - "4321:4321"
+    environment:
+      DATABASE_URL: "postgresql://superuser:superpassword@db:5432/voltaire_db"
+      BETTER_AUTH_SECRET: "secret_tres_long"
+      BETTER_AUTH_URL: "http://localhost:4321"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

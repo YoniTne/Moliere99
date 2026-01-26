@@ -6,3 +6,120 @@ generator client {
 datasource db {
     provider = "postgresql"
 }
+
+model User {
+    id             String    @id @default(cuid())
+    username       String    @unique
+    email          String    @unique
+    password       String?
+    emailVerified  Boolean   @default(false)
+    image          String?
+    createdAt      DateTime  @default(now())
+    updatedAt      DateTime  @updatedAt
+    lastConnection DateTime?
+
+    sessions Session[]
+    accounts Account[]
+
+    stats       PlayerStats?
+    gameHistory GameHistory[]
+
+    @@map("user")
+}
+
+model Session {
+    id        String   @id @default(cuid())
+    expiresAt DateTime
+    token     String   @unique
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    ipAddress String?
+    userAgent String?
+    userId    String
+    user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@map("session")
+}
+
+model Account {
+    id                    String    @id @default(cuid())
+    accountId             String
+    providerId            String
+    userId                String
+    user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+    accessToken           String?
+    refreshToken          String?
+    idToken               String?
+    accessTokenExpiresAt  DateTime?
+    refreshTokenExpiresAt DateTime?
+    scope                 String?
+    password              String?
+    createdAt             DateTime  @default(now())
+    updatedAt             DateTime  @updatedAt
+
+    @@map("account")
+}
+
+model Verification {
+    id         String    @id @default(cuid())
+    identifier String
+    value      String
+    expiresAt  DateTime
+    createdAt  DateTime? @default(now())
+    updatedAt  DateTime? @updatedAt
+
+    @@map("verification")
+}
+
+model PlayerStats {
+    id          String @id @default(cuid())
+    experience  Int    @default(0)
+    elo         Int    @default(1000)
+    timePlayed  Int    @default(0)
+    wins        Int    @default(0)
+    gamesPlayed Int    @default(0)
+    wordPerMin  Int    @default(0)
+    kills       Int    @default(0)
+    deaths      Int    @default(0)
+
+    userId String @unique
+    user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@map("player_stats")
+}
+
+model Games {
+    id        String        @id @default(cuid())
+    mode      String
+    status    String
+    startedAt DateTime      @default(now())
+    endedAt   DateTime?
+    history   GameHistory[]
+
+    @@map("games")
+}
+
+model GameHistory {
+    id    String @id @default(cuid())
+    rank  Int
+    score Int
+
+    gameId String
+    game   Games  @relation(fields: [gameId], references: [id])
+
+    userId String
+    user   User   @relation(fields: [userId], references: [id])
+
+    @@map("game_history")
+}
+
+model Challenge {
+    id          String  @id @default(cuid())
+    content     String  @db.Text
+    answer      String  @db.Text
+    difficulty  Int
+    category    String?
+    explanation String? @db.Text
+
+    @@map("challenge")
+}
