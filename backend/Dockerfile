@@ -1,15 +1,13 @@
 FROM node:lts-alpine
-
 WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
 
-ENV NODE_ENV development
-COPY package.json /app
+ENV DATABASE_URL="postgresql://johndoe:randompassword@localhost:5432/mydb?schema=public"
 
-RUN yarn install
+RUN npx prisma generate
+RUN npm run build
 
-COPY . /app
-
-RUN ls -l /app
 EXPOSE 6543
-
-CMD [ "node", "index.ts" ]
+CMD ["node", "dist/src/server.js"]
