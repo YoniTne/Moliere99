@@ -15,7 +15,6 @@ model User {
     emailVerified  Boolean   @default(false)
     image          String?
     createdAt      DateTime  @default(now())
-    updatedAt      DateTime  @updatedAt
     lastConnection DateTime?
 
     sessions Session[]
@@ -95,6 +94,7 @@ model Games {
     startedAt DateTime      @default(now())
     endedAt   DateTime?
     history   GameHistory[]
+    challenge   Challenge[]
 
     @@map("games")
 }
@@ -120,6 +120,9 @@ model Challenge {
     difficulty  Int
     category    String?
     explanation String? @db.Text
+    
+    gameId String
+    game   Games  @relation(fields: [gameId], references: [id])
 
     @@map("challenge")
 }
