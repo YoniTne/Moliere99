@@ -1,3 +1,12 @@
+generator client {
+    provider   = "prisma-client-js"
+    engineType = "binary"
+}
+
+datasource db {
+    provider = "postgresql"
+}
+
 model UserAccount {
         id Int @id
         AvatarId Int
