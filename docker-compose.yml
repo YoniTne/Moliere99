@@ -50,5 +50,22 @@ services:
       db:
         condition: service_healthy
 
+  prisma-studio:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: voltaire_studio
+    ports:
+      - "51212:51212"
+    environment:
+      DATABASE_URL: "postgresql://superuser:superpassword@db:5432/voltaire_db"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    command: npx prisma studio --browser none --url="postgresql://superuser:superpassword@db:5432/voltaire_db"
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   postgres_data:

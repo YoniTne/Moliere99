@@ -1,63 +1,85 @@
 generator client {
-    provider   = "prisma-client-js"
-    engineType = "binary"
+        provider   = "prisma-client-js"
+        engineType = "binary"
 }
 
 datasource db {
-    provider = "postgresql"
+        provider = "postgresql"
 }
 
 model UserAccount {
-        id Int @id
-        AvatarId Int
-        createdAt String
+        id             Int    @id
+        AvatarId       Int
+        createdAt      String
         lastConnection String
-        @@map("UserAccount")
 
-        stats PlayerStats?
+        stats       PlayerStats?
         gameHistory GameHistory[]
+
+        @@map("UserAccount")
 }
+
 model Games {
-        id Int @id
+        id        Int    @id
+        mode      mode
         startedAt String
-        endedAt String
-        nbPlayer Int
-        @@map("Games")
+        endedAt   String
+        nbPlayer  Int
 
         history GameHistory[]
+
+        @@map("Games")
 }
+
 model GameHistory {
-        id Int @id
-        rank Int
+        id               Int @id
+        rank             Int
         correctSentences Int
-        eloGained Int
+        eloGained        Int
         experienceGained Int
-        wordsPerMin Int
-        @@map("GameHistory")
+        wordsPerMin      Int
 
         gameId Int
-        game Games @relation(fields: [gameId], references: [id])
+        game   Games @relation(fields: [gameId], references: [id])
 
         userId Int
-        user UserAccount @relation(fields: [userId], references: [id])
+        user   UserAccount @relation(fields: [userId], references: [id])
+
+        @@map("GameHistory")
 }
+
 model Sentences {
-        id Int @id
-        content String
-        answer String
-        difficulty Int
+        id          Int      @id
+        content     String
+        answer      String
+        difficulty  Int
+        category    category
         explanation String
+
         @@map("Sentences")
 }
+
 model PlayerStats {
-        idUser Int @unique
-        experience Int
-        elo Int
-        wins Int
-        gamesPlayed Int
-        wordsPerMin Int
+        idUser                Int @unique
+        experience            Int
+        elo                   Int
+        wins                  Int
+        gamesPlayed           Int
+        wordsPerMin           Int
         correctSentencesTotal Int
-        @@map("PlayerStats")
 
         user UserAccount @relation(fields: [idUser], references: [id], onDelete: Cascade)
+
+        @@map("PlayerStats")
+}
+
+enum category {
+        GRAMMAR
+        VOCABULARY
+        SPELLING
+}
+
+enum mode {
+        ENDURANCE
+        BATTLEROYAL
 }
