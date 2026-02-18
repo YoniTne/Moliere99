@@ -2,7 +2,7 @@
 
 Voici le schéma de la base de données utilisée par l'application :
 
-![Schéma de la base](images/schema_bdd.svg)
+![Schéma de la base](../assets/schema_bdd.png)
 
 ## Description des tables principales
 
