@@ -69,12 +69,11 @@ jobs:
           context: ./backend
           file: ./backend/Dockerfile
           push: false
-          secrets: |
-            "POSTGRES_USER=${{ secrets.POSTGRES_USER }}"
-            "POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}"
-            "POSTGRES_DB=${{ secrets.POSTGRES_DB }}"
-            "BETTER_AUTH_SECRET=${{ secrets.BETTER_AUTH_SECRET }}"
-            "DATABASE_URL=${{ secrets.DATABASE_URL }}"
+          secrets: POSTGRES_USER=${{ secrets.POSTGRES_USER }}
+            POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
+            POSTGRES_DB=${{ secrets.POSTGRES_DB }}
+            BETTER_AUTH_SECRET=${{ secrets.BETTER_AUTH_SECRET }}
+            DATABASE_URL=${{ secrets.DATABASE_URL }}
 
   build-docker-frontend:
     needs: lint-frontend
