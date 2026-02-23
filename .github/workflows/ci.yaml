@@ -6,9 +6,19 @@ on:
     branches: ["main"]
 
 jobs:
-  backend-tests:
+  check-structure:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
 
+      - name: Run structure check
+        run: |
+          chmod +x .github/scripts/check-structure.sh
+          ./.github/scripts/check-structure.sh
+
+  backend-tests:
+    needs: check-structure
+    runs-on: ubuntu-latest
     steps:
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
@@ -24,6 +34,7 @@ jobs:
         with:
           context: ./backend
           platforms: linux/amd64
+          push: false
           tags: user/app:latest
           secrets: |
             POSTGRES_USER=${{ secrets.POSTGRES_USER }}
