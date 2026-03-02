@@ -20,6 +20,18 @@ server.get<{ Params: { id: string } }>('/user/:id', async (request, reply) => {
   }
 })
 
+server.get<{ Params: { idUser: string } }>('/user/stats/:idUser', async (request, reply) => {
+  try {
+    const result = await server.pg.query(
+      'SELECT experience, elo, "timePlayed", wins, "gamesPlayed", "wordsPerMin", "correctSentencesTotal" FROM player_stats WHERE "idUser"=$1',
+      [request.params.idUser]
+    )
+    reply.send(result.rows)
+  } catch (err) {
+    reply.send(err)
+  }
+})
+
 const start = async () => {
   try {
     await server.listen({ port: 6543, host: '0.0.0.0' })
