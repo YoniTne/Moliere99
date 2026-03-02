@@ -32,10 +32,22 @@ server.get<{ Params: { idUser: string } }>('/user/stats/:idUser', async (request
   }
 })
 
-server.get<{ Params: { idUser: string } }>('/user/history/:idUser', async (request, reply) => {
+server.get<{ Params: { idUser: string; id: string } }>('/user/history/:idUser/:id', async (request, reply) => {
   try {
     const result = await server.pg.query(
-      'SELECT id, "correctSentences", "eloGained", "experienceGained", "gameId", rank FROM game_history WHERE "userId"=$1 ORDER BY id DESC LIMIT 5',
+      'SELECT id, "correctSentences", "eloGained", "experienceGained", "gameId", rank FROM game_history WHERE "userId"=$1 AND id <= $2 ORDER BY id DESC LIMIT 5',
+      [request.params.idUser, request.params.id]
+    )
+    reply.send(result.rows)
+  } catch (err) {
+    reply.send(err)
+  }
+})
+
+server.get<{ Params: { idUser: string} }>('/user/history/:idUser', async (request, reply) => {
+  try {
+    const result = await server.pg.query(
+      'SELECT id FROM game_history WHERE "userId"=$1 ORDER BY id DESC LIMIT 1',
       [request.params.idUser]
     )
     reply.send(result.rows)
