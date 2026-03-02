@@ -13,4 +13,4 @@ RUN --mount=type=secret,id=DATABASE_URL \
     npm run build
 
 EXPOSE 6543
-CMD ["node", "dist/src/server.js"]
+CMD ["node", "dist/src/server.ts"]
