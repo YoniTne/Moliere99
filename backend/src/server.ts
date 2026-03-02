@@ -65,7 +65,7 @@ server.get<{ Params: { mode: 'experience' | 'elo' | 'timePlayed' | 'wins' | 'gam
 
   try {
     const result = await server.pg.query(
-      `SELECT "idUser", ${request.params.mode} FROM player_stats ORDER BY ${request.params.mode} DESC LIMIT 10`
+      `SELECT "idUser", "${request.params.mode}" FROM player_stats ORDER BY "${request.params.mode}" DESC LIMIT 10`
     );
     reply.send(result.rows);
   } catch (err) {
