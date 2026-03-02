@@ -32,6 +32,18 @@ server.get<{ Params: { idUser: string } }>('/user/stats/:idUser', async (request
   }
 })
 
+server.get<{ Params: { idUser: string } }>('/user/history/:idUser', async (request, reply) => {
+  try {
+    const result = await server.pg.query(
+      'SELECT id, "correctSentences", "eloGained", "experienceGained", "gameId", rank FROM game_history WHERE "userId"=$1 ORDER BY id DESC LIMIT 5',
+      [request.params.idUser]
+    )
+    reply.send(result.rows)
+  } catch (err) {
+    reply.send(err)
+  }
+})
+
 const start = async () => {
   try {
     await server.listen({ port: 6543, host: '0.0.0.0' })
