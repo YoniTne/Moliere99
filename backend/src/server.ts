@@ -1,34 +1,28 @@
-import Fastify, { FastifyInstance, RouteShorthandOptions } from 'fastify'
-import { Server, IncomingMessage, ServerResponse } from 'http'
+import Fastify, { FastifyInstance } from 'fastify'
+import fastifyPostgres from '@fastify/postgres'
 
 const server: FastifyInstance = Fastify({})
 
-const opts: RouteShorthandOptions = {
-  schema: {
-    response: {
-      200: {
-        type: 'object',
-        properties: {
-          pong: {
-            type: 'string'
-          }
-        }
-      }
-    }
-  }
-}
+server.register(fastifyPostgres, {
+  connectionString: 'postgresql://superuser:superpassword@db:5432/voltaire_db'
+})
 
-server.get('/ping', opts, async (request, reply) => {
-  return { pong: 'it worked!' }
+
+server.get<{ Params: { id: string } }>('/user/:id', async (request, reply) => {
+  try {
+    const result = await server.pg.query(
+      'SELECT "avatarId", "createdAt", "lastConnection", username FROM user_account WHERE id=$1',
+      [request.params.id]
+    )
+    reply.send(result.rows)
+  } catch (err) {
+    reply.send(err)
+  }
 })
 
 const start = async () => {
   try {
-    await server.listen({ port: 3000, host: '0.0.0.0' })
-
-    const address = server.server.address()
-    const port = typeof address === 'string' ? address : address?.port
-
+    await server.listen({ port: 6543, host: '0.0.0.0' })
   } catch (err) {
     server.log.error(err)
     process.exit(1)
