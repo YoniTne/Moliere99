@@ -67,6 +67,8 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: ./backend
+          platforms: linux/amd64
+          tags: user/app:latest
           file: ./backend/Dockerfile
           push: false
           secrets: POSTGRES_USER=${{ secrets.POSTGRES_USER }}
