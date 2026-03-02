@@ -69,6 +69,7 @@ jobs:
           context: ./backend
           platforms: linux/amd64
           tags: user/app:latest
+          push: false
           secrets: |
             POSTGRES_USER=${{ secrets.POSTGRES_USER }}
             POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
