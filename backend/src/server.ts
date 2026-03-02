@@ -56,6 +56,23 @@ server.get<{ Params: { idUser: string} }>('/user/history/:idUser', async (reques
   }
 })
 
+server.get<{ Params: { mode: 'experience' | 'elo' | 'timePlayed' | 'wins' | 'gamesPlayed' | 'wordsPerMin' | 'correctSentencesTotal' } }>('/classement/:mode', async (request, reply) => {
+  const validModes = ['experience', 'elo', 'timePlayed', 'wins', 'gamesPlayed', 'wordsPerMin', 'correctSentencesTotal'];
+  
+  if (!validModes.includes(request.params.mode)) {
+    return reply.status(400).send({ error: 'Invalid mode' });
+  }
+
+  try {
+    const result = await server.pg.query(
+      `SELECT "idUser", ${request.params.mode} FROM player_stats ORDER BY ${request.params.mode} DESC LIMIT 10`
+    );
+    reply.send(result.rows);
+  } catch (err) {
+    reply.send(err);
+  }
+})
+
 const start = async () => {
   try {
     await server.listen({ port: 6543, host: '0.0.0.0' })
