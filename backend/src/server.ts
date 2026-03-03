@@ -1,7 +1,13 @@
 import Fastify, { FastifyInstance } from 'fastify'
 import fastifyPostgres from '@fastify/postgres'
+import fastifyCors from '@fastify/cors'
 
 const server: FastifyInstance = Fastify({})
+
+server.register(fastifyCors, {
+  origin: ['http://localhost:4321', 'http://127.0.0.1:4321'],
+  credentials: true
+})
 
 server.register(fastifyPostgres, {
   connectionString: process.env.DATABASE_URL
@@ -103,12 +109,17 @@ server.get<{ Params: { difficulty: '1' | '2' | '3' | '4' | '5', category: string
   }
 })
 
-server.post<{Body: {username: string, password: string, email: string} }>('/create_user', async (request, reply) =>{
-  const { username, password, email } = request.body
-
-  const result = await server.pg.query('INSERT INTO user_account (username, password, email) VALUES ($1, $2, $3)', 
-    [username, password, email]
-  )
+server.post<{ Body: { username: string; password: string; email: string } }>('/create_user', async (request, reply) => {
+  const { username, password, email } = request.body;
+  try {
+    const result = await server.pg.query(
+      'INSERT INTO user_account (username, password, email) VALUES ($1, $2, $3) RETURNING *', 
+      [username, password, email]
+    );
+    reply.send(result.rows[0]);
+  } catch (err) {
+    reply.send(err);
+  }
 })
 
 const start = async () => {

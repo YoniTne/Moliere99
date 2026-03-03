@@ -14,7 +14,7 @@ model UserAccount {
         password       String
         avatarId       Int      @default(1)
         createdAt      DateTime @default(now())
-        lastConnection DateTime
+        lastConnection DateTime @default(now())
 
         stats       PlayerStats?
         gameHistory GameHistory[]

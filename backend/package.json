@@ -14,6 +14,7 @@
   "license": "ISC",
   "description": "Backend Voltaire 99",
   "dependencies": {
+    "@fastify/cors": "^10.1.0",
     "@fastify/postgres": "^6.0.2",
     "@prisma/client": "^7.3.0",
     "dotenv": "^17.2.3",
