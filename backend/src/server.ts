@@ -4,7 +4,7 @@ import fastifyPostgres from '@fastify/postgres'
 const server: FastifyInstance = Fastify({})
 
 server.register(fastifyPostgres, {
-  connectionString: 'postgresql://superuser:superpassword@db:5432/voltaire_db'
+  connectionString: process.env.DATABASE_URL
 })
 
 
@@ -65,11 +65,32 @@ server.get<{ Params: { mode: 'experience' | 'elo' | 'timePlayed' | 'wins' | 'gam
 
   try {
     const result = await server.pg.query(
-      `SELECT "idUser", "${request.params.mode}" FROM player_stats ORDER BY "${request.params.mode}" DESC LIMIT 10`
+      `SELECT u.username, s."${request.params.mode}", u."avatarId" FROM player_stats s JOIN user_account u ON s."idUser" = u.id ORDER BY s."${request.params.mode}" DESC LIMIT 10`
     );
     reply.send(result.rows);
   } catch (err) {
     reply.send(err);
+  }
+})
+
+server.get<{ Params: { difficulty: string, category: string} }>('/sentences/:difficulty/:category?', async (request, reply) => {
+  try {
+    let result;
+    if (request.params.category){
+      result = await server.pg.query(
+        'SELECT content FROM sentences WHERE "difficulty"=$1 AND "category"=$2',
+        [request.params.difficulty, request.params.category]
+      )
+    }
+    else{
+      result = await server.pg.query(
+        'SELECT content FROM sentences WHERE "difficulty"=$1',
+        [request.params.difficulty]
+      )
+    }
+    reply.send(result.rows)
+  } catch (err) {
+    reply.send(err)
   }
 })
 
