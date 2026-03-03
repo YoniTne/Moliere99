@@ -144,10 +144,10 @@ server.post<{ Body: { username: string; password: string; email: string } }>('/c
       const errorMessage = err.meta?.driverAdapterError?.cause?.originalMessage || '';
       
       if (errorMessage.includes('username')) {
-        return reply.status(409).send({ error: 'Username already exists' });
+        return reply.status(403).send({ error: 'Username already exists' });
       }
       if (errorMessage.includes('email')) {
-        return reply.status(409).send({ error: 'Email already exists' });
+        return reply.status(403).send({ error: 'Email already exists' });
       }
     }
     reply.status(500).send({ error: 'Failed to create user' });
