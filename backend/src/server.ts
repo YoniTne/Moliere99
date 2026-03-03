@@ -73,10 +73,19 @@ server.get<{ Params: { mode: 'experience' | 'elo' | 'timePlayed' | 'wins' | 'gam
   }
 })
 
-server.get<{ Params: { difficulty: string, category: string} }>('/sentences/:difficulty/:category?', async (request, reply) => {
-  try {
+server.get<{ Params: { difficulty: '1' | '2' | '3' | '4' | '5', category: string} }>('/sentences/:difficulty/:category?', async (request, reply) => {
+  const validDifficulty = ['1', '2', '3', '4', '5'];
+  const validCategory = ['GRAMMAR', 'VOCABULARY', 'SPELLING'];
+  
+  if (!validDifficulty.includes(request.params.difficulty)) {
+    return reply.status(400).send({ error: 'Invalid difficulty' });
+  }
+    try {
     let result;
     if (request.params.category){
+      if(!validCategory.includes(request.params.category)){
+        return reply.status(400).send({ error: 'Invalid category' });
+      }
       result = await server.pg.query(
         'SELECT content FROM sentences WHERE "difficulty"=$1 AND "category"=$2',
         [request.params.difficulty, request.params.category]
