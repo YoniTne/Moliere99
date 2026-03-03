@@ -138,14 +138,16 @@ server.post<{ Body: { username: string; password: string; email: string } }>('/c
       }
     })
 
-    reply.status(201).send({user: "User create"});
+    reply.status(201).send(user);
   } catch (err: any) {
     if (err.code === 'P2002') {
-      if (err.meta?.target?.includes('username')) {
-        return reply.status(200).send({ error: 'Username already exists' });
+      const errorMessage = err.meta?.driverAdapterError?.cause?.originalMessage || '';
+      
+      if (errorMessage.includes('username')) {
+        return reply.status(409).send({ error: 'Username already exists' });
       }
-      if (err.meta?.target?.includes('email')) {
-        return reply.status(200).send({ error: 'Email already exists' });
+      if (errorMessage.includes('email')) {
+        return reply.status(409).send({ error: 'Email already exists' });
       }
     }
     reply.status(500).send({ error: 'Failed to create user' });
