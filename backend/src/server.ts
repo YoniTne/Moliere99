@@ -138,9 +138,17 @@ server.post<{ Body: { username: string; password: string; email: string } }>('/c
       }
     })
 
-    reply.send(user)
-  } catch (err) {
-    reply.status(500).send({ error: 'Failed to create user', details: err })
+    reply.status(201).send({user: "User create"});
+  } catch (err: any) {
+    if (err.code === 'P2002') {
+      if (err.meta?.target?.includes('username')) {
+        return reply.status(200).send({ error: 'Username already exists' });
+      }
+      if (err.meta?.target?.includes('email')) {
+        return reply.status(200).send({ error: 'Email already exists' });
+      }
+    }
+    reply.status(500).send({ error: 'Failed to create user' });
   }
 })
 
