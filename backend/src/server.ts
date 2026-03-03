@@ -1,9 +1,15 @@
 import Fastify, { FastifyInstance } from 'fastify'
 import fastifyPostgres from '@fastify/postgres'
 import fastifyCors from '@fastify/cors'
+import { PrismaClient } from '@prisma/client'
+import { PrismaPg } from '@prisma/adapter-pg'
+import pg from 'pg'
 
 const server: FastifyInstance = Fastify({})
 
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL })
+const adapter = new PrismaPg(pool)
+const prisma = new PrismaClient({ adapter })
 server.register(fastifyCors, {
   origin: ['http://localhost:4321', 'http://127.0.0.1:4321'],
   credentials: true
@@ -110,15 +116,31 @@ server.get<{ Params: { difficulty: '1' | '2' | '3' | '4' | '5', category: string
 })
 
 server.post<{ Body: { username: string; password: string; email: string } }>('/create_user', async (request, reply) => {
-  const { username, password, email } = request.body;
+  const { username, password, email } = request.body
+
   try {
-    const result = await server.pg.query(
-      'INSERT INTO user_account (username, password, email) VALUES ($1, $2, $3) RETURNING *', 
-      [username, password, email]
-    );
-    reply.send(result.rows[0]);
+    const user = await prisma.userAccount.create({
+      data: {
+        username,
+        email,
+        password,
+        stats: {
+          create: {}
+        }
+      },
+      select: {
+        id: true,
+        username: true,
+        email: true,
+        avatarId: true,
+        createdAt: true,
+        lastConnection: true
+      }
+    })
+
+    reply.send(user)
   } catch (err) {
-    reply.send(err);
+    reply.status(500).send({ error: 'Failed to create user', details: err })
   }
 })
 
