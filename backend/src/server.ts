@@ -19,7 +19,7 @@ server.register(fastifyPostgres, {
   connectionString: process.env.DATABASE_URL
 })
 
-
+/* Retourne un user */
 server.get<{ Params: { id: string } }>('/user/:id', async (request, reply) => {
   try {
     const result = await server.pg.query(
@@ -31,7 +31,7 @@ server.get<{ Params: { id: string } }>('/user/:id', async (request, reply) => {
     reply.send(err)
   }
 })
-
+/* Retourne les stats d'un user */
 server.get<{ Params: { idUser: string } }>('/user/stats/:idUser', async (request, reply) => {
   try {
     const result = await server.pg.query(
@@ -43,7 +43,7 @@ server.get<{ Params: { idUser: string } }>('/user/stats/:idUser', async (request
     reply.send(err)
   }
 })
-
+/* Retourne l'historique des parties jouées d'un user (max 5 avec un id de ref)*/
 server.get<{ Params: { idUser: string; id: string } }>('/user/history/:idUser/:id', async (request, reply) => {
   try {
     const result = await server.pg.query(
@@ -56,6 +56,7 @@ server.get<{ Params: { idUser: string; id: string } }>('/user/history/:idUser/:i
   }
 })
 
+/* Retourne le dernière id de l'historique des parties jouées par un user */
 server.get<{ Params: { idUser: string} }>('/user/history/:idUser', async (request, reply) => {
   try {
     const result = await server.pg.query(
@@ -68,6 +69,7 @@ server.get<{ Params: { idUser: string} }>('/user/history/:idUser', async (reques
   }
 })
 
+/* Retourne un classement en fonction d'un critère (expérience, elo, timePlayed, wins, gamesPlayed, wordsPerMin, correctSentencesTotal)*/
 server.get<{ Params: { mode: 'experience' | 'elo' | 'timePlayed' | 'wins' | 'gamesPlayed' | 'wordsPerMin' | 'correctSentencesTotal' } }>('/classement/:mode', async (request, reply) => {
   const validModes = ['experience', 'elo', 'timePlayed', 'wins', 'gamesPlayed', 'wordsPerMin', 'correctSentencesTotal'];
   
@@ -85,6 +87,7 @@ server.get<{ Params: { mode: 'experience' | 'elo' | 'timePlayed' | 'wins' | 'gam
   }
 })
 
+/* Retourne une phrase en selon sa difficulté et sa catégorie (option)*/
 server.get<{ Params: { difficulty: '1' | '2' | '3' | '4' | '5', category: string} }>('/sentences/:difficulty/:category?', async (request, reply) => {
   const validDifficulty = ['1', '2', '3', '4', '5'];
   const validCategory = ['GRAMMAR', 'VOCABULARY', 'SPELLING'];
@@ -115,6 +118,7 @@ server.get<{ Params: { difficulty: '1' | '2' | '3' | '4' | '5', category: string
   }
 })
 
+/* Route pour la création du User*/
 server.post<{ Body: { username: string; password: string; email: string } }>('/create_user', async (request, reply) => {
   const { username, password, email } = request.body
 
@@ -156,6 +160,7 @@ server.post<{ Body: { username: string; password: string; email: string } }>('/c
   }
 })
 
+/*Route vers le login user*/
 server.post<{ Body: { email: string; password: string; } }>('/login_user', async (request, reply) => {
   const { email, password } = request.body
 
