@@ -156,6 +156,26 @@ server.post<{ Body: { username: string; password: string; email: string } }>('/c
   }
 })
 
+server.post<{ Body: { email: string; password: string; } }>('/login_user', async (request, reply) => {
+  const { email, password } = request.body
+
+  try {
+    const result = await server.pg.query(
+        'SELECT id, username FROM user_account WHERE "email"=$1 AND "password"=$2',
+        [email, password]
+    )
+
+    if (result.rows.length === 0){
+      return reply.status(401).send({ error: 'Email/password incorrect' });
+    }
+
+    reply.status(200).send(result.rows[0]);
+
+  } catch (err: any) {
+    reply.status(500).send({ error: 'Failed to connect user' });
+  }
+})
+
 const start = async () => {
   try {
     await server.listen({ port: 6543, host: '0.0.0.0' })
