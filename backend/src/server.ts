@@ -124,6 +124,8 @@ server.post<{ Body: { username: string; password: string; email: string } }>('/c
         username,
         email,
         password,
+        createdAt: new Date(),
+        lastConnection: new Date(),
         stats: {
           create: {}
         }
