@@ -39,17 +39,7 @@ server.post<{ Body: { mode: 'ENDURANCE' | 'BATTLEROYAL'; nbPlayer: number; } }>(
     reply.status(201).send(game);
 
   } catch (err: any) {
-    if (err.code === 'P2002') {
-      const errorMessage = err.meta?.driverAdapterError?.cause?.originalMessage || '';
-      
-      if (errorMessage.includes('username')) {
-        return reply.status(403).send({ error: 'Username already exists' });
-      }
-      if (errorMessage.includes('email')) {
-        return reply.status(403).send({ error: 'Email already exists' });
-      }
-    }
-    reply.status(500).send({ error: 'Failed to create user' });
+    reply.status(500).send({ error: 'Failed to create game' });
   }
 })
 
