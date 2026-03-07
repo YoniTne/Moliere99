@@ -16,4 +16,4 @@ RUN --mount=type=secret,id=DATABASE_URL \
 COPY . .
 
 EXPOSE 6543
-CMD ["sh", "-c", "npm run dev && npm run dev:secret"]
+CMD ["sh", "-c", "npm run dev:secret & npm run dev:public & npm run dev & wait"]
