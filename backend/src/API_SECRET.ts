@@ -62,6 +62,24 @@ server.post<{ Body: { gameId: number; endedAt: Date; } }>('/update_game', async 
   }
 })
 
+/* Route pour la mise à jour de lastConnection d'un user */
+server.post<{ Body: { userId: number; lastConnection: Date; } }>('/update_user', async (request, reply) => {
+  const { userId, lastConnection } = request.body
+
+  try {
+    const game = await prisma.userAccount.update({
+      where: {id: userId},
+      data: {
+        lastConnection
+      }
+    })
+
+    reply.status(200).send(game);
+
+  } catch (err: any) {
+    reply.status(500).send({ error: 'Failed to update user' });
+  }
+})
 
 /* Route pour l'insertion d'une game dans l'historique d'un joueur */
 server.post<{ Body: { correctSentences: number; eloGained: number; experienceGained: number; gameId: number; rank: number; userId: number; wordsPerMin: number;} }>('/insert_game_history', async (request, reply) => {
