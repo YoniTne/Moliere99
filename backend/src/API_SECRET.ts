@@ -67,17 +67,42 @@ server.post<{ Body: { userId: number; lastConnection: Date; } }>('/update_user',
   const { userId, lastConnection } = request.body
 
   try {
-    const game = await prisma.userAccount.update({
+    const user = await prisma.userAccount.update({
       where: {id: userId},
       data: {
         lastConnection
       }
     })
 
-    reply.status(200).send(game);
+    reply.status(200).send(user);
 
   } catch (err: any) {
     reply.status(500).send({ error: 'Failed to update user' });
+  }
+})
+
+/* Route pour la mise à jour des stats d'un user */
+server.post<{ Body: { userId: number; correctSentencesTotal: number; elo: number; experience: number; gamesPlayed: number; timePlayed: number; wins: number; wordsPerMin: number;} }>('/update_user_stats', async (request, reply) => {
+  const { userId, correctSentencesTotal, elo, experience, gamesPlayed, timePlayed, wins, wordsPerMin } = request.body
+
+  try {
+    const user_stats = await prisma.playerStats.update({
+      where: {idUser: userId},
+      data: {
+        correctSentencesTotal,
+        elo,
+        experience,
+        gamesPlayed,
+        timePlayed,
+        wins,
+        wordsPerMin
+      }
+    })
+
+    reply.status(200).send(user_stats);
+
+  } catch (err: any) {
+    reply.status(500).send({ error: 'Failed to update user stats' });
   }
 })
 
