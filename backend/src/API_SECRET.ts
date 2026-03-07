@@ -43,6 +43,40 @@ server.post<{ Body: { mode: 'ENDURANCE' | 'BATTLEROYAL'; nbPlayer: number; } }>(
   }
 })
 
+/* Route pour l'insertion d'une game dans l'historique d'un joueur */
+server.post<{ Body: { correctSentences: number; eloGained: number; experienceGained: number; gameId: number; rank: number; userId: number; wordsPerMin: number;} }>('/insert_game_history', async (request, reply) => {
+  const { correctSentences, eloGained, experienceGained, gameId, rank, userId, wordsPerMin } = request.body
+
+  try {
+    const gameHistory = await prisma.gameHistory.create({
+      data: {
+        correctSentences,
+        eloGained,
+        experienceGained,
+        gameId,
+        rank,
+        userId,
+        wordsPerMin
+      },
+      select: {
+        id: true,
+        correctSentences: false,
+        eloGained: false,
+        experienceGained: false,
+        gameId: false,
+        rank: false,
+        userId: false,
+        wordsPerMin: false
+      }
+    })
+
+    reply.status(201).send(gameHistory);
+
+  } catch (err: any) {
+    reply.status(500).send({ error: 'Failed to insert game history' });
+  }
+})
+
 const start = async () => {
   try {
     await server.listen({ port: 7654, host: '0.0.0.0' })
