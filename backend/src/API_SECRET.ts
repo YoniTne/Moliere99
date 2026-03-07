@@ -43,6 +43,26 @@ server.post<{ Body: { mode: 'ENDURANCE' | 'BATTLEROYAL'; nbPlayer: number; } }>(
   }
 })
 
+/* Route pour la mise à jour de endedAt d'une game */
+server.post<{ Body: { gameId: number; endedAt: Date; } }>('/update_game', async (request, reply) => {
+  const { gameId, endedAt } = request.body
+
+  try {
+    const game = await prisma.games.update({
+      where: {id: gameId},
+      data: {
+        endedAt
+      }
+    })
+
+    reply.status(200).send(game);
+
+  } catch (err: any) {
+    reply.status(500).send({ error: 'Failed to update game' });
+  }
+})
+
+
 /* Route pour l'insertion d'une game dans l'historique d'un joueur */
 server.post<{ Body: { correctSentences: number; eloGained: number; experienceGained: number; gameId: number; rank: number; userId: number; wordsPerMin: number;} }>('/insert_game_history', async (request, reply) => {
   const { correctSentences, eloGained, experienceGained, gameId, rank, userId, wordsPerMin } = request.body
