@@ -1,5 +1,6 @@
 import Fastify, { FastifyInstance } from 'fastify'
 import fastifyCors from '@fastify/cors'
+import rateLimit from '@fastify/rate-limit'
 import { auth, prisma } from './auth.js'
 import { fromNodeHeaders } from 'better-auth/node'
 
@@ -12,6 +13,10 @@ server.register(fastifyCors, {
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
 })
 
+server.register(rateLimit, {
+  global: false
+})
+
 /* Désactive le parsing JSON de Fastify pour les routes auth (better-auth le gère) */
 server.addContentTypeParser('application/json', { parseAs: 'string' }, function (req, body, done) {
   done(null, body)
@@ -21,6 +26,12 @@ server.addContentTypeParser('application/json', { parseAs: 'string' }, function 
 server.route({
   method: ['GET', 'POST'],
   url: '/api/auth/*',
+  config: {
+    rateLimit: {
+      max: 5,
+      timeWindow: '1 minute'
+    }
+  },
   async handler(request, reply) {
     try {
       const url = new URL(request.url, `http://${request.headers.host}`)
