@@ -1,6 +1,6 @@
 import Fastify, { FastifyInstance } from 'fastify'
 import fastifyCors from '@fastify/cors'
-import { auth, prisma } from './auth'
+import { auth, prisma } from './auth.js'
 import { fromNodeHeaders } from 'better-auth/node'
 
 const server: FastifyInstance = Fastify({})
@@ -39,7 +39,7 @@ server.route({
       const response = await auth.handler(req)
 
       reply.status(response.status)
-      response.headers.forEach((value, key) => {
+      response.headers.forEach((value: string, key: string) => {
         reply.header(key, value)
       })
 
