@@ -7,19 +7,68 @@ datasource db {
         provider = "postgresql"
 }
 
-model UserAccount {
-        id             Int      @id @default(autoincrement())
-        username       String   @unique
+model user {
+        id             String   @id @default(cuid())
+        name           String   @unique
         email          String   @unique
-        password       String
+        emailVerified  Boolean  @default(false)
+        image          String?
         avatarId       Int      @default(1)
-        createdAt      DateTime @default(now())
         lastConnection DateTime @default(now())
+        createdAt      DateTime @default(now())
+        updatedAt      DateTime @updatedAt
 
+        sessions    session[]
+        accounts    account[]
         stats       PlayerStats?
         gameHistory GameHistory[]
 
-        @@map("user_account")
+        @@map("user")
+}
+
+model session {
+        id        String   @id @default(cuid())
+        expiresAt DateTime
+        token     String   @unique
+        createdAt DateTime @default(now())
+        updatedAt DateTime @updatedAt
+        ipAddress String?
+        userAgent String?
+
+        userId String
+        user   user   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+        @@map("session")
+}
+
+model account {
+        id                    String    @id @default(cuid())
+        accountId             String
+        providerId            String
+        userId                String
+        user                  user      @relation(fields: [userId], references: [id], onDelete: Cascade)
+        accessToken           String?
+        refreshToken          String?
+        idToken               String?
+        accessTokenExpiresAt  DateTime?
+        refreshTokenExpiresAt DateTime?
+        scope                 String?
+        password              String?
+        createdAt             DateTime  @default(now())
+        updatedAt             DateTime  @updatedAt
+
+        @@map("account")
+}
+
+model verification {
+        id         String   @id @default(cuid())
+        identifier String
+        value      String
+        expiresAt  DateTime
+        createdAt  DateTime @default(now())
+        updatedAt  DateTime @updatedAt
+
+        @@map("verification")
 }
 
 model Games {
@@ -45,8 +94,8 @@ model GameHistory {
         gameId Int
         game   Games @relation(fields: [gameId], references: [id])
 
-        userId Int
-        user   UserAccount @relation(fields: [userId], references: [id])
+        userId String
+        user   user   @relation(fields: [userId], references: [id])
 
         @@map("game_history")
 }
@@ -63,16 +112,16 @@ model Sentences {
 }
 
 model PlayerStats {
-        idUser                Int @unique
-        experience            Int @default(0)
-        elo                   Int @default(900)
-        timePlayed            Int @default(0)
-        wins                  Int @default(0)
-        gamesPlayed           Int @default(0)
-        wordsPerMin           Int @default(0)
-        correctSentencesTotal Int @default(0)
+        idUser                String @unique
+        experience            Int    @default(0)
+        elo                   Int    @default(900)
+        timePlayed            Int    @default(0)
+        wins                  Int    @default(0)
+        gamesPlayed           Int    @default(0)
+        wordsPerMin           Int    @default(0)
+        correctSentencesTotal Int    @default(0)
 
-        user UserAccount @relation(fields: [idUser], references: [id], onDelete: Cascade)
+        user user @relation(fields: [idUser], references: [id], onDelete: Cascade)
 
         @@map("player_stats")
 }

@@ -1,27 +1,80 @@
 import Fastify, { FastifyInstance } from 'fastify'
 import fastifyCors from '@fastify/cors'
-import { PrismaClient } from '@prisma/client'
-import { PrismaPg } from '@prisma/adapter-pg'
-import pg from 'pg'
-import bcrypt from 'bcrypt'
+import { auth, prisma } from './auth'
+import { fromNodeHeaders } from 'better-auth/node'
 
 const server: FastifyInstance = Fastify({})
 
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL })
-const adapter = new PrismaPg(pool)
-const prisma = new PrismaClient({ adapter })
-
 server.register(fastifyCors, {
   origin: ['http://localhost:4321', 'http://127.0.0.1:4321'],
-  credentials: true
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
+})
+
+/* Désactive le parsing JSON de Fastify pour les routes auth (better-auth le gère) */
+server.addContentTypeParser('application/json', { parseAs: 'string' }, function (req, body, done) {
+  done(null, body)
+})
+
+/* Route catch-all pour Better Auth */
+server.route({
+  method: ['GET', 'POST'],
+  url: '/api/auth/*',
+  async handler(request, reply) {
+    try {
+      const url = new URL(request.url, `http://${request.headers.host}`)
+
+      const headers = new Headers()
+      Object.entries(request.headers).forEach(([key, value]) => {
+        if (value) headers.append(key, Array.isArray(value) ? value.join(', ') : value)
+      })
+
+      const req = new Request(url.toString(), {
+        method: request.method,
+        headers,
+        ...(request.method === 'POST' && request.body ? { body: request.body as string } : {})
+      })
+
+      const response = await auth.handler(req)
+
+      reply.status(response.status)
+      response.headers.forEach((value, key) => {
+        reply.header(key, value)
+      })
+
+      const text = await response.text()
+      reply.send(text)
+    } catch (error) {
+      reply.status(500).send({ error: 'Internal authentication error' })
+    }
+  }
+})
+
+/* Helper pour récupérer la session */
+async function getSession(request: any) {
+  return auth.api.getSession({
+    headers: fromNodeHeaders(request.headers)
+  })
+}
+
+/* Route pour récupérer la session courante */
+server.get('/api/me', async (request, reply) => {
+  const session = await getSession(request)
+
+  if (!session) {
+    return reply.status(401).send({ error: 'Not authenticated' })
+  }
+
+  reply.send(session)
 })
 
 /* Retourne un user */
 server.get<{ Params: { id: string } }>('/user/:id', async (request, reply) => {
   try {
-    const user = await prisma.userAccount.findUnique({
-      where: { id: Number(request.params.id) },
-      select: { avatarId: true, createdAt: true, lastConnection: true, username: true }
+    const user = await prisma.user.findUnique({
+      where: { id: request.params.id },
+      select: { avatarId: true, createdAt: true, lastConnection: true, name: true }
     })
 
     if (!user) {
@@ -38,7 +91,7 @@ server.get<{ Params: { id: string } }>('/user/:id', async (request, reply) => {
 server.get<{ Params: { idUser: string } }>('/user/stats/:idUser', async (request, reply) => {
   try {
     const stats = await prisma.playerStats.findUnique({
-      where: { idUser: Number(request.params.idUser) },
+      where: { idUser: request.params.idUser },
       select: { experience: true, elo: true, timePlayed: true, wins: true, gamesPlayed: true, wordsPerMin: true, correctSentencesTotal: true }
     })
 
@@ -57,7 +110,7 @@ server.get<{ Params: { idUser: string; id: string } }>('/user/history/:idUser/:i
   try {
     const history = await prisma.gameHistory.findMany({
       where: {
-        userId: Number(request.params.idUser),
+        userId: request.params.idUser,
         id: { lte: Number(request.params.id) }
       },
       orderBy: { id: 'desc' },
@@ -75,7 +128,7 @@ server.get<{ Params: { idUser: string; id: string } }>('/user/history/:idUser/:i
 server.get<{ Params: { idUser: string } }>('/user/history/:idUser', async (request, reply) => {
   try {
     const lastEntry = await prisma.gameHistory.findFirst({
-      where: { userId: Number(request.params.idUser) },
+      where: { userId: request.params.idUser },
       orderBy: { id: 'desc' },
       select: { id: true }
     })
@@ -107,12 +160,12 @@ server.get<{ Params: { mode: string } }>('/classement/:mode', async (request, re
       take: 10,
       select: {
         [mode]: true,
-        user: { select: { username: true, avatarId: true } }
+        user: { select: { name: true, avatarId: true } }
       }
     })
 
     const result = stats.map((s: any) => ({
-      username: s.user.username,
+      username: s.user.name,
       avatarId: s.user.avatarId,
       [mode]: s[mode]
     }))
@@ -150,102 +203,6 @@ server.get<{ Params: { difficulty: string; category?: string } }>('/sentences/:d
     reply.send(sentences)
   } catch (err) {
     reply.status(500).send({ error: 'Failed to fetch sentences' })
-  }
-})
-
-/* Route pour la création du User */
-const createUserSchema = {
-  body: {
-    type: 'object' as const,
-    required: ['username', 'password', 'email'],
-    properties: {
-      username: { type: 'string' as const, minLength: 3 },
-      password: { type: 'string' as const, minLength: 6 },
-      email: { type: 'string' as const, format: 'email' }
-    }
-  }
-}
-
-server.post<{ Body: { username: string; password: string; email: string } }>('/create_user', { schema: createUserSchema }, async (request, reply) => {
-  const { username, password, email } = request.body
-
-  try {
-    const hashedPassword = await bcrypt.hash(password, 10)
-
-    const user = await prisma.userAccount.create({
-      data: {
-        username,
-        email,
-        password: hashedPassword,
-        stats: {
-          create: {}
-        }
-      },
-      select: {
-        id: true,
-        username: true,
-        email: true,
-        avatarId: true,
-        createdAt: true,
-        lastConnection: true
-      }
-    })
-
-    reply.status(201).send(user)
-  } catch (err: any) {
-    if (err.code === 'P2002') {
-      const errorMessage = err.meta?.driverAdapterError?.cause?.originalMessage || ''
-
-      if (errorMessage.includes('username')) {
-        return reply.status(409).send({ error: 'Username already exists' })
-      }
-      if (errorMessage.includes('email')) {
-        return reply.status(409).send({ error: 'Email already exists' })
-      }
-    }
-    reply.status(500).send({ error: 'Failed to create user' })
-  }
-})
-
-/* Route vers le login user */
-const loginUserSchema = {
-  body: {
-    type: 'object' as const,
-    required: ['email', 'password'],
-    properties: {
-      email: { type: 'string' as const, format: 'email' },
-      password: { type: 'string' as const, minLength: 1 }
-    }
-  }
-}
-
-server.post<{ Body: { email: string; password: string } }>('/login_user', { schema: loginUserSchema }, async (request, reply) => {
-  const { email, password } = request.body
-
-  try {
-    const user = await prisma.userAccount.findUnique({
-      where: { email },
-      select: { id: true, username: true, password: true }
-    })
-
-    if (!user) {
-      return reply.status(401).send({ error: 'Email/password incorrect' })
-    }
-
-    const match = await bcrypt.compare(password, user.password)
-
-    if (!match) {
-      return reply.status(401).send({ error: 'Email/password incorrect' })
-    }
-
-    await prisma.userAccount.update({
-      where: { id: user.id },
-      data: { lastConnection: new Date() }
-    })
-
-    reply.status(200).send({ id: user.id, username: user.username })
-  } catch (err: any) {
-    reply.status(500).send({ error: 'Failed to connect user' })
   }
 })
 

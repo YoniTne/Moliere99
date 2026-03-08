@@ -10,7 +10,7 @@ const adapter = new PrismaPg(pool)
 const prisma = new PrismaClient({ adapter })
 
 
-/* Route pour la création du User*/
+/* Route pour la création d'une game */
 server.post<{ Body: { mode: 'ENDURANCE' | 'BATTLEROYAL'; nbPlayer: number; } }>('/create_game', async (request, reply) => {
   const { mode, nbPlayer } = request.body
 
@@ -58,11 +58,11 @@ server.post<{ Body: { gameId: number; endedAt: Date; } }>('/update_game', async 
 })
 
 /* Route pour la mise à jour de lastConnection d'un user */
-server.post<{ Body: { userId: number; lastConnection: Date; } }>('/update_user', async (request, reply) => {
+server.post<{ Body: { userId: string; lastConnection: Date; } }>('/update_user', async (request, reply) => {
   const { userId, lastConnection } = request.body
 
   try {
-    const user = await prisma.userAccount.update({
+    const user = await prisma.user.update({
       where: {id: userId},
       data: {
         lastConnection
@@ -77,7 +77,7 @@ server.post<{ Body: { userId: number; lastConnection: Date; } }>('/update_user',
 })
 
 /* Route pour la mise à jour des stats d'un user */
-server.post<{ Body: { userId: number; correctSentencesTotal: number; elo: number; experience: number; gamesPlayed: number; timePlayed: number; wins: number; wordsPerMin: number;} }>('/update_user_stats', async (request, reply) => {
+server.post<{ Body: { userId: string; correctSentencesTotal: number; elo: number; experience: number; gamesPlayed: number; timePlayed: number; wins: number; wordsPerMin: number;} }>('/update_user_stats', async (request, reply) => {
   const { userId, correctSentencesTotal, elo, experience, gamesPlayed, timePlayed, wins, wordsPerMin } = request.body
 
   try {
@@ -102,7 +102,7 @@ server.post<{ Body: { userId: number; correctSentencesTotal: number; elo: number
 })
 
 /* Route pour l'insertion d'une game dans l'historique d'un joueur */
-server.post<{ Body: { correctSentences: number; eloGained: number; experienceGained: number; gameId: number; rank: number; userId: number; wordsPerMin: number;} }>('/insert_game_history', async (request, reply) => {
+server.post<{ Body: { correctSentences: number; eloGained: number; experienceGained: number; gameId: number; rank: number; userId: string; wordsPerMin: number;} }>('/insert_game_history', async (request, reply) => {
   const { correctSentences, eloGained, experienceGained, gameId, rank, userId, wordsPerMin } = request.body
 
   try {
@@ -138,7 +138,7 @@ server.post<{ Body: { correctSentences: number; eloGained: number; experienceGai
 const start = async () => {
   try {
     await server.listen({ port: 7654, host: '0.0.0.0' })
-    
+
   } catch (err) {
     server.log.error(err)
     process.exit(1)
