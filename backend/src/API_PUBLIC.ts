@@ -1,5 +1,4 @@
 import Fastify, { FastifyInstance } from 'fastify'
-import fastifyPostgres from '@fastify/postgres'
 import fastifyCors from '@fastify/cors'
 import { PrismaClient } from '@prisma/client'
 import { PrismaPg } from '@prisma/adapter-pg'
@@ -11,116 +10,163 @@ const server: FastifyInstance = Fastify({})
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL })
 const adapter = new PrismaPg(pool)
 const prisma = new PrismaClient({ adapter })
+
 server.register(fastifyCors, {
   origin: ['http://localhost:4321', 'http://127.0.0.1:4321'],
   credentials: true
 })
 
-server.register(fastifyPostgres, {
-  connectionString: process.env.DATABASE_URL
-})
-
 /* Retourne un user */
 server.get<{ Params: { id: string } }>('/user/:id', async (request, reply) => {
   try {
-    const result = await server.pg.query(
-      'SELECT "avatarId", "createdAt", "lastConnection", username FROM user_account WHERE id=$1',
-      [request.params.id]
-    )
-    reply.send(result.rows)
+    const user = await prisma.userAccount.findUnique({
+      where: { id: Number(request.params.id) },
+      select: { avatarId: true, createdAt: true, lastConnection: true, username: true }
+    })
+
+    if (!user) {
+      return reply.status(404).send({ error: 'User not found' })
+    }
+
+    reply.send(user)
   } catch (err) {
-    reply.send(err)
+    reply.status(500).send({ error: 'Failed to fetch user' })
   }
 })
+
 /* Retourne les stats d'un user */
 server.get<{ Params: { idUser: string } }>('/user/stats/:idUser', async (request, reply) => {
   try {
-    const result = await server.pg.query(
-      'SELECT experience, elo, "timePlayed", wins, "gamesPlayed", "wordsPerMin", "correctSentencesTotal" FROM player_stats WHERE "idUser"=$1',
-      [request.params.idUser]
-    )
-    reply.send(result.rows)
+    const stats = await prisma.playerStats.findUnique({
+      where: { idUser: Number(request.params.idUser) },
+      select: { experience: true, elo: true, timePlayed: true, wins: true, gamesPlayed: true, wordsPerMin: true, correctSentencesTotal: true }
+    })
+
+    if (!stats) {
+      return reply.status(404).send({ error: 'Stats not found' })
+    }
+
+    reply.send(stats)
   } catch (err) {
-    reply.send(err)
+    reply.status(500).send({ error: 'Failed to fetch stats' })
   }
 })
-/* Retourne l'historique des parties jouées d'un user (max 5 avec un id de ref)*/
+
+/* Retourne l'historique des parties jouées d'un user (max 5 avec un id de ref) */
 server.get<{ Params: { idUser: string; id: string } }>('/user/history/:idUser/:id', async (request, reply) => {
   try {
-    const result = await server.pg.query(
-      'SELECT id, "correctSentences", "eloGained", "experienceGained", "gameId", rank FROM game_history WHERE "userId"=$1 AND id <= $2 ORDER BY id DESC LIMIT 5',
-      [request.params.idUser, request.params.id]
-    )
-    reply.send(result.rows)
+    const history = await prisma.gameHistory.findMany({
+      where: {
+        userId: Number(request.params.idUser),
+        id: { lte: Number(request.params.id) }
+      },
+      orderBy: { id: 'desc' },
+      take: 5,
+      select: { id: true, correctSentences: true, eloGained: true, experienceGained: true, gameId: true, rank: true }
+    })
+
+    reply.send(history)
   } catch (err) {
-    reply.send(err)
+    reply.status(500).send({ error: 'Failed to fetch history' })
   }
 })
 
-/* Retourne le dernière id de l'historique des parties jouées par un user */
-server.get<{ Params: { idUser: string} }>('/user/history/:idUser', async (request, reply) => {
+/* Retourne le dernier id de l'historique des parties jouées par un user */
+server.get<{ Params: { idUser: string } }>('/user/history/:idUser', async (request, reply) => {
   try {
-    const result = await server.pg.query(
-      'SELECT id FROM game_history WHERE "userId"=$1 ORDER BY id DESC LIMIT 1',
-      [request.params.idUser]
-    )
-    reply.send(result.rows)
+    const lastEntry = await prisma.gameHistory.findFirst({
+      where: { userId: Number(request.params.idUser) },
+      orderBy: { id: 'desc' },
+      select: { id: true }
+    })
+
+    if (!lastEntry) {
+      return reply.status(404).send({ error: 'No history found' })
+    }
+
+    reply.send(lastEntry)
   } catch (err) {
-    reply.send(err)
+    reply.status(500).send({ error: 'Failed to fetch history' })
   }
 })
 
-/* Retourne un classement en fonction d'un critère (expérience, elo, timePlayed, wins, gamesPlayed, wordsPerMin, correctSentencesTotal)*/
-server.get<{ Params: { mode: 'experience' | 'elo' | 'timePlayed' | 'wins' | 'gamesPlayed' | 'wordsPerMin' | 'correctSentencesTotal' } }>('/classement/:mode', async (request, reply) => {
-  const validModes = ['experience', 'elo', 'timePlayed', 'wins', 'gamesPlayed', 'wordsPerMin', 'correctSentencesTotal'];
-  
-  if (!validModes.includes(request.params.mode)) {
-    return reply.status(400).send({ error: 'Invalid mode' });
+/* Retourne un classement en fonction d'un critère */
+const validModes = ['experience', 'elo', 'timePlayed', 'wins', 'gamesPlayed', 'wordsPerMin', 'correctSentencesTotal'] as const
+type ClassementMode = typeof validModes[number]
+
+server.get<{ Params: { mode: string } }>('/classement/:mode', async (request, reply) => {
+  const mode = request.params.mode as ClassementMode
+
+  if (!validModes.includes(mode)) {
+    return reply.status(400).send({ error: 'Invalid mode' })
   }
 
   try {
-    const result = await server.pg.query(
-      `SELECT u.username, s."${request.params.mode}", u."avatarId" FROM player_stats s JOIN user_account u ON s."idUser" = u.id ORDER BY s."${request.params.mode}" DESC LIMIT 10`
-    );
-    reply.send(result.rows);
-  } catch (err) {
-    reply.send(err);
-  }
-})
-
-/* Retourne une phrase en selon sa difficulté et sa catégorie (option)*/
-server.get<{ Params: { difficulty: '1' | '2' | '3' | '4' | '5', category: string} }>('/sentences/:difficulty/:category?', async (request, reply) => {
-  const validDifficulty = ['1', '2', '3', '4', '5'];
-  const validCategory = ['GRAMMAR', 'VOCABULARY', 'SPELLING'];
-  
-  if (!validDifficulty.includes(request.params.difficulty)) {
-    return reply.status(400).send({ error: 'Invalid difficulty' });
-  }
-    try {
-    let result;
-    if (request.params.category){
-      if(!validCategory.includes(request.params.category)){
-        return reply.status(400).send({ error: 'Invalid category' });
+    const stats = await prisma.playerStats.findMany({
+      orderBy: { [mode]: 'desc' },
+      take: 10,
+      select: {
+        [mode]: true,
+        user: { select: { username: true, avatarId: true } }
       }
-      result = await server.pg.query(
-        'SELECT content FROM sentences WHERE "difficulty"=$1 AND "category"=$2',
-        [request.params.difficulty, request.params.category]
-      )
-    }
-    else{
-      result = await server.pg.query(
-        'SELECT content FROM sentences WHERE "difficulty"=$1',
-        [request.params.difficulty]
-      )
-    }
-    reply.send(result.rows)
+    })
+
+    const result = stats.map((s: any) => ({
+      username: s.user.username,
+      avatarId: s.user.avatarId,
+      [mode]: s[mode]
+    }))
+
+    reply.send(result)
   } catch (err) {
-    reply.send(err)
+    reply.status(500).send({ error: 'Failed to fetch classement' })
   }
 })
 
-/* Route pour la création du User*/
-server.post<{ Body: { username: string; password: string; email: string } }>('/create_user', async (request, reply) => {
+/* Retourne des phrases selon leur difficulté et catégorie (optionnelle) */
+server.get<{ Params: { difficulty: string; category?: string } }>('/sentences/:difficulty/:category?', async (request, reply) => {
+  const difficulty = Number(request.params.difficulty)
+
+  if (![1, 2, 3, 4, 5].includes(difficulty)) {
+    return reply.status(400).send({ error: 'Invalid difficulty' })
+  }
+
+  const validCategory = ['GRAMMAR', 'VOCABULARY', 'SPELLING'] as const
+  const where: { difficulty: number; category?: 'GRAMMAR' | 'VOCABULARY' | 'SPELLING' } = { difficulty }
+
+  if (request.params.category) {
+    if (!validCategory.includes(request.params.category as any)) {
+      return reply.status(400).send({ error: 'Invalid category' })
+    }
+    where.category = request.params.category as 'GRAMMAR' | 'VOCABULARY' | 'SPELLING'
+  }
+
+  try {
+    const sentences = await prisma.sentences.findMany({
+      where,
+      select: { content: true }
+    })
+
+    reply.send(sentences)
+  } catch (err) {
+    reply.status(500).send({ error: 'Failed to fetch sentences' })
+  }
+})
+
+/* Route pour la création du User */
+const createUserSchema = {
+  body: {
+    type: 'object' as const,
+    required: ['username', 'password', 'email'],
+    properties: {
+      username: { type: 'string' as const, minLength: 3 },
+      password: { type: 'string' as const, minLength: 6 },
+      email: { type: 'string' as const, format: 'email' }
+    }
+  }
+}
+
+server.post<{ Body: { username: string; password: string; email: string } }>('/create_user', { schema: createUserSchema }, async (request, reply) => {
   const { username, password, email } = request.body
 
   try {
@@ -131,8 +177,6 @@ server.post<{ Body: { username: string; password: string; email: string } }>('/c
         username,
         email,
         password: hashedPassword,
-        createdAt: new Date(),
-        lastConnection: new Date(),
         stats: {
           create: {}
         }
@@ -147,47 +191,56 @@ server.post<{ Body: { username: string; password: string; email: string } }>('/c
       }
     })
 
-    reply.status(201).send(user);
+    reply.status(201).send(user)
   } catch (err: any) {
     if (err.code === 'P2002') {
-      const errorMessage = err.meta?.driverAdapterError?.cause?.originalMessage || '';
-      
+      const errorMessage = err.meta?.driverAdapterError?.cause?.originalMessage || ''
+
       if (errorMessage.includes('username')) {
-        return reply.status(403).send({ error: 'Username already exists' });
+        return reply.status(409).send({ error: 'Username already exists' })
       }
       if (errorMessage.includes('email')) {
-        return reply.status(403).send({ error: 'Email already exists' });
+        return reply.status(409).send({ error: 'Email already exists' })
       }
     }
-    reply.status(500).send({ error: 'Failed to create user' });
+    reply.status(500).send({ error: 'Failed to create user' })
   }
 })
 
-/*Route vers le login user*/
-server.post<{ Body: { email: string; password: string; } }>('/login_user', async (request, reply) => {
+/* Route vers le login user */
+const loginUserSchema = {
+  body: {
+    type: 'object' as const,
+    required: ['email', 'password'],
+    properties: {
+      email: { type: 'string' as const, format: 'email' },
+      password: { type: 'string' as const, minLength: 1 }
+    }
+  }
+}
+
+server.post<{ Body: { email: string; password: string } }>('/login_user', { schema: loginUserSchema }, async (request, reply) => {
   const { email, password } = request.body
 
   try {
-    const result = await server.pg.query(
-        'SELECT id, username, password FROM user_account WHERE "email"=$1',
-        [email]
-    )
+    const user = await prisma.userAccount.findUnique({
+      where: { email },
+      select: { id: true, username: true, password: true }
+    })
 
-    if (result.rows.length === 0){
-      return reply.status(401).send({ error: 'Email/password incorrect' });
+    if (!user) {
+      return reply.status(401).send({ error: 'Email/password incorrect' })
     }
 
-    const user = result.rows[0]
     const match = await bcrypt.compare(password, user.password)
 
-    if (!match){
-      return reply.status(401).send({ error: 'Email/password incorrect' });
+    if (!match) {
+      return reply.status(401).send({ error: 'Email/password incorrect' })
     }
 
-    reply.status(200).send({ id: user.id, username: user.username });
-
+    reply.status(200).send({ id: user.id, username: user.username })
   } catch (err: any) {
-    reply.status(500).send({ error: 'Failed to connect user' });
+    reply.status(500).send({ error: 'Failed to connect user' })
   }
 })
 

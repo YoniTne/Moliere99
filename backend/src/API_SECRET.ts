@@ -1,5 +1,4 @@
 import Fastify, { FastifyInstance } from 'fastify'
-import fastifyPostgres from '@fastify/postgres'
 import { PrismaClient } from '@prisma/client'
 import { PrismaPg } from '@prisma/adapter-pg'
 import pg from 'pg'
@@ -9,10 +8,6 @@ const server: FastifyInstance = Fastify({})
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL })
 const adapter = new PrismaPg(pool)
 const prisma = new PrismaClient({ adapter })
-
-server.register(fastifyPostgres, {
-  connectionString: process.env.DATABASE_URL
-})
 
 
 /* Route pour la création du User*/
