@@ -238,6 +238,11 @@ server.post<{ Body: { email: string; password: string } }>('/login_user', { sche
       return reply.status(401).send({ error: 'Email/password incorrect' })
     }
 
+    await prisma.userAccount.update({
+      where: { id: user.id },
+      data: { lastConnection: new Date() }
+    })
+
     reply.status(200).send({ id: user.id, username: user.username })
   } catch (err: any) {
     reply.status(500).send({ error: 'Failed to connect user' })
