@@ -4,6 +4,7 @@ import fastifyCors from '@fastify/cors'
 import { PrismaClient } from '@prisma/client'
 import { PrismaPg } from '@prisma/adapter-pg'
 import pg from 'pg'
+import bcrypt from 'bcrypt'
 
 const server: FastifyInstance = Fastify({})
 
@@ -123,11 +124,13 @@ server.post<{ Body: { username: string; password: string; email: string } }>('/c
   const { username, password, email } = request.body
 
   try {
+    const hashedPassword = await bcrypt.hash(password, 10)
+
     const user = await prisma.userAccount.create({
       data: {
         username,
         email,
-        password,
+        password: hashedPassword,
         createdAt: new Date(),
         lastConnection: new Date(),
         stats: {
@@ -166,15 +169,22 @@ server.post<{ Body: { email: string; password: string; } }>('/login_user', async
 
   try {
     const result = await server.pg.query(
-        'SELECT id, username FROM user_account WHERE "email"=$1 AND "password"=$2',
-        [email, password]
+        'SELECT id, username, password FROM user_account WHERE "email"=$1',
+        [email]
     )
 
     if (result.rows.length === 0){
       return reply.status(401).send({ error: 'Email/password incorrect' });
     }
 
-    reply.status(200).send(result.rows[0]);
+    const user = result.rows[0]
+    const match = await bcrypt.compare(password, user.password)
+
+    if (!match){
+      return reply.status(401).send({ error: 'Email/password incorrect' });
+    }
+
+    reply.status(200).send({ id: user.id, username: user.username });
 
   } catch (err: any) {
     reply.status(500).send({ error: 'Failed to connect user' });
