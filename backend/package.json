@@ -14,7 +14,7 @@
   "keywords": [],
   "author": "LordYoni",
   "license": "ISC",
-  "description": "Backend Voltaire 99",
+  "description": "Backend Moliere99",
   "dependencies": {
     "@better-auth/prisma-adapter": "^1.5.4",
     "@fastify/cors": "^10.1.0",
