@@ -7,7 +7,7 @@ export default {
       colors: {
         primary: "#5de619",
         "primary-dark": "#4ab814",
-        "background-light": "#ffffff",
+        "background-light": "#f4f4f4",
         "background-dark": "#0f140a",
       },
       fontFamily: {

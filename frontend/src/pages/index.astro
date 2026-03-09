@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import logo from "../assets/Logo_SVG.svg";
 ---
 
 <html class="light" lang="fr">
@@ -15,7 +16,7 @@ import "../styles/global.css";
       href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
       rel="stylesheet"
     />
-    <title>Voltaire99</title>
+    <title>Moliere⁹⁹</title>
   </head>
   <body
     class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 antialiased"
@@ -28,16 +29,13 @@ import "../styles/global.css";
         <div
           class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between"
         >
-          <div class="flex items-center gap-2">
-            <span
-              class="material-symbols-outlined text-primary text-3xl font-bold"
-              >flag</span
-            >
+          <a href="/" class="flex items-center gap-2">
+            <img src={logo.src} alt="Moliere⁹⁹" class="h-10 w-auto" />
             <span
               class="text-2xl font-black tracking-tighter text-slate-900 dark:text-white"
-              >Voltaire99</span
+              >Moliere⁹⁹</span
             >
-          </div>
+          </a>
           <nav class="hidden md:flex items-center gap-10">
             <a
               class="text-sm font-medium hover:text-primary transition-colors"
@@ -236,13 +234,10 @@ import "../styles/global.css";
         <div
           class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-8"
         >
-          <div class="flex items-center gap-2">
-            <span
-              class="material-symbols-outlined text-primary text-2xl font-bold"
-              >flag</span
-            >
-            <span class="text-xl font-black tracking-tighter">Voltaire99</span>
-          </div>
+          <a href="/" class="flex items-center gap-2">
+            <img src={logo.src} alt="Moliere⁹⁹" class="h-8 w-auto" />
+            <span class="text-xl font-black tracking-tighter">Moliere⁹⁹</span>
+          </a>
           <div class="flex gap-8 text-sm font-medium text-slate-500">
             <a class="hover:text-primary transition-colors" href="#"
               >Mentions Légales</a
@@ -253,7 +248,7 @@ import "../styles/global.css";
             <a class="hover:text-primary transition-colors" href="#">Contact</a>
           </div>
           <div class="text-sm text-slate-400 font-medium">
-            &copy; 2026 Voltaire99. Épuré pour l'excellence.
+            &copy; 2026 Moliere⁹⁹. Épuré pour l'excellence.
           </div>
         </div>
       </footer>
