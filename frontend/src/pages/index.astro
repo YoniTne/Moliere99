@@ -1,12 +1,12 @@
 ---
 import "../styles/global.css";
-import logo from "../assets/Logo_SVG.svg";
+import logo from "../assets/Logo/Logo_SVG.svg";
 ---
 
 <html class="light" lang="fr">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={logo.src} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link
       href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;700;900&display=swap"
@@ -47,7 +47,7 @@ import logo from "../assets/Logo_SVG.svg";
             >
             <a
               class="text-sm font-medium hover:text-primary transition-colors"
-              href="#">Classement</a
+              href="stats/classement/">Classement</a
             >
           </nav>
           <div class="flex items-center gap-4">
