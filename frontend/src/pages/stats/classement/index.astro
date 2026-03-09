@@ -1,6 +1,7 @@
 ---
 import "../../../styles/global.css";
 import logo from "../../../assets/Logo/Logo_SVG.svg";
+import ClassementBoard from "../../../components/ClassementBoard.vue";
 ---
 
 <html class="light" lang="fr">
@@ -50,15 +51,17 @@ import logo from "../../../assets/Logo/Logo_SVG.svg";
             >
           </nav>
           <div class="flex items-center gap-4">
-            <button
+            <a
+              href="/login?mode=login"
               class="hidden sm:block text-sm font-semibold px-4 py-2 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition-all"
-              >Connexion</button
+              >Connexion</a
             >
-            <button
+            <a
+              href="/login?mode=register"
               class="bg-primary text-slate-900 px-6 py-2.5 rounded-xl font-bold text-sm tracking-tight hover:shadow-lg hover:shadow-primary/20 transition-all"
             >
               S'inscrire
-            </button>
+            </a>
           </div>
         </div>
       </header>
@@ -78,159 +81,8 @@ import logo from "../../../assets/Logo/Logo_SVG.svg";
           </p>
         </section>
 
-        <!-- Filter Tabs -->
-        <section
-          class="flex flex-wrap justify-center gap-3 mb-16"
-          id="filter-tabs"
-        >
-          <button
-            class="filter-tab px-8 py-3 bg-primary text-slate-900 font-bold rounded-full shadow-lg shadow-primary/20 transition-all"
-            data-mode="elo"
-            data-label="ELO"
-          >
-            ELO
-          </button>
-          <button
-            class="filter-tab px-8 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold rounded-full transition-all"
-            data-mode="experience"
-            data-label="XP"
-          >
-            XP
-          </button>
-          <button
-            class="filter-tab px-8 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold rounded-full transition-all"
-            data-mode="wins"
-            data-label="Victoires"
-          >
-            Victoires
-          </button>
-          <button
-            class="filter-tab px-8 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold rounded-full transition-all"
-            data-mode="wordsPerMin"
-            data-label="Mots/min"
-          >
-            Mots/min
-          </button>
-        </section>
-
-        <!-- Podium -->
-        <section
-          class="grid grid-cols-1 md:grid-cols-3 items-end gap-6 mb-20"
-          id="podium"
-        >
-          <!-- Rank 2 -->
-          <div
-            class="order-2 md:order-1 glass-card p-8 rounded-xl flex flex-col items-center text-center scale-95 origin-bottom shadow-sm"
-            id="podium-2"
-          >
-            <div class="relative mb-6">
-              <div
-                class="w-24 h-24 rounded-full border-4 border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 flex items-center justify-center"
-              >
-                <span class="material-symbols-outlined text-slate-400 text-4xl"
-                  >person</span
-                >
-              </div>
-              <div
-                class="absolute -bottom-2 -right-2 bg-slate-400 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg border-4 border-white dark:border-background-dark"
-              >
-                2
-              </div>
-            </div>
-            <h3 class="text-xl font-extrabold mb-1" id="podium-2-name">—</h3>
-            <p class="text-primary font-bold text-lg" id="podium-2-value">—</p>
-          </div>
-
-          <!-- Rank 1 -->
-          <div
-            class="order-1 md:order-2 glass-card p-10 rounded-xl flex flex-col items-center text-center shadow-2xl border-primary/20 border-2 relative z-10 -translate-y-4"
-            id="podium-1"
-          >
-            <div
-              class="absolute -top-6 bg-primary text-slate-900 px-4 py-1 rounded-full text-xs font-black uppercase tracking-widest"
-            >
-              Champion
-            </div>
-            <div class="relative mb-6">
-              <div
-                class="w-32 h-32 rounded-full border-4 border-primary bg-slate-100 dark:bg-slate-800 flex items-center justify-center"
-              >
-                <span class="material-symbols-outlined text-slate-400 text-5xl"
-                  >person</span
-                >
-              </div>
-              <div
-                class="absolute -bottom-2 -right-2 bg-primary text-slate-900 w-12 h-12 rounded-full flex items-center justify-center font-black text-xl border-4 border-white dark:border-background-dark"
-              >
-                1
-              </div>
-            </div>
-            <h3 class="text-2xl font-black mb-1" id="podium-1-name">—</h3>
-            <p class="text-primary font-black text-2xl" id="podium-1-value">
-              —
-            </p>
-          </div>
-
-          <!-- Rank 3 -->
-          <div
-            class="order-3 glass-card p-8 rounded-xl flex flex-col items-center text-center scale-90 origin-bottom shadow-sm"
-            id="podium-3"
-          >
-            <div class="relative mb-6">
-              <div
-                class="w-24 h-24 rounded-full border-4 border-amber-600/30 bg-slate-100 dark:bg-slate-800 flex items-center justify-center"
-              >
-                <span class="material-symbols-outlined text-slate-400 text-4xl"
-                  >person</span
-                >
-              </div>
-              <div
-                class="absolute -bottom-2 -right-2 bg-amber-600 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg border-4 border-white dark:border-background-dark"
-              >
-                3
-              </div>
-            </div>
-            <h3 class="text-xl font-extrabold mb-1" id="podium-3-name">—</h3>
-            <p class="text-primary font-bold text-lg" id="podium-3-value">—</p>
-          </div>
-        </section>
-
-        <!-- Table -->
-        <section class="overflow-x-auto" id="table-section">
-          <table
-            class="w-full text-left border-separate border-spacing-y-3"
-            id="leaderboard-table"
-          >
-            <thead>
-              <tr
-                class="text-slate-400 text-xs uppercase tracking-[0.2em] font-bold"
-              >
-                <th class="px-6 pb-4">Rang</th>
-                <th class="px-6 pb-4">Joueur</th>
-                <th class="px-6 pb-4 text-right" id="th-value">ELO</th>
-              </tr>
-            </thead>
-            <tbody id="table-body" class="text-sm font-semibold"> </tbody>
-          </table>
-        </section>
-
-        <!-- Loading -->
-        <div id="loading" class="text-center py-20">
-          <span
-            class="material-symbols-outlined text-primary text-5xl animate-spin"
-            >progress_activity</span
-          >
-        </div>
-
-        <!-- Empty state -->
-        <div id="empty-state" class="text-center py-20 hidden">
-          <span class="material-symbols-outlined text-slate-300 text-6xl mb-4"
-            >leaderboard</span
-          >
-          <p class="text-slate-400 text-lg font-medium">
-            Aucun joueur classé pour le moment
-          </p>
-        </div>
+        <!-- Vue Component -->
+        <ClassementBoard client:load />
       </main>
 
       <!-- Footer -->
@@ -257,131 +109,5 @@ import logo from "../../../assets/Logo/Logo_SVG.svg";
         </div>
       </footer>
     </div>
-
-    <script>
-      const API_URL = "http://localhost:6543";
-      const tabs = document.querySelectorAll(".filter-tab");
-      const podiumNames = [
-        document.getElementById("podium-1-name"),
-        document.getElementById("podium-2-name"),
-        document.getElementById("podium-3-name"),
-      ];
-      const podiumValues = [
-        document.getElementById("podium-1-value"),
-        document.getElementById("podium-2-value"),
-        document.getElementById("podium-3-value"),
-      ];
-      const tableBody = document.getElementById("table-body");
-      const thValue = document.getElementById("th-value");
-      const loading = document.getElementById("loading");
-      const emptyState = document.getElementById("empty-state");
-      const podium = document.getElementById("podium");
-      const tableSection = document.getElementById("table-section");
-
-      const labels: Record<string, string> = {
-        elo: "ELO",
-        experience: "XP",
-        wins: "Victoires",
-        wordsPerMin: "Mots/min",
-      };
-
-      const formatValue: Record<string, (v: number) => string> = {
-        elo: (v) => `${v.toLocaleString("fr-FR")} ELO`,
-        experience: (v) => `${v.toLocaleString("fr-FR")} XP`,
-        wins: (v) => `${v.toLocaleString("fr-FR")} victoires`,
-        wordsPerMin: (v) => `${v} mots/min`,
-      };
-
-      let currentMode = "elo";
-
-      async function fetchClassement(mode: string) {
-        loading!.classList.remove("hidden");
-        emptyState!.classList.add("hidden");
-        podium!.classList.add("hidden");
-        tableSection!.classList.add("hidden");
-
-        try {
-          const res = await fetch(`${API_URL}/classement/${mode}`);
-          if (!res.ok) throw new Error("Erreur API");
-          const data: Array<{
-            username: string;
-            avatarId: number;
-            [key: string]: any;
-          }> = await res.json();
-
-          loading!.classList.add("hidden");
-
-          if (data.length === 0) {
-            emptyState!.classList.remove("hidden");
-            return;
-          }
-
-          // Update podium (top 3)
-          podium!.classList.remove("hidden");
-          for (let i = 0; i < 3; i++) {
-            if (data[i]) {
-              podiumNames[i]!.textContent = data[i].username;
-              podiumValues[i]!.textContent = formatValue[mode](data[i][mode]);
-            } else {
-              podiumNames[i]!.textContent = "—";
-              podiumValues[i]!.textContent = "—";
-            }
-          }
-
-          // Update table header
-          thValue!.textContent = labels[mode];
-
-          // Update table (positions 4+)
-          const remaining = data.slice(3);
-          tableBody!.innerHTML = "";
-
-          if (remaining.length > 0) {
-            tableSection!.classList.remove("hidden");
-            remaining.forEach((player, idx) => {
-              const rank = String(idx + 4).padStart(2, "0");
-              const row = document.createElement("tr");
-              row.className = "table-row-hover glass-card cursor-pointer";
-              row.innerHTML = `
-                <td class="px-6 py-5 rounded-l-xl font-extrabold text-lg text-slate-400">${rank}</td>
-                <td class="px-6 py-5">
-                  <div class="flex items-center gap-4">
-                    <div class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
-                      <span class="material-symbols-outlined text-slate-400 text-xl">person</span>
-                    </div>
-                    <span class="font-bold">${player.username}</span>
-                  </div>
-                </td>
-                <td class="px-6 py-5 text-right text-primary font-bold rounded-r-xl">${formatValue[mode](player[mode])}</td>
-              `;
-              tableBody!.appendChild(row);
-            });
-          }
-        } catch (err) {
-          loading!.classList.add("hidden");
-          emptyState!.classList.remove("hidden");
-        }
-      }
-
-      // Tab click handlers
-      tabs.forEach((tab) => {
-        tab.addEventListener("click", () => {
-          const mode = (tab as HTMLElement).dataset.mode!;
-          currentMode = mode;
-
-          // Update tab styles
-          tabs.forEach((t) => {
-            t.className =
-              "filter-tab px-8 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold rounded-full transition-all";
-          });
-          tab.className =
-            "filter-tab px-8 py-3 bg-primary text-slate-900 font-bold rounded-full shadow-lg shadow-primary/20 transition-all";
-
-          fetchClassement(mode);
-        });
-      });
-
-      // Initial load
-      fetchClassement("elo");
-    </script>
   </body>
 </html>

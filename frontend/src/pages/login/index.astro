@@ -1,0 +1,77 @@
+---
+import "../../styles/global.css";
+import logo from "../../assets/Logo/Logo_SVG.svg";
+import AuthForms from "../../components/AuthForms.vue";
+---
+
+<html class="light" lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href={logo.src} />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <title>Moliere⁹⁹ — Connexion</title>
+  </head>
+  <body
+    class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 antialiased min-h-screen flex flex-col"
+  >
+    <!-- Background blobs -->
+    <div
+      class="fixed top-[-100px] left-[-100px] w-[400px] h-[400px] rounded-full opacity-10 blur-[120px] bg-primary -z-10"
+    >
+    </div>
+    <div
+      class="fixed bottom-[-100px] right-[-100px] w-[400px] h-[400px] rounded-full opacity-10 blur-[150px] bg-primary -z-10"
+    >
+    </div>
+
+    <!-- Main -->
+    <main class="flex-grow flex items-center justify-center py-12 px-4">
+      <div class="w-full max-w-[500px]">
+        <!-- Logo -->
+        <a href="/" class="flex justify-center mb-8">
+          <div class="flex items-center gap-2">
+            <img src={logo.src} alt="Moliere⁹⁹" class="h-10 w-auto" />
+            <span class="text-2xl font-black tracking-tighter">Moliere⁹⁹</span>
+          </div>
+        </a>
+
+        <!-- Glass Card -->
+        <div class="glass-card rounded-3xl p-8 md:p-10">
+          <AuthForms client:load />
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-12 border-t border-slate-100 dark:border-slate-800">
+      <div
+        class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-8"
+      >
+        <a href="/" class="flex items-center gap-2">
+          <img src={logo.src} alt="Moliere⁹⁹" class="h-8 w-auto" />
+          <span class="text-xl font-black tracking-tighter">Moliere⁹⁹</span>
+        </a>
+        <div class="flex gap-8 text-sm font-medium text-slate-500">
+          <a class="hover:text-primary transition-colors" href="#"
+            >Mentions Légales</a
+          >
+          <a class="hover:text-primary transition-colors" href="#"
+            >Confidentialité</a
+          >
+          <a class="hover:text-primary transition-colors" href="#">Contact</a>
+        </div>
+        <div class="text-sm text-slate-400 font-medium">
+          &copy; 2026 Moliere⁹⁹. Épuré pour l'excellence.
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
