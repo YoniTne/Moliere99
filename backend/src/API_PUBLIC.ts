@@ -117,12 +117,12 @@ server.get<{ Params: { idUser: string } }>('/user/stats/:idUser', async (request
 })
 
 /* Retourne l'historique des parties jouées d'un user (max 5 avec un id de ref) */
-server.get<{ Params: { idUser: string; id: string } }>('/user/history/:idUser/:id', async (request, reply) => {
+server.get<{ Params: { idUser: string; id: number } }>('/user/history/:idUser/:id', async (request, reply) => {
   try {
     const history = await prisma.gameHistory.findMany({
       where: {
         userId: request.params.idUser,
-        id: { lte: Number(request.params.id) }
+        id: { lte: request.params.id }
       },
       orderBy: { id: 'desc' },
       take: 5,

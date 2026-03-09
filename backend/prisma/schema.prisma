@@ -112,7 +112,7 @@ model Sentences {
 }
 
 model PlayerStats {
-        idUser                String @unique
+        idUser                String @id @unique
         experience            Int    @default(0)
         elo                   Int    @default(900)
         timePlayed            Int    @default(0)

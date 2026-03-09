@@ -62,14 +62,14 @@ server.post<{ Body: { userId: string; lastConnection: Date; } }>('/update_user',
   const { userId, lastConnection } = request.body
 
   try {
-    const user = await prisma.user.update({
+    await prisma.user.update({
       where: {id: userId},
       data: {
         lastConnection
       }
     })
 
-    reply.status(200).send(user);
+    reply.status(204).send();
 
   } catch (err: any) {
     reply.status(500).send({ error: 'Failed to update user' });
