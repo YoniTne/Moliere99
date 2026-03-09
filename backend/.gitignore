@@ -6,3 +6,5 @@ dist/
 # environment variables
 .env
 .env.production
+
+seed.ts

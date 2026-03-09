@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
+    "dev:public": "tsx watch src/API_PUBLIC.ts",
+    "dev:secret": "tsx watch src/API_SECRET.ts",
     "build": "prisma generate && tsc",
     "start": "node dist/server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
@@ -14,12 +16,19 @@
   "license": "ISC",
   "description": "Backend Voltaire 99",
   "dependencies": {
+    "@better-auth/prisma-adapter": "^1.5.4",
+    "@fastify/cors": "^10.1.0",
+    "@fastify/rate-limit": "^10.3.0",
+    "@prisma/adapter-pg": "^7.4.2",
     "@prisma/client": "^7.3.0",
+    "better-auth": "^1.5.4",
     "dotenv": "^17.2.3",
-    "fastify": "^5.7.1"
+    "fastify": "^5.7.1",
+    "pg": "^8.19.0"
   },
   "devDependencies": {
     "@types/node": "^22.19.7",
+    "@types/pg": "^8.18.0",
     "prisma": "^7.3.0",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3"
