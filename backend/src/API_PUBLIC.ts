@@ -7,7 +7,7 @@ import { fromNodeHeaders } from 'better-auth/node'
 const server: FastifyInstance = Fastify({})
 
 server.register(fastifyCors, {
-  origin: ['http://localhost:4321', 'http://127.0.0.1:4321'],
+  origin: (process.env.CORS_ORIGINS || 'http://localhost:4321').split(','),
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']

@@ -26,7 +26,9 @@ services:
     environment:
       DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}"
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
-      BETTER_AUTH_URL: "http://localhost:6543"
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:6543}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4321}
+      TRUSTED_ORIGINS: ${TRUSTED_ORIGINS:-http://localhost:4321}
     volumes:
       - ./backend:/app
       - /app/node_modules
@@ -44,7 +46,8 @@ services:
     environment:
       DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}"
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
-      BETTER_AUTH_URL: "http://localhost:4321"
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:4321}
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:6543}
     volumes:
       - ./frontend:/app
       - /app/node_modules
