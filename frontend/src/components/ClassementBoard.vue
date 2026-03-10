@@ -245,14 +245,14 @@ fetchClassement("elo");
             <tr
               v-for="(player, idx) in tablePlayers"
               :key="player.username"
-              class="table-row-hover glass-card cursor-pointer"
+              class="table-row-hover cursor-pointer"
               :style="{ animationDelay: `${idx * 20}ms` }"
               @click="navigateToProfile(player.username)"
             >
-              <td class="px-6 py-5 rounded-l-xl font-extrabold text-lg text-slate-400">
+              <td class="px-6 py-5 rounded-l-xl font-extrabold text-lg text-slate-400 glass-td">
                 {{ formatRank(idx) }}
               </td>
-              <td class="px-6 py-5">
+              <td class="px-6 py-5 glass-td">
                 <div class="flex items-center gap-4">
                   <div
                     class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center"
@@ -264,7 +264,7 @@ fetchClassement("elo");
                   <span class="font-bold">{{ player.username }}</span>
                 </div>
               </td>
-              <td class="px-6 py-5 text-right text-primary font-bold rounded-r-xl">
+              <td class="px-6 py-5 text-right text-primary font-bold rounded-r-xl glass-td">
                 {{ formatted(player) }}
               </td>
             </tr>
@@ -294,6 +294,27 @@ fetchClassement("elo");
 .board-leave-to {
   opacity: 0;
   transform: translateY(-8px);
+}
+
+/* Glass effect on td instead of tr (border-radius doesn't work on tr) */
+.glass-td {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(93, 230, 25, 0.1);
+  border-bottom: 1px solid rgba(93, 230, 25, 0.1);
+  transition: background-color 0.2s ease-in-out;
+}
+
+.glass-td:first-child {
+  border-left: 1px solid rgba(93, 230, 25, 0.1);
+}
+
+.glass-td:last-child {
+  border-right: 1px solid rgba(93, 230, 25, 0.1);
+}
+
+.table-row-hover:hover .glass-td {
+  background-color: rgba(93, 230, 25, 0.05);
 }
 
 /* Staggered row entrance */
