@@ -25,7 +25,7 @@
     </div>
 
     <!-- Forms -->
-    <div class="relative overflow-hidden">
+    <div class="relative">
       <Transition :name="transitionName" mode="out-in">
         <!-- Login Form -->
         <section v-if="mode === 'login'" key="login">

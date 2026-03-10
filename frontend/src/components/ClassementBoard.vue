@@ -90,6 +90,10 @@ function switchTab(mode: string) {
   fetchClassement(mode);
 }
 
+function navigateToProfile(username: string | undefined) {
+  if (username) window.location.href = `/user/profile/${username}`;
+}
+
 // Initial load
 fetchClassement("elo");
 </script>
@@ -133,14 +137,15 @@ fetchClassement("elo");
   <!-- Content (podium + table) -->
   <div v-else>
     <!-- Podium -->
-    <Transition name="board" mode="out-in">
+    <Transition name="board" mode="out-in" appear>
       <section
         :key="currentMode"
         class="grid grid-cols-1 md:grid-cols-3 items-end gap-6 mb-20"
       >
         <!-- Rank 2 -->
         <div
-          class="order-2 md:order-1 glass-card p-8 rounded-xl flex flex-col items-center text-center scale-95 origin-bottom shadow-sm"
+          class="order-2 md:order-1 glass-card p-8 rounded-xl flex flex-col items-center text-center scale-95 origin-bottom shadow-sm cursor-pointer hover:-translate-y-2 transition-all duration-300"
+          @click="navigateToProfile(podiumPlayers[1]?.username)"
         >
           <div class="relative mb-6">
             <div
@@ -166,7 +171,8 @@ fetchClassement("elo");
 
         <!-- Rank 1 -->
         <div
-          class="order-1 md:order-2 glass-card p-10 rounded-xl flex flex-col items-center text-center shadow-2xl border-primary/20 border-2 relative z-10 -translate-y-4"
+          class="order-1 md:order-2 glass-card p-10 rounded-xl flex flex-col items-center text-center shadow-2xl border-primary/20 border-2 relative z-10 -translate-y-4 cursor-pointer hover:-translate-y-6 transition-all duration-300"
+          @click="navigateToProfile(podiumPlayers[0]?.username)"
         >
           <div
             class="absolute -top-6 bg-primary text-slate-900 px-4 py-1 rounded-full text-xs font-black uppercase tracking-widest"
@@ -197,7 +203,8 @@ fetchClassement("elo");
 
         <!-- Rank 3 -->
         <div
-          class="order-3 glass-card p-8 rounded-xl flex flex-col items-center text-center scale-90 origin-bottom shadow-sm"
+          class="order-3 glass-card p-8 rounded-xl flex flex-col items-center text-center scale-90 origin-bottom shadow-sm cursor-pointer hover:-translate-y-2 transition-all duration-300"
+          @click="navigateToProfile(podiumPlayers[2]?.username)"
         >
           <div class="relative mb-6">
             <div
@@ -224,7 +231,7 @@ fetchClassement("elo");
     </Transition>
 
     <!-- Table -->
-    <Transition name="board" mode="out-in">
+    <Transition name="board" mode="out-in" appear>
       <section v-if="tablePlayers.length > 0" :key="'table-' + currentMode" class="overflow-x-auto">
         <table class="w-full text-left border-separate border-spacing-y-3">
           <thead>
@@ -240,6 +247,7 @@ fetchClassement("elo");
               :key="player.username"
               class="table-row-hover glass-card cursor-pointer"
               :style="{ animationDelay: `${idx * 20}ms` }"
+              @click="navigateToProfile(player.username)"
             >
               <td class="px-6 py-5 rounded-l-xl font-extrabold text-lg text-slate-400">
                 {{ formatRank(idx) }}

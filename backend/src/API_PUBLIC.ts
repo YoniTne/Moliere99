@@ -187,6 +187,83 @@ server.get<{ Params: { mode: string } }>('/classement/:mode', async (request, re
   }
 })
 
+/* Retourne un user par son username */
+server.get<{ Params: { username: string } }>('/user/by-name/:username', async (request, reply) => {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { name: request.params.username },
+      select: { id: true, avatarId: true, createdAt: true, lastConnection: true, name: true }
+    })
+
+    if (!user) {
+      return reply.status(404).send({ error: 'User not found' })
+    }
+
+    reply.send(user)
+  } catch (err) {
+    reply.status(500).send({ error: 'Failed to fetch user' })
+  }
+})
+
+/* Retourne la heatmap d'activité d'un user (parties par jour sur 365 jours) */
+server.get<{ Params: { idUser: string } }>('/user/heatmap/:idUser', async (request, reply) => {
+  try {
+    const now = new Date()
+    const oneYearAgo = new Date(now)
+    oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1)
+    oneYearAgo.setHours(0, 0, 0, 0)
+
+    const games = await prisma.gameHistory.findMany({
+      where: {
+        userId: request.params.idUser,
+        game: {
+          startedAt: { gte: oneYearAgo }
+        }
+      },
+      select: {
+        game: { select: { startedAt: true } }
+      }
+    })
+
+    // Grouper par jour (YYYY-MM-DD)
+    const counts: Record<string, number> = {}
+    for (const entry of games) {
+      const day = entry.game.startedAt.toISOString().slice(0, 10)
+      counts[day] = (counts[day] || 0) + 1
+    }
+
+    reply.send(counts)
+  } catch (err) {
+    reply.status(500).send({ error: 'Failed to fetch heatmap data' })
+  }
+})
+
+/* Retourne l'historique des parties avec dates (max 10 avec offset) */
+server.get<{ Params: { idUser: string }; Querystring: { offset?: string } }>('/user/history-full/:idUser', async (request, reply) => {
+  try {
+    const offset = Number(request.query.offset || 0)
+
+    const history = await prisma.gameHistory.findMany({
+      where: { userId: request.params.idUser },
+      orderBy: { id: 'desc' },
+      skip: offset,
+      take: 10,
+      select: {
+        id: true,
+        correctSentences: true,
+        eloGained: true,
+        experienceGained: true,
+        rank: true,
+        game: { select: { startedAt: true, nbPlayer: true } }
+      }
+    })
+
+    reply.send(history)
+  } catch (err) {
+    reply.status(500).send({ error: 'Failed to fetch history' })
+  }
+})
+
 /* Retourne des phrases selon leur difficulté et catégorie (optionnelle) */
 server.get<{ Params: { difficulty: string; category?: string } }>('/sentences/:difficulty/:category?', async (request, reply) => {
   const difficulty = Number(request.params.difficulty)

@@ -48,6 +48,7 @@ services:
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:4321}
       PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:6543}
+      API_URL: http://backend:6543
     volumes:
       - ./frontend:/app
       - /app/node_modules
