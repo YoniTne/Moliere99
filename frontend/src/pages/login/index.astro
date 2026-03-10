@@ -2,6 +2,7 @@
 import "../../styles/global.css";
 import logo from "../../assets/Logo/Logo_SVG.svg";
 import AuthForms from "../../components/AuthForms.vue";
+import Footer from "../../components/Footer.astro";
 ---
 
 <html class="light" lang="fr">
@@ -50,28 +51,6 @@ import AuthForms from "../../components/AuthForms.vue";
       </div>
     </main>
 
-    <!-- Footer -->
-    <footer class="py-12 border-t border-slate-100 dark:border-slate-800">
-      <div
-        class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-8"
-      >
-        <a href="/" class="flex items-center gap-2">
-          <img src={logo.src} alt="Moliere⁹⁹" class="h-8 w-auto" />
-          <span class="text-xl font-black tracking-tighter">Moliere⁹⁹</span>
-        </a>
-        <div class="flex gap-8 text-sm font-medium text-slate-500">
-          <a class="hover:text-primary transition-colors" href="#"
-            >Mentions Légales</a
-          >
-          <a class="hover:text-primary transition-colors" href="#"
-            >Confidentialité</a
-          >
-          <a class="hover:text-primary transition-colors" href="#">Contact</a>
-        </div>
-        <div class="text-sm text-slate-400 font-medium">
-          &copy; 2026 Moliere⁹⁹. Épuré pour l'excellence.
-        </div>
-      </div>
-    </footer>
+    <Footer />
   </body>
 </html>
