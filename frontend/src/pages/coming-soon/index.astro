@@ -1,0 +1,64 @@
+---
+import "../../styles/global.css";
+import logo from "../../assets/Logo/Logo_SVG.svg";
+import Navbar from "../../components/Navbar.astro";
+import Footer from "../../components/Footer.astro";
+---
+
+<html class="light" lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href={logo.src} />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0"
+      rel="stylesheet"
+    />
+    <title>Fonctionnalité en travaux - Voltaire99</title>
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#5de619" />
+  </head>
+  <body
+    class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 antialiased min-h-screen flex flex-col"
+  >
+    <div class="relative min-h-screen flex flex-col">
+      <Navbar />
+      <main class="flex-grow flex items-center justify-center px-4 py-12">
+        <section class="w-full max-w-2xl">
+          <div
+            class="glass-card rounded-xl p-8 md:p-16 text-center shadow-[0_0_20px_rgba(93,230,25,0.15)] border border-primary/20 mx-auto"
+          >
+            <div
+              class="mb-8 inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary/10 text-primary mx-auto"
+            >
+              <span class="material-symbols-outlined !text-5xl"
+                >construction</span
+              >
+            </div>
+            <h1 class="text-3xl md:text-4xl font-bold text-black mb-4">
+              Fonctionnalité en travaux
+            </h1>
+            <p class="text-lg text-slate-600 mb-10 max-w-md mx-auto">
+              Cette fonctionnalité arrive bientôt. Restez connectés !
+            </p>
+            <div
+              class="flex flex-col sm:flex-row items-center justify-center gap-4"
+            >
+              <a
+                class="inline-flex items-center justify-center px-8 py-3 rounded-xl bg-primary text-slate-900 font-bold hover:brightness-105 transition-all shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98]"
+                href="/"
+              >
+                Retour à l'accueil
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </div>
+  </body>
+</html>
