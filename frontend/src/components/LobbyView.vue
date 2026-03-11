@@ -71,7 +71,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="h-[calc(100vh-5rem)] w-full flex flex-col p-6 lg:p-10 max-w-[1600px] mx-auto">
+  <div class="h-[calc(100vh-5rem)] w-full flex flex-col p-2 sm:p-4 md:p-6 lg:p-10 max-w-[1600px] mx-auto">
     <!-- Subtle background glow -->
     <div class="glow-bg"></div>
 
@@ -90,8 +90,8 @@ onUnmounted(() => {
       </div>
     </header>
 
-    <!-- Dashboard Grid -->
-    <div class="grid grid-cols-12 gap-6 flex-1 min-h-0">
+    <!-- Dashboard Grid Responsive -->
+    <div class="flex-1 flex flex-col gap-6 md:grid md:grid-cols-12 md:gap-6 min-h-0 overflow-y-auto pb-32">
       <!-- LEFT COLUMN: Mode & Timer -->
       <div class="col-span-12 lg:col-span-4 flex flex-col gap-6">
         <!-- Battle Royale Panel -->
@@ -213,17 +213,16 @@ onUnmounted(() => {
     </div>
 
     <!-- Footer Actions -->
-    <footer class="mt-8 flex justify-between items-center">
-      <button class="bg-red-50/80 hover:bg-red-50 text-red-500 font-bold px-8 py-4 rounded-2xl transition-all border border-red-100">
-        QUITTER
-      </button>
-      <div class="flex items-center gap-6">
+    <footer class="mt-8 flex flex-col gap-4 md:flex-row md:justify-between md:items-center">
+      <div class="flex flex-col gap-4 md:flex-row md:gap-4 w-full md:w-auto">
+        <button class="bg-red-50/80 hover:bg-red-50 text-red-500 font-bold px-6 py-3 rounded-2xl transition-all border border-red-100 w-full md:w-auto">QUITTER</button>
+      </div>
+      <div class="flex flex-col gap-4 md:flex-row md:items-center md:gap-6 w-full md:w-auto">
         <div class="text-right">
           <p class="text-xs font-black text-slate-400 uppercase tracking-widest">Code Lobby</p>
           <p class="text-xl font-bold text-slate-900">M99-4402</p>
         </div>
-        <button class="bg-primary text-slate-900 font-black px-12 py-5 rounded-2xl shadow-xl shadow-primary/30 hover:scale-105 transition-all text-lg flex items-center gap-4">
-          C'EST PARTI !
+        <button class="bg-primary text-slate-900 font-black px-8 py-4 rounded-2xl shadow-xl shadow-primary/30 hover:scale-105 transition-all text-lg flex items-center gap-4 w-full md:w-auto">C'EST PARTI !
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
             <line x1="5" y1="12" x2="19" y2="12" />
             <polyline points="12 5 19 12 12 19" />
