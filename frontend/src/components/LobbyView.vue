@@ -1,0 +1,272 @@
+<script setup lang="ts">
+import { ref, onMounted, onUnmounted, computed } from "vue";
+
+interface Player {
+  id: string;
+  username: string;
+  initials: string;
+  isCurrentUser: boolean;
+}
+
+interface ChatMessage {
+  id: number;
+  author: string;
+  text: string;
+  isCurrentUser: boolean;
+  time?: string;
+}
+
+const seconds = ref(45);
+const chatInput = ref("");
+let timerInterval: ReturnType<typeof setInterval> | null = null;
+
+const players = ref<Player[]>([
+  { id: "1", username: "JeanS_75", initials: "JS", isCurrentUser: false },
+  { id: "2", username: "MoliereAddict", initials: "MA", isCurrentUser: false },
+  { id: "3", username: "Poète_X", initials: "PX", isCurrentUser: false },
+  { id: "4", username: "CyranoD", initials: "CY", isCurrentUser: false },
+  { id: "5", username: "Moliere_Fan_99", initials: "VOUS", isCurrentUser: true },
+]);
+
+const messages = ref<ChatMessage[]>([
+  { id: 1, author: "JeanS_75", text: "Salut tout le monde ! Chaud pour ce BR ?", isCurrentUser: false },
+  { id: 2, author: "Poète_X", text: "Toujours prêt pour la rime.", isCurrentUser: false },
+  { id: 3, author: "Moliere_Fan_99", text: "Bonne chance à tous !", isCurrentUser: true, time: "Maintenant" },
+]);
+
+const timerDisplay = computed(() => {
+  const s = seconds.value;
+  const displaySeconds = s < 10 ? `0${s}` : s;
+  return `0:${displaySeconds}`;
+});
+
+const playerCount = computed(() => `${players.value.length} / 99 JOUEURS`);
+
+function sendMessage() {
+  const text = chatInput.value.trim();
+  if (!text) return;
+  messages.value.push({
+    id: Date.now(),
+    author: "Moliere_Fan_99",
+    text,
+    isCurrentUser: true,
+    time: "Maintenant",
+  });
+  chatInput.value = "";
+}
+
+onMounted(() => {
+  timerInterval = setInterval(() => {
+    seconds.value--;
+    if (seconds.value < 0) {
+      seconds.value = 0;
+      if (timerInterval) clearInterval(timerInterval);
+    }
+  }, 1000);
+});
+
+onUnmounted(() => {
+  if (timerInterval) clearInterval(timerInterval);
+});
+</script>
+
+<template>
+  <div class="h-[calc(100vh-5rem)] w-full flex flex-col p-6 lg:p-10 max-w-[1600px] mx-auto">
+    <!-- Subtle background glow -->
+    <div class="glow-bg"></div>
+
+    <!-- Header -->
+    <header class="flex justify-between items-end mb-8">
+      <div class="flex flex-col">
+        <span
+          class="bg-primary/20 text-primary text-xs font-extrabold px-3 py-1 rounded-full border border-primary/30 tracking-wider w-fit"
+        >
+          LOBBY EN COURS
+        </span>
+      </div>
+      <div class="text-right">
+        <p class="text-primary font-black text-3xl tracking-tight">{{ playerCount }}</p>
+        <p class="text-slate-400 text-sm font-semibold uppercase tracking-widest">En attente de compétiteurs</p>
+      </div>
+    </header>
+
+    <!-- Dashboard Grid -->
+    <div class="grid grid-cols-12 gap-6 flex-1 min-h-0">
+      <!-- LEFT COLUMN: Mode & Timer -->
+      <div class="col-span-12 lg:col-span-4 flex flex-col gap-6">
+        <!-- Battle Royale Panel -->
+        <section class="glass-panel glass-border-green rounded-3xl p-8 flex items-center gap-6">
+          <div class="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center shadow-lg shadow-primary/20">
+            <span
+              class="material-symbols-outlined text-white text-4xl transition-colors"
+            >
+              swords
+            </span>
+          </div>
+          <div>
+            <h2 class="text-sm font-bold text-slate-400 uppercase tracking-widest">Mode de Jeu</h2>
+            <p class="text-3xl font-black text-slate-900">Battle Royale</p>
+          </div>
+        </section>
+
+        <!-- Countdown Timer -->
+        <section class="glass-panel rounded-3xl p-10 flex flex-col items-center justify-center flex-1 text-center">
+          <p class="text-slate-400 font-bold uppercase tracking-widest mb-4 text-sm">Lancement de la partie</p>
+          <div class="relative">
+            <div class="absolute inset-0 scale-150 blur-3xl opacity-20 bg-primary rounded-full"></div>
+            <span class="text-[120px] font-black leading-none tracking-tighter text-slate-900 relative">
+              {{ timerDisplay }}
+            </span>
+          </div>
+          <p class="mt-6 text-slate-500 font-medium">Préparez vos alexandrins...</p>
+        </section>
+      </div>
+
+      <!-- CENTER COLUMN: Player List -->
+      <div class="col-span-12 lg:col-span-5 flex flex-col">
+        <section class="glass-panel glass-border-green rounded-3xl p-8 h-full flex flex-col overflow-hidden">
+          <h3 class="text-xl font-extrabold mb-6 flex items-center gap-2">
+            <span class="w-2 h-6 bg-primary rounded-full"></span>
+            LISTE DES JOUEURS
+          </h3>
+          <div class="flex-1 overflow-y-auto pr-2 space-y-3 custom-scrollbar">
+            <div
+              v-for="player in players"
+              :key="player.id"
+              :class="[
+                'flex items-center p-4 rounded-2xl',
+                player.isCurrentUser
+                  ? 'bg-primary/10 border border-primary/40'
+                  : 'bg-white/40 border border-white/60',
+              ]"
+            >
+              <div class="flex items-center gap-4">
+                <div
+                  :class="[
+                    'w-10 h-10 rounded-full border-2 border-white flex items-center justify-center font-bold text-sm shadow-sm',
+                    player.isCurrentUser
+                      ? 'bg-primary text-white'
+                      : 'bg-slate-200 text-slate-500',
+                  ]"
+                >
+                  {{ player.initials }}
+                </div>
+                <span
+                  :class="[
+                    'font-bold',
+                    player.isCurrentUser ? 'text-slate-900 italic' : 'text-slate-800',
+                  ]"
+                >
+                  {{ player.username }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Chat -->
+      <div class="col-span-12 lg:col-span-3 flex flex-col">
+        <section class="glass-panel rounded-3xl p-6 h-full flex flex-col overflow-hidden">
+          <h3 class="text-sm font-black text-slate-400 uppercase tracking-widest mb-6 flex items-center justify-between">
+            TCHAT LIVE
+            <span class="inline-block w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+          </h3>
+          <div class="flex-1 overflow-y-auto space-y-4 mb-4 text-sm scroll-smooth">
+            <div v-for="msg in messages" :key="msg.id">
+              <p :class="['font-bold mb-1', msg.isCurrentUser ? 'text-primary' : 'text-slate-800']">
+                {{ msg.author }}
+                <span v-if="msg.time" class="text-[10px] font-normal text-slate-400">{{ msg.time }}</span>
+              </p>
+              <p
+                :class="[
+                  'p-3 rounded-2xl rounded-tl-none border shadow-sm',
+                  msg.isCurrentUser
+                    ? 'bg-primary/10 border-primary/20 text-slate-800 font-semibold italic'
+                    : 'bg-white border-slate-100 text-slate-600',
+                ]"
+              >
+                {{ msg.text }}
+              </p>
+            </div>
+          </div>
+          <div class="relative">
+            <input
+              v-model="chatInput"
+              type="text"
+              class="w-full bg-white/50 border-none rounded-2xl py-4 px-6 focus:ring-2 focus:ring-primary/50 placeholder:text-slate-400 transition-all font-medium text-sm"
+              placeholder="Écrire un message..."
+              @keyup.enter="sendMessage"
+            />
+            <button
+              class="absolute right-3 top-1/2 -translate-y-1/2 bg-slate-900 text-white p-2 rounded-xl hover:bg-primary transition-colors"
+              @click="sendMessage"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13" />
+                <polygon points="22 2 15 22 11 13 2 9 22 2" />
+              </svg>
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Footer Actions -->
+    <footer class="mt-8 flex justify-between items-center">
+      <button class="bg-red-50/80 hover:bg-red-50 text-red-500 font-bold px-8 py-4 rounded-2xl transition-all border border-red-100">
+        QUITTER
+      </button>
+      <div class="flex items-center gap-6">
+        <div class="text-right">
+          <p class="text-xs font-black text-slate-400 uppercase tracking-widest">Code Lobby</p>
+          <p class="text-xl font-bold text-slate-900">M99-4402</p>
+        </div>
+        <button class="bg-primary text-slate-900 font-black px-12 py-5 rounded-2xl shadow-xl shadow-primary/30 hover:scale-105 transition-all text-lg flex items-center gap-4">
+          C'EST PARTI !
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+</template>
+
+<style scoped>
+.glass-panel {
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
+}
+.glass-border-green {
+  border: 1px solid rgba(93, 230, 25, 0.3);
+}
+.glow-bg {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(93, 230, 25, 0.08) 0%, rgba(244, 244, 244, 0) 70%);
+  z-index: -1;
+  pointer-events: none;
+}
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(93, 230, 25, 0.2);
+  border-radius: 10px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(93, 230, 25, 0.4);
+}
+</style>
