@@ -1,0 +1,214 @@
+---
+import "../../styles/global.css";
+import logo from "../../assets/Logo/Logo_SVG.svg";
+import Navbar from "../../components/Navbar.astro";
+import Footer from "../../components/Footer.astro";
+---
+
+<html class="light" lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href={logo.src} />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <title>Moliere⁹⁹ — Mode de Jeu</title>
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#5de619" />
+  </head>
+
+  <body
+    class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 antialiased"
+  >
+    <div class="relative min-h-screen flex flex-col">
+      <Navbar activePage="jouer" />
+
+      <main class="flex-grow pt-20">
+        <!-- Glowing background accents -->
+        <div
+          class="absolute inset-0 -z-10 overflow-hidden pointer-events-none"
+          aria-hidden="true"
+        >
+          <div
+            class="absolute -top-24 -left-24 w-96 h-96 bg-primary rounded-full blur-[120px] opacity-10"
+          >
+          </div>
+          <div
+            class="absolute -bottom-24 -right-24 w-96 h-96 bg-primary rounded-full blur-[120px] opacity-10"
+          >
+          </div>
+          <div
+            class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-primary rounded-full blur-[150px] opacity-[0.07]"
+          >
+          </div>
+        </div>
+
+        <!-- Header -->
+        <section class="relative py-20 md:py-28">
+          <div class="max-w-7xl mx-auto px-6 text-center">
+            <div
+              class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-widest mb-6"
+            >
+              <span class="relative flex h-2 w-2">
+                <span
+                  class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"
+                ></span>
+                <span
+                  class="relative inline-flex rounded-full h-2 w-2 bg-primary"
+                ></span>
+              </span>
+              Prêt à jouer ?
+            </div>
+
+            <h1
+              class="text-4xl md:text-6xl font-black tracking-tighter text-slate-900 dark:text-white mb-4"
+            >
+              Choisissez votre mode
+            </h1>
+            <p
+              class="text-lg text-slate-500 dark:text-slate-400 max-w-lg mx-auto font-medium"
+            >
+              Préparez-vous à entrer dans l'arène de Moliere⁹⁹. Sélectionnez
+              votre style de combat linguistique.
+            </p>
+          </div>
+        </section>
+
+        <!-- Game mode cards -->
+        <section class="pb-24 md:pb-32">
+          <div
+            class="max-w-5xl mx-auto px-6 grid grid-cols-2 md:grid-cols-2 gap-8"
+          >
+            <!-- Battle Royale -->
+            <div
+              class="glass-card rounded-xl p-10 flex flex-col items-center text-center group hover:-translate-y-2 transition-all duration-300 border-l-4 border-primary"
+            >
+              <divLe
+                jeu
+                multijoueur
+                pour
+                dompter
+                la
+                langue
+                de
+                Molière
+                class="w-20 h-20 mb-6 bg-primary/10 rounded-2xl flex items-center justify-center group-hover:bg-primary transition-colors"
+              >
+                <span
+                  class="material-symbols-outlined text-primary group-hover:text-white text-4xl transition-colors"
+                  >swords</span
+                >
+              </divLe>
+
+              <h2
+                class="text-3xl font-black mb-3 text-slate-900 dark:text-white"
+              >
+                Battle Royale
+              </h2>
+              <p
+                class="text-slate-500 dark:text-slate-400 leading-relaxed font-medium mb-6 flex-grow"
+              >
+                Le mode classique. Soyez le dernier dramaturge debout en
+                répondant correctement aux énigmes de la langue française.
+              </p>
+
+              <div class="flex flex-wrap justify-center gap-2 mb-8">
+                <span
+                  class="inline-flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-full text-xs font-medium"
+                >
+                  <span class="material-symbols-outlined text-sm">group</span>
+                  2-99 joueurs
+                </span>
+                <span
+                  class="inline-flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-full text-xs font-medium"
+                >
+                  <span class="material-symbols-outlined text-sm"
+                    >dangerous</span
+                  >
+                  Élimination
+                </span>
+                <span
+                  class="inline-flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-full text-xs font-medium"
+                >
+                  <span class="material-symbols-outlined text-sm"
+                    >trending_up</span
+                  >
+                  ELO +/-
+                </span>
+              </div>
+
+              <a
+                href="#"
+                class="w-full py-4 px-6 bg-primary text-slate-900 font-black text-center rounded-xl hover:scale-105 transition-transform shadow-xl shadow-primary/25"
+              >
+                Jouer au Battle Royale
+              </a>
+            </div>
+
+            <!-- Endurance -->
+            <div
+              class="glass-card rounded-xl p-10 flex flex-col items-center text-center group hover:-translate-y-2 transition-all duration-300 border-l-4 border-slate-300 dark:border-slate-600"
+            >
+              <div
+                class="w-20 h-20 mb-6 bg-primary/10 rounded-2xl flex items-center justify-center group-hover:bg-primary transition-colors"
+              >
+                <span
+                  class="material-symbols-outlined text-primary group-hover:text-white text-4xl transition-colors"
+                  >timer</span
+                >
+              </div>
+
+              <h2
+                class="text-3xl font-black mb-3 text-slate-900 dark:text-white"
+              >
+                Endurance
+              </h2>
+              <p
+                class="text-slate-500 dark:text-slate-400 leading-relaxed font-medium mb-6 flex-grow"
+              >
+                Testez vos limites. Une série infinie de questions avec une
+                difficulté croissante. Combien de temps tiendrez-vous ?
+              </p>
+
+              <div class="flex flex-wrap justify-center gap-2 mb-8">
+                <span
+                  class="inline-flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-full text-xs font-medium"
+                >
+                  <span class="material-symbols-outlined text-sm">group</span>
+                  2-99 joueurs
+                </span>
+                <span
+                  class="inline-flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-full text-xs font-medium"
+                >
+                  <span class="material-symbols-outlined text-sm">speed</span>
+                  Difficulté croissante
+                </span>
+                <span
+                  class="inline-flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-full text-xs font-medium"
+                >
+                  <span class="material-symbols-outlined text-sm">star</span>
+                  XP bonus
+                </span>
+              </div>
+
+              <a
+                href="#"
+                class="w-full py-4 px-6 bg-primary text-slate-900 font-black text-center rounded-xl hover:scale-105 transition-transform shadow-xl shadow-primary/25"
+              >
+                Lancer l'Endurance
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <Footer />
+    </div>
+  </body>
+</html>
