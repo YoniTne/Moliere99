@@ -35,8 +35,10 @@ import Footer from "../../components/Footer.astro";
     <div class="relative min-h-screen flex flex-col">
       <Navbar activePage="jouer" />
 
-      <main class="flex-grow pt-20">
-        <LobbyView client:load />
+      <main class="flex-grow pt-20 flex flex-col px-2 md:px-8">
+        <div class="w-full max-w-7xl mx-auto flex flex-col gap-8">
+          <LobbyView client:load />
+        </div>
       </main>
     </div>
     <script>
