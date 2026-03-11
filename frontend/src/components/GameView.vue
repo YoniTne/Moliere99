@@ -1,0 +1,239 @@
+<script setup lang="ts">
+import { ref, computed, onMounted, onUnmounted } from "vue";
+
+interface LeaderboardPlayer {
+  id: string;
+  rank: number;
+  username: string;
+  points: number;
+  isCurrentUser: boolean;
+  isEliminated: boolean;
+}
+
+const timeLeft = ref(30);
+const totalTime = 30;
+const currentQuestion = ref(15);
+const totalQuestions = 50;
+const correction = ref("");
+let timerInterval: ReturnType<typeof setInterval> | null = null;
+
+const players = ref<LeaderboardPlayer[]>([
+  { id: "1", rank: 1, username: "VictorHugo", points: 1280, isCurrentUser: false, isEliminated: false },
+  { id: "2", rank: 2, username: "Proustien", points: 1150, isCurrentUser: false, isEliminated: false },
+  { id: "3", rank: 3, username: "GrammarNazi", points: 0, isCurrentUser: false, isEliminated: true },
+  { id: "4", rank: 4, username: "Baudelaire", points: 980, isCurrentUser: false, isEliminated: false },
+  { id: "5", rank: 12, username: "Molière_Fan", points: 720, isCurrentUser: true, isEliminated: false },
+]);
+
+const playersRemaining = computed(() => players.value.filter((p) => !p.isEliminated).length);
+
+const timerDisplay = computed(() => {
+  const s = timeLeft.value;
+  return s < 10 ? `0${s}` : `${s}`;
+});
+
+const timerDashOffset = computed(() => {
+  const circumference = 2 * Math.PI * 28;
+  return circumference - (timeLeft.value / totalTime) * circumference;
+});
+
+const progressPercent = computed(() => `${(currentQuestion.value / totalQuestions) * 100}%`);
+
+function submitCorrection() {
+  const text = correction.value.trim();
+  if (!text) return;
+  // TODO: send correction to backend
+  correction.value = "";
+}
+
+function handleKeydown(e: KeyboardEvent) {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    submitCorrection();
+  }
+}
+
+function getInitials(name: string): string {
+  return name.slice(0, 2).toUpperCase();
+}
+
+onMounted(() => {
+  timerInterval = setInterval(() => {
+    timeLeft.value--;
+    if (timeLeft.value <= 0) {
+      timeLeft.value = 0;
+      if (timerInterval) clearInterval(timerInterval);
+    }
+  }, 1000);
+});
+
+onUnmounted(() => {
+  if (timerInterval) clearInterval(timerInterval);
+});
+</script>
+
+<template>
+  <div class="h-full w-full flex flex-col overflow-hidden">
+    <!-- Top Bar -->
+    <header class="h-16 px-8 shrink-0 max-w-[1600px] w-full mx-auto flex items-center justify-between">
+      <!-- Joueurs count (left) -->
+      <div class="flex items-center gap-2 text-slate-500 font-semibold bg-white/50 px-3 py-1 rounded-lg border border-white/60">
+        <span class="material-symbols-outlined text-xl">group</span>
+        <span>{{ playersRemaining }} Joueurs</span>
+      </div>
+
+      <!-- Current player profile (right) -->
+      <div class="flex items-center gap-3">
+        <div class="text-right">
+          <p class="text-[10px] font-bold text-slate-400 uppercase">Joueur</p>
+          <p class="font-bold text-sm">Molière_Fan</p>
+        </div>
+        <div class="w-10 h-10 rounded-full bg-primary border-2 border-white flex items-center justify-center font-bold text-white text-sm shadow-sm">
+          MF
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex overflow-hidden px-8 pb-6 gap-6 min-h-0 max-w-[1600px] w-full mx-auto">
+      <!-- Left Sidebar: Leaderboard -->
+      <aside class="w-56 shrink-0">
+        <div class="h-full glass-panel rounded-xl p-4 overflow-y-auto no-scrollbar flex flex-col gap-2">
+          <h2 class="flex items-center gap-2 font-extrabold text-sm uppercase tracking-tighter text-slate-400 mb-1">
+            <span class="material-symbols-outlined text-lg">leaderboard</span> Classement
+          </h2>
+          <div
+            v-for="player in players"
+            :key="player.id"
+            :class="[
+              'flex items-center gap-3 p-2 rounded-xl',
+              player.isCurrentUser
+                ? 'bg-primary/10 border border-primary/30'
+                : player.isEliminated
+                  ? 'opacity-50 grayscale'
+                  : player.rank === 1
+                    ? 'bg-white/60 border border-white'
+                    : 'border border-transparent',
+            ]"
+          >
+            <span class="font-bold text-slate-400 w-4 text-xs">{{ player.rank }}</span>
+            <div
+              :class="[
+                'w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs',
+                player.isCurrentUser
+                  ? 'bg-primary border-2 border-primary text-white'
+                  : 'bg-slate-200 text-slate-500',
+              ]"
+            >
+              {{ getInitials(player.username) }}
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="font-bold text-sm truncate">{{ player.username }}</p>
+              <p
+                v-if="player.isEliminated"
+                class="text-[10px] text-red-500 font-extrabold uppercase"
+              >
+                Éliminé
+              </p>
+              <p
+                v-else-if="player.isCurrentUser"
+                class="text-[10px] text-primary font-bold italic"
+              >
+                C'est vous
+              </p>
+              <p v-else class="text-[10px] text-primary font-bold">{{ player.points }} pts</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Gameplay Area -->
+      <section class="flex-1 flex flex-col min-h-0">
+        <!-- Question Card -->
+        <div class="glass-panel flex-1 rounded-xl p-8 lg:p-12 flex flex-col items-center text-center relative">
+          <!-- Timer centered at top -->
+          <div class="flex flex-col items-center mb-6">
+            <div class="relative w-16 h-16 flex items-center justify-center">
+              <svg class="absolute w-full h-full -rotate-90" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="28" fill="transparent" stroke="currentColor" stroke-width="4" class="text-slate-200" />
+                <circle
+                  cx="32" cy="32" r="28" fill="transparent" stroke="currentColor" stroke-width="4"
+                  class="text-primary"
+                  :stroke-dasharray="2 * Math.PI * 28"
+                  :stroke-dashoffset="timerDashOffset"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <span class="text-2xl font-extrabold">{{ timerDisplay }}</span>
+            </div>
+            <span class="text-[10px] uppercase font-bold tracking-widest text-slate-400 mt-1">Secondes</span>
+          </div>
+
+          <!-- Quote icon + Question -->
+          <div class="mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="currentColor" class="text-primary opacity-40">
+              <path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z"/>
+            </svg>
+          </div>
+          <h1 class="text-2xl lg:text-4xl font-extrabold leading-tight max-w-2xl mb-8">
+            « Ils nous ont
+            <span class="underline decoration-primary decoration-4 underline-offset-8">donnés</span>
+            rendez-vous au parc hier soir. »
+          </h1>
+          <div class="w-full max-w-2xl space-y-4">
+            <div class="relative">
+              <textarea
+                v-model="correction"
+                class="w-full bg-white/80 border-2 border-slate-100 rounded-xl p-5 text-lg font-medium focus:ring-4 focus:ring-primary/20 focus:border-primary transition-all resize-none shadow-sm"
+                placeholder="Saisissez la correction ici..."
+                rows="2"
+                @keydown="handleKeydown"
+              ></textarea>
+              <div class="absolute right-5 bottom-3 text-slate-300 text-xs">
+                Enter ↵
+              </div>
+            </div>
+            <button
+              class="w-full bg-primary hover:brightness-110 text-slate-900 font-extrabold text-lg py-4 rounded-xl shadow-lg shadow-primary/20 transform transition active:scale-[0.98]"
+              @click="submitCorrection"
+            >
+              VALIDER LA CORRECTION
+            </button>
+          </div>
+
+          <!-- Progression -->
+          <div class="w-full max-w-2xl mt-8 flex items-center gap-4">
+            <div class="flex-1">
+              <div class="flex justify-between mb-1.5">
+                <span class="text-xs font-extrabold uppercase tracking-widest text-slate-500">Progression</span>
+                <span class="text-xs font-extrabold text-slate-900">Question {{ currentQuestion }}/{{ totalQuestions }}</span>
+              </div>
+              <div class="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full bg-primary transition-all" :style="{ width: progressPercent }"></div>
+              </div>
+            </div>
+          </div>
+
+         
+        </div>
+      </section>
+    </main>
+  </div>
+</template>
+
+<style scoped>
+.glass-panel {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+</style>
