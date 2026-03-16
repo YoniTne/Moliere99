@@ -1,21 +1,23 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}"],
+  darkMode: "class",
   theme: {
     extend: {
       colors: {
-        primary: "#13ec6d",
-        "primary-dark": "#0eb553",
-        "background-light": "#f6f8f7",
-        "background-dark": "#102218",
+        primary: "#5de619",
+        "primary-dark": "#4ab814",
+        "background-light": "#f4f4f4",
+        "background-dark": "#0f140a",
       },
       fontFamily: {
-        sans: ["Manrope", "system-ui", "sans-serif"],
+        display: ["Public Sans", "sans-serif"],
       },
       borderRadius: {
         DEFAULT: "0.25rem",
         lg: "0.5rem",
-        xl: "0.75rem",
+        xl: "1.5rem",
+        full: "9999px",
       },
     },
   },

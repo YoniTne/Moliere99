@@ -9,12 +9,13 @@
     "dev:secret": "tsx watch src/API_SECRET.ts",
     "build": "prisma generate && tsc",
     "start": "node dist/server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "seed": "tsx prisma/seed.ts"
   },
   "keywords": [],
   "author": "LordYoni",
   "license": "ISC",
-  "description": "Backend Voltaire 99",
+  "description": "Backend Moliere99",
   "dependencies": {
     "@better-auth/prisma-adapter": "^1.5.4",
     "@fastify/cors": "^10.1.0",

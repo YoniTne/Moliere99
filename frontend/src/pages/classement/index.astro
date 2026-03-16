@@ -1,0 +1,65 @@
+---
+import "../../styles/global.css";
+import logo from "../../assets/Logo/Logo_SVG.svg";
+import ClassementBoard from "../../components/ClassementBoard.vue";
+import Navbar from "../../components/Navbar.astro";
+import Footer from "../../components/Footer.astro";
+---
+
+<html class="light" lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href={logo.src} />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <title>Moliere⁹⁹ — Classement</title>
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#5de619" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+  </head>
+  <body
+    class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 antialiased"
+  >
+    <div class="relative min-h-screen flex flex-col">
+      <Navbar activePage="classement" />
+
+      <main class="flex-grow pt-32 pb-20 px-4 max-w-6xl mx-auto w-full">
+        <!-- Header -->
+        <section class="text-center mb-16">
+          <h1
+            class="text-5xl md:text-6xl font-black mb-4 tracking-tight text-slate-900 dark:text-white"
+          >
+            Classement
+          </h1>
+          <p
+            class="text-slate-500 dark:text-slate-400 text-lg md:text-xl font-light"
+          >
+            Les meilleurs joueurs de la communauté Moliere⁹⁹
+          </p>
+        </section>
+
+        <!-- Vue Component -->
+        <ClassementBoard client:load />
+      </main>
+
+      <Footer />
+    </div>
+    <script>
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js");
+      }
+    </script>
+  </body>
+</html>
