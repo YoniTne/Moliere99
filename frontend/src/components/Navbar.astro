@@ -7,15 +7,22 @@ interface Props {
 
 const { activePage } = Astro.props;
 
-const API_URL =
+// URL http://backend:6543 utilisé par le docker en interne
+const SERVER_API_URL =
   import.meta.env.API_URL ||
   import.meta.env.PUBLIC_API_URL ||
   "http://localhost:6543";
+
+// URL http://localhost:6543 utilisé par le navigateur (deux url différentes sinon ça ne fonctionne pas)
+const CLIENT_API_URL =
+  import.meta.env.PUBLIC_API_URL ||
+  "http://localhost:6543";
+
 const cookie = Astro.request.headers.get("cookie") ?? "";
 let user = null;
 
 try {
-  const meRes = await fetch(API_URL + "/api/me", {
+  const meRes = await fetch(SERVER_API_URL + "/api/me", {
     headers: cookie ? { cookie } : {},
   });
 
@@ -85,12 +92,14 @@ function mobileLinkClass(page: string) {
         >
           {user.name}
         </a>
-        <a
-          href={`${API_URL}/api/auth/sign-out`}
+        <button
+          id="logout-btn"
+          data-api-url={CLIENT_API_URL}
+          type="button"
           class="bg-slate-200 text-slate-900 px-4 md:px-6 py-2 md:py-2.5 rounded-xl font-bold text-sm tracking-tight hover:bg-slate-300 transition-all"
         >
           Déconnexion
-        </a>
+        </button>
         </>
       ) : (
         <>
@@ -181,6 +190,7 @@ function mobileLinkClass(page: string) {
   const mobileMenu = document.getElementById("mobile-menu");
   const menuBackdrop = document.getElementById("menu-backdrop");
   const menuPanel = document.getElementById("menu-panel");
+  const logoutBtn = document.getElementById("logout-btn");
 
   function openMenu() {
     mobileMenu!.classList.remove("pointer-events-none", "opacity-0");
@@ -201,4 +211,19 @@ function mobileLinkClass(page: string) {
   burgerBtn?.addEventListener("click", openMenu);
   closeMenuBtn?.addEventListener("click", closeMenu);
   menuBackdrop?.addEventListener("click", closeMenu);
+
+  logoutBtn?.addEventListener("click", async () => {
+    const apiUrl = logoutBtn.dataset.apiUrl;
+
+    if (!apiUrl) return;
+
+    try {
+      await fetch(`${apiUrl}/api/auth/sign-out`, {
+        method: "POST",
+        credentials: "include",
+      });
+    } finally {
+      window.location.href = "/";
+    }
+  });
 </script>
