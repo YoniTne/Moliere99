@@ -26,8 +26,6 @@ onMounted(() => {
   ws.onopen = async () => {
 
     user.value = await fetchUserSession();
-
-    console.log(user.value);
     const data = JSON.stringify({ type: 'connect_lobby', user: user.value });
     ws?.send(data);
   }
@@ -52,6 +50,15 @@ onMounted(() => {
 onUnmounted(() => {
   if (ws) ws.close();
 });
+
+async function exit_lobby(){
+
+  user.value = await fetchUserSession();
+  const data = JSON.stringify({ type: 'exit_lobby', user: user.value });
+  ws?.send(data);
+
+  window.location.href = '/gamemode';
+}
 
 interface ChatMessage {
   id: number;
@@ -234,7 +241,11 @@ function sendMessage() {
     <!-- Footer Actions -->
     <footer class="mt-8 flex flex-col gap-4 md:flex-row md:justify-between md:items-center">
       <div class="flex flex-col gap-4 md:flex-row md:gap-4 w-full md:w-auto">
-        <button class="bg-red-50/80 hover:bg-red-50 text-red-500 font-bold px-6 py-3 rounded-2xl transition-all border border-red-100 w-full md:w-auto">QUITTER</button>
+        <button 
+        class="bg-red-50/80 hover:bg-red-50 text-red-500 font-bold px-6 py-3 rounded-2xl transition-all border border-red-100 w-full md:w-auto"
+        @click="exit_lobby">
+        QUITTER
+      </button>
       </div>
       <div class="flex flex-col gap-4 md:flex-row md:items-center md:gap-6 w-full md:w-auto">
         <div class="text-right">

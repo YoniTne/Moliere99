@@ -53,16 +53,22 @@ wss.on('connection', ws => {
       const player = lobby1.list_players.find(p => p.id === data.user.id);
 
       if (player === undefined){
-        console.log("Bienvenue");
         const new_player = new Player(data.user.id, data.user.name);
         lobby1.list_players.push(new_player);
+        lobby1.nb_joueur += 1;
       }
-      else{
-        console.log("Déjà présent dans le lobby");
-        console.log(player)
+      
+    }
+
+    if (data.type === "exit_lobby" && data.user){
+
+      const player = lobby1.list_players.findIndex(p => p.id === data.user.id);
+
+      if (player !== -1){
+
+        lobby1.list_players.splice(player, 1);
+        lobby1.nb_joueur -= 1;
       }
-      console.log("Liste lobby");
-      console.log(lobby1.list_players);
 
     }
 
@@ -70,6 +76,7 @@ wss.on('connection', ws => {
 
   ws.send(JSON.stringify({ type: 'lobby_update', lobby: lobby1 }));
 });
+
 
 
 console.log("Le serveur est lancée...")
