@@ -3,7 +3,7 @@ import fastifyCors from '@fastify/cors'
 import rateLimit from '@fastify/rate-limit'
 import { auth, prisma } from './auth.js'
 import { fromNodeHeaders } from 'better-auth/node'
-import { lobby1, lobby2, list_player} from "./server.js";
+import { lobby1, lobby2, list_players} from "./server.js";
 
 const server: FastifyInstance = Fastify({})
 

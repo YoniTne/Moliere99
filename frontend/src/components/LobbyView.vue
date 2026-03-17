@@ -2,7 +2,6 @@
 import { ref, onMounted, onUnmounted, computed } from "vue";
 import { getWebSocket  } from "../utils/websocket.ts";
 import { fetchUserSession } from "../utils/auth.ts";
-import Test from "../pages/login/test.astro";
 interface Lobby {
   nb_joueur: number;
   code_lobby: string;
