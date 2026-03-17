@@ -10,4 +10,5 @@ RUN npx prisma generate
 COPY . .
 
 EXPOSE 6543
-CMD ["sh", "-c", "npm run dev:secret & npm run dev:public & wait"]
+EXPOSE 6544
+CMD ["sh", "-c", "npm run dev:secret & npm run dev:public & npm run dev:server & wait"]

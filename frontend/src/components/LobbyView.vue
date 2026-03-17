@@ -1,6 +1,38 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed } from "vue";
 
+interface Lobby {
+  nb_joueur: number;
+  code_lobby: string;
+  list_players: Player[];
+  mode: string;
+  timeBeforeStart: number;
+}
+
+const LobbyData = ref<Lobby | null>(null);
+const loading = ref(false);
+const transitioning = ref(false);
+
+let ws: WebSocket | null = null;
+
+onMounted(() => {
+  
+  const wsHost = window.location.hostname === "localhost" ? "localhost" : "backend";
+  ws = new WebSocket(`ws://${wsHost}:6544`);
+  ws.onmessage = (event) => {
+    const data = JSON.parse(event.data);
+    if (data.type === "lobby_update" && data.lobby) {
+      LobbyData.value = data.lobby;
+      players.value = data.lobby.list_players;
+    }
+  };
+});
+
+onUnmounted(() => {
+  if (ws) ws.close();
+});
+
+
 interface Player {
   id: string;
   username: string;
@@ -16,9 +48,7 @@ interface ChatMessage {
   time?: string;
 }
 
-const seconds = ref(45);
 const chatInput = ref("");
-let timerInterval: ReturnType<typeof setInterval> | null = null;
 
 const players = ref<Player[]>([
   { id: "1", username: "JeanS_75", initials: "JS", isCurrentUser: false },
@@ -34,13 +64,8 @@ const messages = ref<ChatMessage[]>([
   { id: 3, author: "Moliere_Fan_99", text: "Bonne chance à tous !", isCurrentUser: true, time: "Maintenant" },
 ]);
 
-const timerDisplay = computed(() => {
-  const s = seconds.value;
-  const displaySeconds = s < 10 ? `0${s}` : s;
-  return `0:${displaySeconds}`;
-});
 
-const playerCount = computed(() => `${players.value.length} / 99 JOUEURS`);
+const playerCount = computed(() => `${LobbyData.value?.nb_joueur} / 99 JOUEURS`);
 
 function sendMessage() {
   const text = chatInput.value.trim();
@@ -55,19 +80,6 @@ function sendMessage() {
   chatInput.value = "";
 }
 
-onMounted(() => {
-  timerInterval = setInterval(() => {
-    seconds.value--;
-    if (seconds.value < 0) {
-      seconds.value = 0;
-      if (timerInterval) clearInterval(timerInterval);
-    }
-  }, 1000);
-});
-
-onUnmounted(() => {
-  if (timerInterval) clearInterval(timerInterval);
-});
 </script>
 
 <template>
@@ -105,7 +117,9 @@ onUnmounted(() => {
           </div>
           <div>
             <h2 class="text-sm font-bold text-slate-400 uppercase tracking-widest">Mode de Jeu</h2>
-            <p class="text-3xl font-black text-slate-900">Battle Royale</p>
+            <p class="text-3xl font-black text-slate-900">
+              {{ LobbyData?.mode }}
+            </p>
           </div>
         </section>
 
@@ -115,7 +129,7 @@ onUnmounted(() => {
           <div class="relative">
             <div class="absolute inset-0 scale-150 blur-3xl opacity-20 bg-primary rounded-full"></div>
             <span class="text-[120px] font-black leading-none tracking-tighter text-slate-900 relative">
-              {{ timerDisplay }}
+              {{ LobbyData?.timeBeforeStart }}
             </span>
           </div>
           <p class="mt-6 text-slate-500 font-medium">Préparez vos alexandrins...</p>
@@ -220,7 +234,7 @@ onUnmounted(() => {
       <div class="flex flex-col gap-4 md:flex-row md:items-center md:gap-6 w-full md:w-auto">
         <div class="text-right">
           <p class="text-xs font-black text-slate-400 uppercase tracking-widest">Code Lobby</p>
-          <p class="text-xl font-bold text-slate-900">M99-4402</p>
+          <p class="text-xl font-bold text-slate-900">{{ LobbyData?.code_lobby || '...' }}</p>
         </div>
         <button class="bg-primary text-slate-900 font-black px-8 py-4 rounded-2xl shadow-xl shadow-primary/30 hover:scale-105 transition-all text-lg flex items-center gap-4 w-full md:w-auto">C'EST PARTI !
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">

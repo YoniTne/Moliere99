@@ -295,33 +295,7 @@ server.get<{ Params: { difficulty: string; category?: string } }>('/sentences/:d
   }
 })
 
-/* Retourne un lobby en fonction du mode de jeu */
-server.get<{ Params: { mode: string; } }>('/lobby/:mode', async (request, reply) => {
-  const mode = String(request.params.mode)
 
-  const validMode = ['BATTLE_ROYALE', 'ENDURANCE'] as const
-
-  if (request.params.mode) {
-    if (!validMode.includes(request.params.mode as any)) {
-      return reply.status(400).send({ error: 'Invalid category' })
-    }
-  }
-
-  try {
-    if (mode === "BATTLE_ROYALE"){
-      reply.send(lobby1)
-    }
-    else if (mode === "ENDURANCE") {
-      reply.send(lobby2)
-    }
-    else{
-      reply.status(500).send({ error: 'Lobby not Found' })
-    }
-    
-  } catch (err) {
-    reply.status(500).send({ error: 'Failed to fetch sentences' })
-  }
-})
 
 const start = async () => {
   try {

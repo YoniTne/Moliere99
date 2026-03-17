@@ -14,7 +14,7 @@ export class Lobby{
         this.code_lobby = this.generateLobbyCode();
         this.list_players = [];
         this.mode = mode;
-        this.timeBeforeStart = Date.now() + 5 * 60 * 1000;  // Départ avec 5min
+        this.timeBeforeStart = 300;  // Départ avec 5min = 300s
     }
 
     private generateLobbyCode(): string {
