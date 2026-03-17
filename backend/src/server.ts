@@ -15,7 +15,7 @@ setInterval(() => {
 }, 1000); // décrémente chaque seconde
 
 
-export var list_player: Player[]; // Liste des joueurs connectés sur le serveur
+export var list_players: Player[] = []; // Liste des joueurs connectés sur le serveur
 
 // Fonction pour décrémenter le timer des lobbys
 export function decrementLobbyTimers() {
@@ -26,9 +26,7 @@ export function decrementLobbyTimers() {
 	});
 }
 
-
 const wss = new WebSocketServer({ port: 6544 });
-
 
 function broadcastLobbyUpdate(lobby: Lobby) {
   const data = JSON.stringify({ type: 'lobby_update', lobby });
@@ -45,6 +43,31 @@ setInterval(() => {
 }, 1000);
 
 wss.on('connection', ws => {
+  
+  ws.on('message', (event) => {
+    const data = JSON.parse(event.toString());
+    
+
+    if (data.type === "connect_lobby" && data.user){
+      
+      const player = lobby1.list_players.find(p => p.id === data.user.id);
+
+      if (player === undefined){
+        console.log("Bienvenue");
+        const new_player = new Player(data.user.id, data.user.name);
+        lobby1.list_players.push(new_player);
+      }
+      else{
+        console.log("Déjà présent dans le lobby");
+        console.log(player)
+      }
+      console.log("Liste lobby");
+      console.log(lobby1.list_players);
+
+    }
+
+  });
+
   ws.send(JSON.stringify({ type: 'lobby_update', lobby: lobby1 }));
 });
 

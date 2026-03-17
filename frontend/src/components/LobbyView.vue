@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed } from "vue";
-
+import { getWebSocket  } from "../utils/websocket.ts";
+import { fetchUserSession } from "../utils/auth.ts";
 interface Lobby {
   nb_joueur: number;
   code_lobby: string;
@@ -9,21 +10,41 @@ interface Lobby {
   timeBeforeStart: number;
 }
 
-const LobbyData = ref<Lobby | null>(null);
-const loading = ref(false);
-const transitioning = ref(false);
+interface Player {
+  id: string;
+  name: string;
+  initials: string;
+  isCurrentUser: boolean;
+}
 
-let ws: WebSocket | null = null;
+const LobbyData = ref<Lobby | null>(null);
+const user = ref<Player | null>(null);
+
+let ws =  getWebSocket();
 
 onMounted(() => {
-  
-  const wsHost = window.location.hostname === "localhost" ? "localhost" : "backend";
-  ws = new WebSocket(`ws://${wsHost}:6544`);
-  ws.onmessage = (event) => {
+  ws.onopen = async () => {
+
+    user.value = await fetchUserSession();
+
+    console.log(user.value);
+    const data = JSON.stringify({ type: 'connect_lobby', user: user.value });
+    ws?.send(data);
+  }
+
+  ws.onmessage = (event: MessageEvent) => {
     const data = JSON.parse(event.data);
     if (data.type === "lobby_update" && data.lobby) {
+
+      if (LobbyData.value && data.lobby.code_lobby !== LobbyData.value.code_lobby) {
+        return;
+      }
       LobbyData.value = data.lobby;
-      players.value = data.lobby.list_players;
+      
+      const player = LobbyData.value?.list_players.find((p: Player) => p.id === user.value?.id);
+      if (player){
+        player.isCurrentUser = true
+      }
     }
   };
 });
@@ -31,14 +52,6 @@ onMounted(() => {
 onUnmounted(() => {
   if (ws) ws.close();
 });
-
-
-interface Player {
-  id: string;
-  username: string;
-  initials: string;
-  isCurrentUser: boolean;
-}
 
 interface ChatMessage {
   id: number;
@@ -49,14 +62,6 @@ interface ChatMessage {
 }
 
 const chatInput = ref("");
-
-const players = ref<Player[]>([
-  { id: "1", username: "JeanS_75", initials: "JS", isCurrentUser: false },
-  { id: "2", username: "MoliereAddict", initials: "MA", isCurrentUser: false },
-  { id: "3", username: "Poète_X", initials: "PX", isCurrentUser: false },
-  { id: "4", username: "CyranoD", initials: "CY", isCurrentUser: false },
-  { id: "5", username: "Moliere_Fan_99", initials: "VOUS", isCurrentUser: true },
-]);
 
 const messages = ref<ChatMessage[]>([
   { id: 1, author: "JeanS_75", text: "Salut tout le monde ! Chaud pour ce BR ?", isCurrentUser: false },
@@ -145,7 +150,7 @@ function sendMessage() {
           </h3>
           <div class="flex-1 overflow-y-auto pr-2 space-y-3 custom-scrollbar">
             <div
-              v-for="player in players"
+              v-for="player in LobbyData?.list_players"
               :key="player.id"
               :class="[
                 'flex items-center p-4 rounded-2xl',
@@ -171,7 +176,7 @@ function sendMessage() {
                     player.isCurrentUser ? 'text-slate-900 italic' : 'text-slate-800',
                   ]"
                 >
-                  {{ player.username }}
+                  {{ player.name }}
                 </span>
               </div>
             </div>
