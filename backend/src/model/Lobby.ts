@@ -1,11 +1,13 @@
 import { Mode } from "../Enum/Mode.js";
 import { Player } from "./Player.js";
+import { Message } from "./Message.js";
 
 export class Lobby{
     nb_joueur: number;
     code_lobby: string;
     
-    list_players: Player[];     //Liste Player pour éviter trop d'appel à la BDD
+    list_players: Player[];
+    list_message: Message[];
     mode: Mode;
     timeBeforeStart: number;
 
@@ -13,6 +15,7 @@ export class Lobby{
         this.nb_joueur = 0;
         this.code_lobby = this.generateLobbyCode();
         this.list_players = [];
+        this.list_message = [];
         this.mode = mode;
         this.timeBeforeStart = 300;  // Départ avec 5min = 300s
     }

@@ -1,6 +1,7 @@
 import { Lobby } from "./model/Lobby.js";
 import { Player } from "./model/Player.js";
 import { Mode } from "./Enum/Mode.js";
+import { Message } from "./model/Message.js";
 import { WebSocketServer } from 'ws';
 import type { WebSocket } from 'ws';
 
@@ -70,6 +71,12 @@ wss.on('connection', ws => {
         lobby1.nb_joueur -= 1;
       }
 
+    }
+
+    if (data.type === "sendmessage" && data.user && data.message){
+      console.log("Message bien reçu : ");
+      const new_message = new Message(data.message, data.user.id, data.user.name);
+      lobby1.list_message.push(new_message);
     }
 
   });

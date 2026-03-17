@@ -2,10 +2,12 @@
 import { ref, onMounted, onUnmounted, computed } from "vue";
 import { getWebSocket  } from "../utils/websocket.ts";
 import { fetchUserSession } from "../utils/auth.ts";
+import Test from "../pages/login/test.astro";
 interface Lobby {
   nb_joueur: number;
   code_lobby: string;
   list_players: Player[];
+  list_message: Message[];
   mode: string;
   timeBeforeStart: number;
 }
@@ -14,6 +16,15 @@ interface Player {
   id: string;
   name: string;
   initials: string;
+  isCurrentUser: boolean;
+}
+
+interface Message {
+  id: number;
+  authorId: string;
+  authorname: string;
+  text: string;
+  time: Date;
   isCurrentUser: boolean;
 }
 
@@ -47,10 +58,6 @@ onMounted(() => {
   };
 });
 
-onUnmounted(() => {
-  if (ws) ws.close();
-});
-
 async function exit_lobby(){
 
   user.value = await fetchUserSession();
@@ -60,35 +67,22 @@ async function exit_lobby(){
   window.location.href = '/gamemode';
 }
 
-interface ChatMessage {
-  id: number;
-  author: string;
-  text: string;
-  isCurrentUser: boolean;
-  time?: string;
-}
+onUnmounted(() => {
+  if (ws) ws.close();
+});
 
 const chatInput = ref("");
 
-const messages = ref<ChatMessage[]>([
-  { id: 1, author: "JeanS_75", text: "Salut tout le monde ! Chaud pour ce BR ?", isCurrentUser: false },
-  { id: 2, author: "Poète_X", text: "Toujours prêt pour la rime.", isCurrentUser: false },
-  { id: 3, author: "Moliere_Fan_99", text: "Bonne chance à tous !", isCurrentUser: true, time: "Maintenant" },
-]);
-
-
 const playerCount = computed(() => `${LobbyData.value?.nb_joueur} / 99 JOUEURS`);
 
-function sendMessage() {
+async function sendMessage() {
   const text = chatInput.value.trim();
   if (!text) return;
-  messages.value.push({
-    id: Date.now(),
-    author: "Moliere_Fan_99",
-    text,
-    isCurrentUser: true,
-    time: "Maintenant",
-  });
+
+  user.value = await fetchUserSession();
+  const data = JSON.stringify({ type: 'sendmessage', user: user.value, message: text});
+  ws?.send(data);
+
   chatInput.value = "";
 }
 
@@ -199,15 +193,15 @@ function sendMessage() {
             <span class="inline-block w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
           </h3>
           <div class="flex-1 overflow-y-auto space-y-4 mb-4 text-sm scroll-smooth">
-            <div v-for="msg in messages" :key="msg.id">
-              <p :class="['font-bold mb-1', msg.isCurrentUser ? 'text-primary' : 'text-slate-800']">
-                {{ msg.author }}
+            <div v-for="msg in LobbyData?.list_message" :key="msg.id">
+              <p :class="['font-bold mb-1', msg.authorId === user?.id ? 'text-primary' : 'text-slate-800']">
+                {{ msg.authorname }}
                 <span v-if="msg.time" class="text-[10px] font-normal text-slate-400">{{ msg.time }}</span>
               </p>
               <p
                 :class="[
                   'p-3 rounded-2xl rounded-tl-none border shadow-sm',
-                  msg.isCurrentUser
+                  msg.authorId === user?.id
                     ? 'bg-primary/10 border-primary/20 text-slate-800 font-semibold italic'
                     : 'bg-white border-slate-100 text-slate-600',
                 ]"
