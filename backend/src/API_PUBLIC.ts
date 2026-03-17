@@ -3,6 +3,7 @@ import fastifyCors from '@fastify/cors'
 import rateLimit from '@fastify/rate-limit'
 import { auth, prisma } from './auth.js'
 import { fromNodeHeaders } from 'better-auth/node'
+import { lobby1, lobby2, list_player} from "./server.js";
 
 const server: FastifyInstance = Fastify({})
 
@@ -289,6 +290,34 @@ server.get<{ Params: { difficulty: string; category?: string } }>('/sentences/:d
     })
 
     reply.send(sentences)
+  } catch (err) {
+    reply.status(500).send({ error: 'Failed to fetch sentences' })
+  }
+})
+
+/* Retourne un lobby en fonction du mode de jeu */
+server.get<{ Params: { mode: string; } }>('/lobby/:mode', async (request, reply) => {
+  const mode = String(request.params.mode)
+
+  const validMode = ['BATTLE_ROYALE', 'ENDURANCE'] as const
+
+  if (request.params.mode) {
+    if (!validMode.includes(request.params.mode as any)) {
+      return reply.status(400).send({ error: 'Invalid category' })
+    }
+  }
+
+  try {
+    if (mode === "BATTLE_ROYALE"){
+      reply.send(lobby1)
+    }
+    else if (mode === "ENDURANCE") {
+      reply.send(lobby2)
+    }
+    else{
+      reply.status(500).send({ error: 'Lobby not Found' })
+    }
+    
   } catch (err) {
     reply.status(500).send({ error: 'Failed to fetch sentences' })
   }
