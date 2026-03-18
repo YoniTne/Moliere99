@@ -1,6 +1,6 @@
 export class Player {
   id: string;
-
+  points: number;
   name: string;
   initials: string;
 
@@ -8,6 +8,7 @@ export class Player {
     this.id = id;
     this.name = name;
     this.initials = this.getInitials(name);
+    this.points = 0;
   }
 
   private getInitials(name: string): string {

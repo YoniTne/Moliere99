@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed } from "vue";
-import { getWebSocket  } from "../utils/websocket.ts";
-import { fetchUserSession } from "../utils/auth.ts";
+import { getWebSocket } from "../utils/websocket.ts";
+import { fetchUserSession, } from "../utils/auth.ts";
 interface Lobby {
   nb_joueur: number;
   code_lobby: string;
@@ -53,6 +53,11 @@ onMounted(() => {
       if (player){
         player.isCurrentUser = true
       }
+    }
+
+    if (data.type === "game_load" && data.game){
+      sessionStorage.setItem('game', JSON.stringify(data.game));
+      window.location.href = '/game';
     }
   };
 });

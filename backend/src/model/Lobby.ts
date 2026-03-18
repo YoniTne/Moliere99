@@ -1,13 +1,14 @@
 import { Mode } from "../Enum/Mode.js";
 import { Player } from "./Player.js";
 import { Message } from "./Message.js";
-
+import ws from "ws";
 export class Lobby{
     nb_joueur: number;
     code_lobby: string;
     
     list_players: Player[];
     list_message: Message[];
+    list_client: ws[];
     mode: Mode;
     timeBeforeStart: number;
 
@@ -17,7 +18,8 @@ export class Lobby{
         this.list_players = [];
         this.list_message = [];
         this.mode = mode;
-        this.timeBeforeStart = 300;  // Départ avec 5min = 300s
+        this.timeBeforeStart = 10;  // Départ avec 5min = 300s
+        this.list_client = [];
     }
 
     private generateLobbyCode(): string {
@@ -28,7 +30,7 @@ export class Lobby{
         return `${letter}${twoDigits}-${fourDigits}`;
     }
 
-    public addplayer(player: Player){
+    public addplayer(player: Player, client: ws){
         const index = this.list_players.indexOf(player);
         if (index !== -1){
             console.log("Bah chef t'es déjà présent")
@@ -36,12 +38,30 @@ export class Lobby{
         }
 
         this.list_players.push(player);
+        this.list_client.push(client);
+        this.nb_joueur += 1;
     }
 
-    public deleteplayer(player: Player){
+    public deleteplayer(player: Player, client:ws){
         const index = this.list_players.indexOf(player);
         if (index !== -1){
             this.list_players.splice(index, 1);
+            this.nb_joueur -= 1;
         }
+
+        const indexCLient = this.list_client.indexOf(client);
+        if (index !== -1){
+            this.list_client.splice(indexCLient, 1);
+        }
+    }
+
+    public resetLobby(){
+        this.list_client = [];
+        this.list_message = [];
+        this.list_players = [];
+    }
+
+    public resetTimer(){
+        this.timeBeforeStart = 10;
     }
 }

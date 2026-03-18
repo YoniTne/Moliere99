@@ -1,13 +1,21 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from "vue";
+import { getWebSocket  } from "../utils/websocket.ts";
+import { fetchUserSession } from "../utils/auth.ts";
 
-interface LeaderboardPlayer {
+interface Game{
+  code: string;
+  nb_player: number;
+  list_players: Player[];
+}
+interface Player {
   id: string;
-  rank: number;
-  username: string;
-  points: number;
+  name: string;
+  points: string;
+  initials: string;
   isCurrentUser: boolean;
   isEliminated: boolean;
+  rank: number;
 }
 
 const timeLeft = ref(30);
@@ -17,16 +25,46 @@ const totalQuestions = 50;
 const correction = ref("");
 let timerInterval: ReturnType<typeof setInterval> | null = null;
 
-const players = ref<LeaderboardPlayer[]>([
-  { id: "1", rank: 1, username: "VictorHugo", points: 1280, isCurrentUser: false, isEliminated: false },
-  { id: "2", rank: 2, username: "Proustien", points: 1150, isCurrentUser: false, isEliminated: false },
-  { id: "3", rank: 3, username: "GrammarNazi", points: 0, isCurrentUser: false, isEliminated: true },
-  { id: "4", rank: 4, username: "Baudelaire", points: 980, isCurrentUser: false, isEliminated: false },
-  { id: "5", rank: 12, username: "Molière_Fan", points: 720, isCurrentUser: true, isEliminated: false },
-]);
+const GameData = ref<Game | null>(null);
+const user = ref<Player | null>(null);
 
-const playersRemaining = computed(() => players.value.filter((p) => !p.isEliminated).length);
+let ws =  getWebSocket();
 
+onMounted(() => {
+  const storedGame = sessionStorage.getItem('game');
+  if (storedGame) {
+    GameData.value = JSON.parse(storedGame);
+  }
+
+  ws.onopen = async () => {
+
+    user.value = await fetchUserSession();
+    const data = JSON.stringify({ type: 'connect_game', user: user.value });
+    ws?.send(data);
+  }
+
+  ws.onmessage = (event: MessageEvent) => {
+    const data = JSON.parse(event.data);
+    if (data.type === "game_update" && data.game) {
+
+      if (GameData.value && data.game !== GameData.value.code) {
+        return;
+      }
+      GameData.value = data.game;
+      
+      const player = GameData.value?.list_players.find((p: Player) => p.id === user.value?.id);
+      if (player){
+        player.isCurrentUser = true
+      }
+    }
+  };
+});
+
+const playersRemaining = computed(() =>
+  GameData.value
+    ? GameData.value.list_players.filter((p) => !p.isEliminated).length
+    : 0
+);
 const timerDisplay = computed(() => {
   const s = timeLeft.value;
   return s < 10 ? `0${s}` : `${s}`;
@@ -103,7 +141,7 @@ onUnmounted(() => {
             <span class="material-symbols-outlined text-lg">leaderboard</span> Classement
           </h2>
           <div
-            v-for="player in players"
+            v-for="player in GameData?.list_players"
             :key="player.id"
             :class="[
               'flex items-center gap-3 p-2 rounded-xl',
@@ -125,10 +163,10 @@ onUnmounted(() => {
                   : 'bg-slate-200 text-slate-500',
               ]"
             >
-              {{ getInitials(player.username) }}
+              {{ getInitials(player.name) }}
             </div>
             <div class="flex-1 min-w-0">
-              <p class="font-bold text-sm truncate">{{ player.username }}</p>
+              <p class="font-bold text-sm truncate">{{ player.name }}</p>
               <p
                 v-if="player.isEliminated"
                 class="text-[10px] text-red-500 font-extrabold uppercase"

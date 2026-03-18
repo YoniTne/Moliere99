@@ -1,15 +1,17 @@
 import { Lobby } from "./model/Lobby.js";
 import { Player } from "./model/Player.js";
+import { Games } from "./model/Games.js";
 import { Mode } from "./Enum/Mode.js";
 import { Message } from "./model/Message.js";
 import { WebSocketServer } from 'ws';
 import type { WebSocket } from 'ws';
-
+import ws from "ws";
 // Pour le moment un lobby BattleRoyale et un endurace (meme si non fonctionnel)
 
 export const lobby1 = new Lobby(Mode.BATTLE_ROYALE);
 export const lobby2 = new Lobby(Mode.ENDURANCE);
 
+const list_game: Games[] = [];
 // Lancer le décrément automatique du timer pour chaque lobby
 setInterval(() => {
 	decrementLobbyTimers();
@@ -31,11 +33,24 @@ const wss = new WebSocketServer({ port: 6544 });
 
 function broadcastLobbyUpdate(lobby: Lobby) {
   const data = JSON.stringify({ type: 'lobby_update', lobby });
-  wss.clients.forEach((client: WebSocket) => {
+  lobby.list_client.forEach((client: ws) => {
     if (client.readyState === 1) {
       client.send(data);
     }
+    if (lobby.nb_joueur <= 1){
+      lobby.resetTimer();
+    }
+    else if (lobby.timeBeforeStart <= 0){
+      const game: Games = new Games(lobby.mode, lobby.list_players, lobby.list_client);
+      list_game.push(game);
+
+      client.send(JSON.stringify({ type: 'game_load', game: game }));
+    }
   });
+  if (lobby.timeBeforeStart <= 0){
+    
+  lobby.resetLobby();
+  }
 }
 
 setInterval(() => {
@@ -44,7 +59,7 @@ setInterval(() => {
 }, 1000);
 
 wss.on('connection', ws => {
-  
+  const client: ws = ws
   ws.on('message', (event) => {
     const data = JSON.parse(event.toString());
     
@@ -55,20 +70,18 @@ wss.on('connection', ws => {
 
       if (player === undefined){
         const new_player = new Player(data.user.id, data.user.name);
-        lobby1.list_players.push(new_player);
-        lobby1.nb_joueur += 1;
+        lobby1.addplayer(new_player, client);
       }
       
     }
 
     if (data.type === "exit_lobby" && data.user){
 
-      const player = lobby1.list_players.findIndex(p => p.id === data.user.id);
+      const player = lobby1.list_players.find(p => p.id === data.user.id);
 
-      if (player !== -1){
+      if (player){
 
-        lobby1.list_players.splice(player, 1);
-        lobby1.nb_joueur -= 1;
+        lobby1.deleteplayer(player, client);
       }
 
     }
