@@ -31,10 +31,10 @@ export function decrementLobbyTimers() {
 
 const wss = new WebSocketServer({ port: 6544 });
 
-function broadcastLobbyUpdate(lobby: Lobby) {
+async function broadcastLobbyUpdate(lobby: Lobby) {
   const data = JSON.stringify({ type: 'lobby_update', lobby });
   
-  lobby.list_players.forEach((player: Player) => {
+  for (const player of lobby.list_players){
     let client: ws = player.client;
     if (client.readyState === 1) {
       client.send(data);
@@ -44,10 +44,16 @@ function broadcastLobbyUpdate(lobby: Lobby) {
 
       const game: Games = new Games(lobby.mode, lobby.list_players, lobby.code_lobby);
       list_game.push(game);
-
       client.send(JSON.stringify({ type: 'game_load', game: game }));
+      
+      await game.load_Sentences();
+      game.startGame()  // A deplacer après lors que tous les joueurs sont dans la game, je pense changer la méthode pour deplacer les joueurs
+                        // Ajouter une liste penddingPlayer ou on attends tout les joueurs qui doivent être dans la game
+                        // Dès que le serveur reçoie connect_game => ajout dans game.list_player et mettre un temps max d'attente (3s)
+      
+
     }
-  });
+  };
 
   /*if (lobby.list_players.length <= 1){
     lobby.resetTimer();
@@ -71,12 +77,15 @@ function broadcastGameUpdate(game: Games) {
 
 }
 
+
 setInterval(() => {
-  broadcastLobbyUpdate(lobby1);
-  broadcastLobbyUpdate(lobby2);
-  list_game.forEach((game: Games) => {
-    broadcastGameUpdate(game);
-  });
+  (async () => {
+    await broadcastLobbyUpdate(lobby1);
+    await broadcastLobbyUpdate(lobby2);
+    list_game.forEach((game: Games) => {
+      broadcastGameUpdate(game);
+    });
+  })();
 }, 1000);
 
 wss.on('connection', ws => {
@@ -116,10 +125,12 @@ wss.on('connection', ws => {
         const player = game.list_players.find(p => p.id === data.user.id);
         if (player){
           player.client = client;
+          ws.send(JSON.stringify({ type: 'new_sentences', sentences: player.currentSentence}));
         }
-      }
 
-      ws.send(JSON.stringify({ type: 'game_update', game: game }));
+        ws.send(JSON.stringify({ type: 'game_update', game: game }));
+        
+      }
     }
 
   });

@@ -1,6 +1,8 @@
 import { Mode } from "../Enum/Mode.js";
 import { Sentences } from "./Sentences.js";
 import { Player } from "./Player.js";
+import { diff } from "util";
+import { string } from "better-auth";
 
 
 export class Games{
@@ -11,6 +13,7 @@ export class Games{
     list_players: Player[];
     list_sentences: Sentences[]; // A voir si on charge seulement les questions changer en string
 
+    
     constructor(mode: Mode, list_player: Player[], codeId: string){
         this.list_players = list_player;
         this.mode = mode;
@@ -19,11 +22,45 @@ export class Games{
         this.codeId = codeId;
     }
 
-    private load_Sentences(): Sentences[]{
+    public async load_Sentences(numberSentences: number = 20, difficulty: number = 2): Promise<Sentences[]>{
 
-        const sentences1 = new Sentences("Test", "test", "test", "coucou", "pourquoi pas");
-        this.list_sentences.push(sentences1);
+        try {
+            const apiUrl = process.env.PUBLIC_API_URL || "http://localhost:6543";
+            const res = await fetch(`${apiUrl}/sentences/${difficulty}`);
 
-        return this.list_sentences;
+            if (res.ok) {
+                const result = await res.json();
+                let numberS = 1;
+                result.forEach((sentences: Sentences) => {
+                    
+                    if (this.list_sentences.length >= numberSentences){
+                        return this.list_sentences;
+                    }
+                    if (sentences.content){
+                        sentences.numberSentences = numberS;
+                        sentences.difficulty = difficulty;
+                        this.list_sentences.push(sentences);
+                    }
+                    numberS += 1;
+
+                });
+                return this.list_sentences;
+
+            }
+            return this.list_sentences;
+
+        } catch {
+            return this.list_sentences;
+        }
+    }
+
+    public startGame(){
+        const firstSentences = this.list_sentences.at(1);
+        if (firstSentences){
+            this.list_players.forEach((player: Player) => {
+                player.changecurrentSentence(firstSentences);
+            });
+        }
+        
     }
 }

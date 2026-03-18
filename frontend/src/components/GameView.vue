@@ -7,7 +7,9 @@ interface Game{
   codeId: string;
   nb_player: number;
   list_players: Player[];
+  totalSentences: number;
 }
+
 interface Player {
   id: string;
   name: string;
@@ -16,17 +18,26 @@ interface Player {
   isCurrentUser: boolean;
   isEliminated: boolean;
   rank: number;
+  currentSentences: Sentences;
+}
+
+interface Sentences {
+  id: string;
+  content: string;
+  numberSentences: number;
 }
 
 const timeLeft = ref(30);
 const totalTime = 30;
-const currentQuestion = ref(15);
-const totalQuestions = 50;
 const correction = ref("");
+
 let timerInterval: ReturnType<typeof setInterval> | null = null;
 
 const GameData = ref<Game | null>(null);
 const currentPlayer = ref<Player | null>(null);
+
+let totalSentences = ref<number>(GameData.value?.totalSentences ?? 0);
+let currentNumberSentences = ref<number>(currentPlayer.value?.currentSentences?.numberSentences ?? 0);
 
 let ws =  getWebSocket();
 
@@ -55,10 +66,25 @@ onMounted(() => {
         return;
       }
       GameData.value = data.game;
+
+      if (GameData.value) {
+        GameData.value.totalSentences = data.game.list_sentences.length;
+        totalSentences.value = GameData.value.totalSentences 
+      }
+
       const player = GameData.value?.list_players.find((p: Player) => p.id === currentPlayer.value?.id);
       
       if (player){
         player.isCurrentUser = true
+      }
+    }
+
+    if (data.type === "new_sentences" && data.sentences){
+      if (currentPlayer.value) {
+        const new_sentences: Sentences = data.sentences;
+        currentPlayer.value.currentSentences = new_sentences;
+
+        currentNumberSentences.value = new_sentences.numberSentences;
       }
     }
   };
@@ -79,7 +105,10 @@ const timerDashOffset = computed(() => {
   return circumference - (timeLeft.value / totalTime) * circumference;
 });
 
-const progressPercent = computed(() => `${(currentQuestion.value / totalQuestions) * 100}%`);
+const progressPercent = computed(() => {
+  if (!totalSentences || !currentNumberSentences) return "0%";
+  return `${(currentNumberSentences.value / totalSentences.value) * 100}%`;
+});
 
 function submitCorrection() {
   const text = correction.value.trim();
@@ -215,9 +244,7 @@ onUnmounted(() => {
             </svg>
           </div>
           <h1 class="text-2xl lg:text-4xl font-extrabold leading-tight max-w-2xl mb-8">
-            « Ils nous ont
-            <span class="underline decoration-primary decoration-4 underline-offset-8">donnés</span>
-            rendez-vous au parc hier soir. »
+            « {{ currentPlayer?.currentSentences?.content }}»
           </h1>
           <div class="w-full max-w-2xl space-y-4">
             <div class="relative">
@@ -245,7 +272,7 @@ onUnmounted(() => {
             <div class="flex-1">
               <div class="flex justify-between mb-1.5">
                 <span class="text-xs font-extrabold uppercase tracking-widest text-slate-500">Progression</span>
-                <span class="text-xs font-extrabold text-slate-900">Question {{ currentQuestion }}/{{ totalQuestions }}</span>
+                <span class="text-xs font-extrabold text-slate-900">Question {{ currentNumberSentences }}/{{ totalSentences }}</span>
               </div>
               <div class="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
                 <div class="h-full bg-primary transition-all" :style="{ width: progressPercent }"></div>
