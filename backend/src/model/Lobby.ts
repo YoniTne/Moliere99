@@ -8,7 +8,6 @@ export class Lobby{
     
     list_players: Player[];
     list_message: Message[];
-    list_client: ws[];
     mode: Mode;
     timeBeforeStart: number;
 
@@ -18,8 +17,7 @@ export class Lobby{
         this.list_players = [];
         this.list_message = [];
         this.mode = mode;
-        this.timeBeforeStart = 30;  // Départ avec 5min = 300s
-        this.list_client = [];
+        this.timeBeforeStart = 10;  // Départ avec 5min = 300s
     }
 
     private generateLobbyCode(): string {
@@ -38,7 +36,6 @@ export class Lobby{
         }
 
         this.list_players.push(player);
-        this.list_client.push(client);
         this.nb_joueur += 1;
     }
 
@@ -49,19 +46,15 @@ export class Lobby{
             this.nb_joueur -= 1;
         }
 
-        const indexCLient = this.list_client.indexOf(client);
-        if (index !== -1){
-            this.list_client.splice(indexCLient, 1);
-        }
+        
     }
 
     public resetLobby(){
-        this.list_client = [];
         this.list_message = [];
         this.list_players = [];
     }
 
     public resetTimer(){
-        this.timeBeforeStart = 30;
+        this.timeBeforeStart = 10;
     }
 }

@@ -4,7 +4,7 @@ import { getWebSocket  } from "../utils/websocket.ts";
 import { fetchUserSession } from "../utils/auth.ts";
 
 interface Game{
-  code: string;
+  codeId: string;
   nb_player: number;
   list_players: Player[];
 }
@@ -26,7 +26,7 @@ const correction = ref("");
 let timerInterval: ReturnType<typeof setInterval> | null = null;
 
 const GameData = ref<Game | null>(null);
-const user = ref<Player | null>(null);
+const currentPlayer = ref<Player | null>(null);
 
 let ws =  getWebSocket();
 
@@ -37,22 +37,26 @@ onMounted(() => {
   }
 
   ws.onopen = async () => {
+    const user: Player = await fetchUserSession();
 
-    user.value = await fetchUserSession();
-    const data = JSON.stringify({ type: 'connect_game', user: user.value });
+    const data = JSON.stringify({ type: 'connect_game', user: user, gameId: GameData.value?.codeId });
     ws?.send(data);
+
+    const foundPlayer = GameData.value?.list_players.find((p: Player) => p.id === user.id);
+    currentPlayer.value = foundPlayer ? foundPlayer : null;
+    
   }
 
   ws.onmessage = (event: MessageEvent) => {
     const data = JSON.parse(event.data);
     if (data.type === "game_update" && data.game) {
-
-      if (GameData.value && data.game !== GameData.value.code) {
+      
+      if (GameData.value && data.game.codeId !== GameData.value.codeId) {
         return;
       }
       GameData.value = data.game;
+      const player = GameData.value?.list_players.find((p: Player) => p.id === currentPlayer.value?.id);
       
-      const player = GameData.value?.list_players.find((p: Player) => p.id === user.value?.id);
       if (player){
         player.isCurrentUser = true
       }
@@ -91,9 +95,6 @@ function handleKeydown(e: KeyboardEvent) {
   }
 }
 
-function getInitials(name: string): string {
-  return name.slice(0, 2).toUpperCase();
-}
 
 onMounted(() => {
   timerInterval = setInterval(() => {
@@ -124,10 +125,10 @@ onUnmounted(() => {
       <div class="flex items-center gap-3">
         <div class="text-right">
           <p class="text-[10px] font-bold text-slate-400 uppercase">Joueur</p>
-          <p class="font-bold text-sm">Molière_Fan</p>
+          <p class="font-bold text-sm">{{ currentPlayer?.name }}</p>
         </div>
         <div class="w-10 h-10 rounded-full bg-primary border-2 border-white flex items-center justify-center font-bold text-white text-sm shadow-sm">
-          MF
+          {{ currentPlayer?.initials }}
         </div>
       </div>
     </header>
@@ -163,7 +164,7 @@ onUnmounted(() => {
                   : 'bg-slate-200 text-slate-500',
               ]"
             >
-              {{ getInitials(player.name) }}
+              {{ player.initials }}
             </div>
             <div class="flex-1 min-w-0">
               <p class="font-bold text-sm truncate">{{ player.name }}</p>

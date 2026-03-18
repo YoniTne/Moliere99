@@ -33,29 +33,50 @@ const wss = new WebSocketServer({ port: 6544 });
 
 function broadcastLobbyUpdate(lobby: Lobby) {
   const data = JSON.stringify({ type: 'lobby_update', lobby });
-  if (lobby.list_client.length <= 1){
-    lobby.resetTimer();
-  }
-
-  lobby.list_client.forEach((client: ws) => {
+  
+  lobby.list_players.forEach((player: Player) => {
+    let client: ws = player.client;
     if (client.readyState === 1) {
       client.send(data);
     }
     if (lobby.timeBeforeStart <= 0){
-      const game: Games = new Games(lobby.mode, lobby.list_players, lobby.list_client);
+      console.log("Exportation.....")
+
+      const game: Games = new Games(lobby.mode, lobby.list_players, lobby.code_lobby);
       list_game.push(game);
 
       client.send(JSON.stringify({ type: 'game_load', game: game }));
     }
   });
+
+  /*if (lobby.list_players.length <= 1){
+    lobby.resetTimer();
+  }*/
+
   if (lobby.timeBeforeStart <= 0){
     lobby1 = new Lobby(Mode.BATTLE_ROYALE);
   }
 }
 
+function broadcastGameUpdate(game: Games) {
+  const data = JSON.stringify({ type: 'game_update', game: game });
+  
+  game.list_players.forEach((player: Player) => {
+    let client: ws = player.client;
+
+    if (client.readyState === 1) {
+      client.send(data);
+    }
+  });
+
+}
+
 setInterval(() => {
   broadcastLobbyUpdate(lobby1);
   broadcastLobbyUpdate(lobby2);
+  list_game.forEach((game: Games) => {
+    broadcastGameUpdate(game);
+  });
 }, 1000);
 
 wss.on('connection', ws => {
@@ -67,34 +88,43 @@ wss.on('connection', ws => {
     if (data.type === "connect_lobby" && data.user){
       
       const player = lobby1.list_players.find(p => p.id === data.user.id);
-
       if (player === undefined){
-        const new_player = new Player(data.user.id, data.user.name);
+        const new_player = new Player(data.user.id, data.user.name, client);
         lobby1.addplayer(new_player, client);
       }
-      
+      ws.send(JSON.stringify({ type: 'lobby_update', lobby: lobby1 }));
     }
 
     if (data.type === "exit_lobby" && data.user){
-
       const player = lobby1.list_players.find(p => p.id === data.user.id);
-
       if (player){
 
         lobby1.deleteplayer(player, client);
       }
-
     }
 
     if (data.type === "sendmessage" && data.user && data.message){
-      console.log("Message bien reçu : ");
       const new_message = new Message(data.message, data.user.id, data.user.name);
       lobby1.list_message.push(new_message);
+      ws.send(JSON.stringify({ type: 'lobby_update', lobby: lobby1 }));
+    }
+
+    if (data.type === "connect_game" && data.user && data.gameId){
+
+      const game = list_game.find(p => p.codeId === data.gameId);
+      if (game){
+        const player = game.list_players.find(p => p.id === data.user.id);
+        if (player){
+          player.client = client;
+        }
+      }
+
+      ws.send(JSON.stringify({ type: 'game_update', game: game }));
     }
 
   });
 
-  ws.send(JSON.stringify({ type: 'lobby_update', lobby: lobby1 }));
+  
 });
 
 

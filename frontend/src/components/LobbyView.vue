@@ -57,6 +57,10 @@ onMounted(() => {
         player.isCurrentUser = true;
       }
     }
+    if (data.type === "game_load" && data.game){
+      sessionStorage.setItem('game', JSON.stringify(data.game));
+      window.location.href = '/game';
+    }
   };
 });
 
