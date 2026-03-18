@@ -8,8 +8,8 @@ import type { WebSocket } from 'ws';
 import ws from "ws";
 // Pour le moment un lobby BattleRoyale et un endurace (meme si non fonctionnel)
 
-export const lobby1 = new Lobby(Mode.BATTLE_ROYALE);
-export const lobby2 = new Lobby(Mode.ENDURANCE);
+export let lobby1 = new Lobby(Mode.BATTLE_ROYALE);
+export let lobby2 = new Lobby(Mode.ENDURANCE);
 
 const list_game: Games[] = [];
 // Lancer le décrément automatique du timer pour chaque lobby
@@ -33,14 +33,15 @@ const wss = new WebSocketServer({ port: 6544 });
 
 function broadcastLobbyUpdate(lobby: Lobby) {
   const data = JSON.stringify({ type: 'lobby_update', lobby });
+  if (lobby.list_client.length <= 1){
+    lobby.resetTimer();
+  }
+
   lobby.list_client.forEach((client: ws) => {
     if (client.readyState === 1) {
       client.send(data);
     }
-    if (lobby.nb_joueur <= 1){
-      lobby.resetTimer();
-    }
-    else if (lobby.timeBeforeStart <= 0){
+    if (lobby.timeBeforeStart <= 0){
       const game: Games = new Games(lobby.mode, lobby.list_players, lobby.list_client);
       list_game.push(game);
 
@@ -48,8 +49,7 @@ function broadcastLobbyUpdate(lobby: Lobby) {
     }
   });
   if (lobby.timeBeforeStart <= 0){
-    
-  lobby.resetLobby();
+    lobby1 = new Lobby(Mode.BATTLE_ROYALE);
   }
 }
 

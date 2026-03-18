@@ -18,7 +18,7 @@ export class Lobby{
         this.list_players = [];
         this.list_message = [];
         this.mode = mode;
-        this.timeBeforeStart = 10;  // Départ avec 5min = 300s
+        this.timeBeforeStart = 30;  // Départ avec 5min = 300s
         this.list_client = [];
     }
 
@@ -62,6 +62,6 @@ export class Lobby{
     }
 
     public resetTimer(){
-        this.timeBeforeStart = 10;
+        this.timeBeforeStart = 30;
     }
 }
