@@ -40,7 +40,6 @@ export class Player {
         pointsGained
       };
       this.points += pointsGained;
-      console.log("La phrase est : ", isValid, pointsGained)
     }
   }
 }

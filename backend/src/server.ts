@@ -64,7 +64,6 @@ async function broadcastLobbyUpdate(lobby: Lobby) {
     lobby1 = new Lobby(Mode.BATTLE_ROYALE);
   }
 }
-
 setInterval(() => {
   (async () => {
     await broadcastLobbyUpdate(lobby1);
@@ -130,7 +129,15 @@ wss.on("connection", (ws) => {
           player.client = client;
 
           player.addSubmit(data.answer);
-
+          
+          for (const player of game.list_players) {
+            if (player.client.readyState === ws.OPEN) {
+              player.client.send(JSON.stringify({
+                  type: "update_score",
+                  list_players: game.list_players,
+                }));
+            }
+          }
           let IdcurrentSentencesPlayer: number = game.list_sentences.findIndex(
             (s) =>
               s.numberSentences === player.currentSentence?.numberSentences,

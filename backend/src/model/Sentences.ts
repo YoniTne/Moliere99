@@ -36,7 +36,6 @@ export class Sentences{
     }
 
     public check_reponse(response: string): boolean {
-        console.log("Correction : ", this.answer, response);
         // Normalisation : minuscule, espaces, suppression ponctuation finale
         const normalize = (str: string) =>
             str.trim().replace(/\s+/g, ' ');

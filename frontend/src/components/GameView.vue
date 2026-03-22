@@ -92,6 +92,17 @@ onMounted(() => {
     if (data.type === "classement_game" && data.list_players){
         window.location.href = "/game/result";
     }
+
+    if (data.type === "update_score" && data.list_players){
+      if (GameData.value){
+        GameData.value.list_players = data.list_players;
+        const player = GameData.value.list_players.find((p: Player) => p.id === currentPlayer.value?.id);
+      
+        if (player){
+          player.isCurrentUser = true
+        }
+      }
+    }
   };
 });
 
