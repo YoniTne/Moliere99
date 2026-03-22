@@ -9,10 +9,7 @@ interface Game{
   list_players: Player[];
   totalSentences: number;
 }
-interface  {
-  id: string;
-  
-}
+
 interface Player {
   id: string;
   name: string;
@@ -88,7 +85,12 @@ onMounted(() => {
         currentPlayer.value.currentSentences = new_sentences;
 
         currentNumberSentences.value = new_sentences.numberSentences;
+        
       }
+    }
+
+    if (data.type === "classement_game" && data.list_players){
+        window.location.href = "/game/result";
     }
   };
 });
@@ -119,7 +121,7 @@ function submitCorrection() {
   // TODO: send correction to backend
   correction.value = "";
 
-  const data = JSON.stringify({ type: 'reponse_sentences', user: currentPlayer.value, gameId: GameData.value?.codeId });
+  const data = JSON.stringify({ type: 'reponse_sentences', answer: text, user: currentPlayer.value, gameId: GameData.value?.codeId });
   ws?.send(data);
 }
 

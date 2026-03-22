@@ -121,7 +121,7 @@ wss.on("connection", (ws) => {
       }
     }
 
-    if (data.type === "reponse_sentences" && data.user && data.gameId) {
+    if (data.type === "reponse_sentences" && data.user && data.gameId && data.answer) {
       const game = list_game.find((p) => p.codeId === data.gameId);
 
       if (game) {
@@ -129,13 +129,24 @@ wss.on("connection", (ws) => {
         if (player) {
           player.client = client;
 
+          player.addSubmit(data.answer);
+
           let IdcurrentSentencesPlayer: number = game.list_sentences.findIndex(
             (s) =>
               s.numberSentences === player.currentSentence?.numberSentences,
           );
+
           IdcurrentSentencesPlayer = IdcurrentSentencesPlayer + 1;
-          console.log(IdcurrentSentencesPlayer);
           const new_sentences = game.list_sentences[IdcurrentSentencesPlayer];
+
+          if (IdcurrentSentencesPlayer >= game.list_sentences.length){
+            ws.send(
+              JSON.stringify({
+                type: "classement_game",
+                list_players: game.list_players
+              })
+            )
+          }
 
           if (new_sentences) {
             player.changecurrentSentence(new_sentences);
@@ -146,6 +157,8 @@ wss.on("connection", (ws) => {
               }),
             );
           }
+
+          
         }
 
         ws.send(JSON.stringify({ type: "game_update", game: game }));

@@ -9,6 +9,7 @@ export class Player {
   client: ws;
   currentSentence: Sentences | null;
 
+  responses: Record<number, { response: string; correct: boolean; pointsGained: number }> = {};
   constructor(id:string, name:string, client: ws, ){
     this.id = id;
     this.name = name;
@@ -29,4 +30,17 @@ export class Player {
     this.currentSentence = sentence;
   }
 
+  public addSubmit(response: string) {
+    if (this.currentSentence) {
+      const isValid = this.currentSentence.check_reponse(response);
+      const pointsGained = isValid ? 20 : 0;
+      this.responses[this.currentSentence.idSentences] = {
+        response,
+        correct: isValid,
+        pointsGained
+      };
+      this.points += pointsGained;
+      console.log("La phrase est : ", isValid, pointsGained)
+    }
+  }
 }

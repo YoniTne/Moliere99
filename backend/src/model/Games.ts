@@ -31,15 +31,14 @@ export class Games{
             if (res.ok) {
                 const result = await res.json();
                 let numberS = 1;
-                result.forEach((sentences: Sentences) => {
+                result.forEach((Object: any) => {
                     
                     if (this.list_sentences.length >= numberSentences){
                         return this.list_sentences;
                     }
-                    if (sentences.content){
-                        sentences.numberSentences = numberS;
-                        sentences.difficulty = difficulty;
-                        this.list_sentences.push(sentences);
+                    if (Object.content){
+                        const sentence = new Sentences(Object.id, Object.content, Object.category, Object.difficulty, numberS)
+                        this.list_sentences.push(sentence);
                     }
                     numberS += 1;
 
@@ -55,7 +54,7 @@ export class Games{
     }
 
     public startGame(){
-        const firstSentences = this.list_sentences.at(1);
+        const firstSentences = this.list_sentences.at(0);
         if (firstSentences){
             this.list_players.forEach((player: Player) => {
                 player.changecurrentSentence(firstSentences);

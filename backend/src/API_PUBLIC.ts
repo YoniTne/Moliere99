@@ -286,7 +286,7 @@ server.get<{ Params: { difficulty: string; category?: string } }>('/sentences/:d
   try {
     const sentences = await prisma.sentences.findMany({
       where,
-      select: { content: true }
+      select: { id: true, content: true, category: true, difficulty: true}
     })
 
     reply.send(sentences)
