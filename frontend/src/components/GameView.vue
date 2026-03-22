@@ -9,7 +9,10 @@ interface Game{
   list_players: Player[];
   totalSentences: number;
 }
-
+interface  {
+  id: string;
+  
+}
 interface Player {
   id: string;
   name: string;
@@ -115,6 +118,9 @@ function submitCorrection() {
   if (!text) return;
   // TODO: send correction to backend
   correction.value = "";
+
+  const data = JSON.stringify({ type: 'reponse_sentences', user: currentPlayer.value, gameId: GameData.value?.codeId });
+  ws?.send(data);
 }
 
 function handleKeydown(e: KeyboardEvent) {

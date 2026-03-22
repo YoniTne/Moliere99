@@ -3,8 +3,8 @@ import { Player } from "./model/Player.js";
 import { Games } from "./model/Games.js";
 import { Mode } from "./Enum/Mode.js";
 import { Message } from "./model/Message.js";
-import { WebSocketServer } from 'ws';
-import type { WebSocket } from 'ws';
+import { WebSocketServer } from "ws";
+import type { WebSocket } from "ws";
 import ws from "ws";
 // Pour le moment un lobby BattleRoyale et un endurace (meme si non fonctionnel)
 
@@ -14,130 +14,144 @@ export let lobby2 = new Lobby(Mode.ENDURANCE);
 const list_game: Games[] = [];
 // Lancer le décrément automatique du timer pour chaque lobby
 setInterval(() => {
-	decrementLobbyTimers();
+  decrementLobbyTimers();
 }, 1000); // décrémente chaque seconde
-
 
 export var list_players: Player[] = []; // Liste des joueurs connectés sur le serveur
 
 // Fonction pour décrémenter le timer des lobbys
 export function decrementLobbyTimers() {
-	[lobby1, lobby2].forEach(lobby => {
-		if (lobby.timeBeforeStart > 0) {
-			lobby.timeBeforeStart--;
-		}
-	});
+  [lobby1, lobby2].forEach((lobby) => {
+    if (lobby.timeBeforeStart > 0) {
+      lobby.timeBeforeStart--;
+    }
+  });
 }
 
 const wss = new WebSocketServer({ port: 6544 });
 
 async function broadcastLobbyUpdate(lobby: Lobby) {
-  const data = JSON.stringify({ type: 'lobby_update', lobby });
-  
-  for (const player of lobby.list_players){
+  const data = JSON.stringify({ type: "lobby_update", lobby });
+
+  for (const player of lobby.list_players) {
     let client: ws = player.client;
     if (client.readyState === 1) {
       client.send(data);
     }
-    if (lobby.timeBeforeStart <= 0){
-      console.log("Exportation.....")
+    if (lobby.timeBeforeStart <= 0) {
+      console.log("Exportation.....");
 
-      const game: Games = new Games(lobby.mode, lobby.list_players, lobby.code_lobby);
+      const game: Games = new Games(
+        lobby.mode,
+        lobby.list_players,
+        lobby.code_lobby,
+      );
       list_game.push(game);
-      client.send(JSON.stringify({ type: 'game_load', game: game }));
-      
+      client.send(JSON.stringify({ type: "game_load", game: game }));
+
       await game.load_Sentences();
-      game.startGame()  // A deplacer après lors que tous les joueurs sont dans la game, je pense changer la méthode pour deplacer les joueurs
-                        // Ajouter une liste penddingPlayer ou on attends tout les joueurs qui doivent être dans la game
-                        // Dès que le serveur reçoie connect_game => ajout dans game.list_player et mettre un temps max d'attente (3s)
-      
-
+      game.startGame(); // A deplacer après lorsque tous les joueurs sont dans la game, je pense changer la méthode pour deplacer les joueurs
+      // Ajouter une liste penddingPlayer ou on attends tous les joueurs qui doivent être dans la game
+      // Dès que le serveur reçoie connect_game => ajout dans game.list_player et mettre un temps max d'attente (3s)
     }
-  };
+  }
 
-  /*if (lobby.list_players.length <= 1){
+  if (lobby.list_players.length <= 1) {
     lobby.resetTimer();
-  }*/
+  }
 
-  if (lobby.timeBeforeStart <= 0){
+  if (lobby.timeBeforeStart <= 0) {
     lobby1 = new Lobby(Mode.BATTLE_ROYALE);
   }
 }
-
-function broadcastGameUpdate(game: Games) {
-  const data = JSON.stringify({ type: 'game_update', game: game });
-  
-  game.list_players.forEach((player: Player) => {
-    let client: ws = player.client;
-
-    if (client.readyState === 1) {
-      client.send(data);
-    }
-  });
-
-}
-
 
 setInterval(() => {
   (async () => {
     await broadcastLobbyUpdate(lobby1);
     await broadcastLobbyUpdate(lobby2);
-    list_game.forEach((game: Games) => {
-      broadcastGameUpdate(game);
-    });
   })();
 }, 1000);
 
-wss.on('connection', ws => {
-  const client: ws = ws
-  ws.on('message', (event) => {
+wss.on("connection", (ws) => {
+  const client: ws = ws;
+  ws.on("message", (event) => {
     const data = JSON.parse(event.toString());
-    
 
-    if (data.type === "connect_lobby" && data.user){
-      
-      const player = lobby1.list_players.find(p => p.id === data.user.id);
-      if (player === undefined){
+    if (data.type === "connect_lobby" && data.user) {
+      const player = lobby1.list_players.find((p) => p.id === data.user.id);
+      if (player === undefined) {
         const new_player = new Player(data.user.id, data.user.name, client);
         lobby1.addplayer(new_player, client);
       }
-      ws.send(JSON.stringify({ type: 'lobby_update', lobby: lobby1 }));
+      ws.send(JSON.stringify({ type: "lobby_update", lobby: lobby1 }));
     }
 
-    if (data.type === "exit_lobby" && data.user){
-      const player = lobby1.list_players.find(p => p.id === data.user.id);
-      if (player){
-
+    if (data.type === "exit_lobby" && data.user) {
+      const player = lobby1.list_players.find((p) => p.id === data.user.id);
+      if (player) {
         lobby1.deleteplayer(player, client);
       }
     }
 
-    if (data.type === "sendmessage" && data.user && data.message){
-      const new_message = new Message(data.message, data.user.id, data.user.name);
+    if (data.type === "sendmessage" && data.user && data.message) {
+      const new_message = new Message(
+        data.message,
+        data.user.id,
+        data.user.name,
+      );
       lobby1.list_message.push(new_message);
-      ws.send(JSON.stringify({ type: 'lobby_update', lobby: lobby1 }));
+      ws.send(JSON.stringify({ type: "lobby_update", lobby: lobby1 }));
     }
 
-    if (data.type === "connect_game" && data.user && data.gameId){
-
-      const game = list_game.find(p => p.codeId === data.gameId);
-      if (game){
-        const player = game.list_players.find(p => p.id === data.user.id);
-        if (player){
+    if (data.type === "connect_game" && data.user && data.gameId) {
+      const game = list_game.find((p) => p.codeId === data.gameId);
+      if (game) {
+        const player = game.list_players.find((p) => p.id === data.user.id);
+        if (player) {
           player.client = client;
-          ws.send(JSON.stringify({ type: 'new_sentences', sentences: player.currentSentence}));
+          ws.send(
+            JSON.stringify({
+              type: "new_sentences",
+              sentences: player.currentSentence,
+            }),
+          );
         }
 
-        ws.send(JSON.stringify({ type: 'game_update', game: game }));
-        
+        ws.send(JSON.stringify({ type: "game_update", game: game }));
       }
     }
 
-  });
+    if (data.type === "reponse_sentences" && data.user && data.gameId) {
+      const game = list_game.find((p) => p.codeId === data.gameId);
 
-  
+      if (game) {
+        const player = game.list_players.find((p) => p.id === data.user.id);
+        if (player) {
+          player.client = client;
+
+          let IdcurrentSentencesPlayer: number = game.list_sentences.findIndex(
+            (s) =>
+              s.numberSentences === player.currentSentence?.numberSentences,
+          );
+          IdcurrentSentencesPlayer = IdcurrentSentencesPlayer + 1;
+          console.log(IdcurrentSentencesPlayer);
+          const new_sentences = game.list_sentences[IdcurrentSentencesPlayer];
+
+          if (new_sentences) {
+            player.changecurrentSentence(new_sentences);
+            ws.send(
+              JSON.stringify({
+                type: "new_sentences",
+                sentences: player.currentSentence,
+              }),
+            );
+          }
+        }
+
+        ws.send(JSON.stringify({ type: "game_update", game: game }));
+      }
+    }
+  });
 });
 
-
-
-console.log("Le serveur est lancée...")
+console.log("Le serveur est lancée...");
