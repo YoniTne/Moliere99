@@ -182,9 +182,9 @@ async function sendMessage() {
         </section>
       </div>
 
-      <!-- CENTER COLUMN: Player List -->
+      <!-- CENTER COLUMN: Player List (hidden on mobile) -->
       <div
-        class="col-span-12 lg:col-span-5 flex flex-col min-h-0 h-64 md:h-auto"
+        class="hidden md:flex col-span-12 lg:col-span-5 flex-col min-h-0 md:h-auto"
       >
         <section
           class="glass-panel glass-border-green rounded-3xl p-8 flex flex-col overflow-hidden flex-1"
@@ -235,9 +235,9 @@ async function sendMessage() {
         </section>
       </div>
 
-      <!-- RIGHT COLUMN: Chat -->
+      <!-- RIGHT COLUMN: Chat (hidden on mobile) -->
       <div
-        class="col-span-12 lg:col-span-3 flex flex-col min-h-0 h-64 md:h-auto"
+        class="hidden md:flex col-span-12 lg:col-span-3 flex-col min-h-0 md:h-auto"
       >
         <section
           class="glass-panel rounded-3xl p-6 flex flex-col overflow-hidden flex-1"
@@ -324,18 +324,10 @@ async function sendMessage() {
     <footer
       class="mt-4 md:mt-8 flex flex-col gap-4 md:flex-row md:justify-between md:items-center flex-shrink-0"
     >
-      <div class="flex flex-col gap-4 md:flex-row md:gap-4 w-full md:w-auto">
-        <button
-          class="bg-red-50/80 hover:bg-red-50 text-red-500 font-bold px-6 py-3 rounded-2xl transition-all border border-red-100 w-full md:w-auto"
-          @click="exit_lobby"
-        >
-          QUITTER
-        </button>
-      </div>
       <div
         class="flex flex-col gap-4 md:flex-row md:items-center md:gap-6 w-full md:w-auto"
       >
-        <div class="text-right">
+        <div class="text-left">
           <p
             class="text-xs font-black text-slate-400 uppercase tracking-widest"
           >
@@ -345,24 +337,15 @@ async function sendMessage() {
             {{ LobbyData?.code_lobby || "..." }}
           </p>
         </div>
+      </div>
+      <div
+        class="flex flex-col gap-4 md:flex-row md:gap-4 w-full md:w-auto md:justify-end"
+      >
         <button
-          class="bg-primary text-slate-900 font-black px-8 py-4 rounded-2xl shadow-xl shadow-primary/30 hover:scale-105 transition-all text-lg flex items-center gap-4 w-full md:w-auto"
+          class="bg-red-50/80 hover:bg-red-50 text-red-500 font-bold px-6 py-3 rounded-2xl transition-all border border-red-100 w-full md:w-auto"
+          @click="exit_lobby"
         >
-          C'EST PARTI !
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="3"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <line x1="5" y1="12" x2="19" y2="12" />
-            <polyline points="12 5 19 12 12 19" />
-          </svg>
+          QUITTER
         </button>
       </div>
     </footer>

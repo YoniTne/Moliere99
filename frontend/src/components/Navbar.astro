@@ -168,18 +168,40 @@ function mobileLinkClass(page: string) {
     <div
       class="absolute bottom-0 left-0 right-0 p-4 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-2"
     >
-      <a
-        href="/login?mode=login"
-        class="w-full text-center py-3 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-      >
-        Connexion
-      </a>
-      <a
-        href="/login?mode=register"
-        class="w-full text-center py-3 rounded-xl bg-primary text-slate-900 font-bold text-sm hover:shadow-lg hover:shadow-primary/20 transition-all"
-      >
-        S'inscrire
-      </a>
+      {user ? (
+        <>
+          <a
+            href={`/user/profile/${user.name}`}
+            class="w-full text-center py-3 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center justify-center gap-2"
+          >
+            <span class="material-symbols-outlined text-xl">account_circle</span>
+            {user.name}
+          </a>
+          <button
+            id="logout-btn-mobile"
+            data-api-url={CLIENT_API_URL}
+            type="button"
+            class="w-full text-center py-3 rounded-xl bg-slate-200 text-slate-900 font-bold text-sm hover:bg-slate-300 transition-all"
+          >
+            Déconnexion
+          </button>
+        </>
+      ) : (
+        <>
+          <a
+            href="/login?mode=login"
+            class="w-full text-center py-3 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          >
+            Connexion
+          </a>
+          <a
+            href="/login?mode=register"
+            class="w-full text-center py-3 rounded-xl bg-primary text-slate-900 font-bold text-sm hover:shadow-lg hover:shadow-primary/20 transition-all"
+          >
+            S'inscrire
+          </a>
+        </>
+      )}
     </div>
   </div>
 </div>
@@ -191,6 +213,7 @@ function mobileLinkClass(page: string) {
   const menuBackdrop = document.getElementById("menu-backdrop");
   const menuPanel = document.getElementById("menu-panel");
   const logoutBtn = document.getElementById("logout-btn");
+  const logoutBtnMobile = document.getElementById("logout-btn-mobile");
 
   function openMenu() {
     mobileMenu!.classList.remove("pointer-events-none", "opacity-0");
@@ -212,8 +235,8 @@ function mobileLinkClass(page: string) {
   closeMenuBtn?.addEventListener("click", closeMenu);
   menuBackdrop?.addEventListener("click", closeMenu);
 
-  logoutBtn?.addEventListener("click", async () => {
-    const apiUrl = logoutBtn.dataset.apiUrl;
+  async function handleLogout(btn: HTMLElement) {
+    const apiUrl = btn.dataset.apiUrl;
 
     if (!apiUrl) return;
 
@@ -225,5 +248,8 @@ function mobileLinkClass(page: string) {
     } finally {
       window.location.href = "/";
     }
-  });
+  }
+
+  logoutBtn?.addEventListener("click", () => handleLogout(logoutBtn as HTMLElement));
+  logoutBtnMobile?.addEventListener("click", () => handleLogout(logoutBtnMobile as HTMLElement));
 </script>
