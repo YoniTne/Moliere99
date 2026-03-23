@@ -16,6 +16,7 @@ export class Player {
   maxStreak: number;
   xp: number;
   elo: number;
+  correctSentences: number;
 
   responses: Record<number, { response: string; correct: boolean; timeSpend: number }> = {};
   constructor(id:string, name:string, client: ws, ){
@@ -32,6 +33,7 @@ export class Player {
     this.elo = 0;
     this.rank = 0;
     this.finish = false;
+    this.correctSentences = 0;
 
   }
 
@@ -75,8 +77,8 @@ export class Player {
     }
 
     // Précision
-    const correctCount = responsesArray.filter(r => r.correct).length;
-    this.precision = `${correctCount}/${total}`;
+    this.correctSentences = responsesArray.filter(r => r.correct).length;
+    this.precision = `${this.correctSentences}/${total}`;
 
     // Temps moyen
     const totalTime = responsesArray.reduce((sum, r) => sum + r.timeSpend, 0);
@@ -96,7 +98,33 @@ export class Player {
     this.maxStreak = maxStreak;
 
     // XP et ELO (exemple simple)
-    this.xp = correctCount * 5 + maxStreak * 2;
-    this.elo = correctCount * 2 + maxStreak;
+    this.xp = this.correctSentences * 5 + maxStreak * 2;
+    this.elo = this.correctSentences * 2 + maxStreak;
   }
+
+  public async saveHistory(gameId: number, userId: string) {
+    try {
+      const correctSentences:number = this.correctSentences;
+      const eloGained: number = this.elo;
+      const experienceGained: number = this.xp; 
+      const rank: number = this.rank;
+      const wordsPerMin: number = 1;
+
+      const response = await fetch("http://localhost:7654/insert_game_history", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ correctSentences, eloGained, experienceGained, gameId, rank, userId, wordsPerMin }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Erreur ${response.status}`);
+      }
+
+    } catch (error) {
+      console.error("Erreur:", error);
+    }
+  }
+
 }

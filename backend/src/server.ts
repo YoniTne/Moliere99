@@ -43,7 +43,8 @@ async function broadcastLobbyUpdate(lobby: Lobby) {
       lobby.code_lobby,
     );
     list_game.push(game);
-    await createGame("BATTLEROYAL", game.list_players.length);
+    const responseGame = await createGame("BATTLEROYAL", game.list_players.length);
+    game.id = responseGame.id;
 
     for (const player of lobby.list_players) {
       let client: ws = player.client;
@@ -94,7 +95,6 @@ async function createGame(mode: "ENDURANCE" | "BATTLEROYAL", nbPlayer: number) {
     }
 
     const data = await response.json();
-    console.log("Partie créée:", data);
     return data;
   } catch (error) {
     console.error("Erreur:", error);
@@ -157,6 +157,7 @@ wss.on("connection", (ws) => {
         if (player) {
           player.client = client;
           player.finish = true;
+          game.endGame()
         }
       }
     }
@@ -169,7 +170,6 @@ wss.on("connection", (ws) => {
       data.timeSpend
     ) {
       const game = list_game.find((p) => p.codeId === data.gameId);
-      console.log("new sentence");
       if (game) {
         const player = game.list_players.find((p) => p.id === data.user.id);
         if (player) {

@@ -5,6 +5,7 @@ import { diff } from "util";
 import { string } from "better-auth";
 
 export class Games {
+  id: number | null = null;
   nb_players: number;
   mode: Mode;
   codeId: string;
@@ -60,6 +61,17 @@ export class Games {
       this.list_players.forEach((player: Player) => {
         player.changecurrentSentence(firstSentences);
       });
+    }
+  }
+
+
+  public endGame() {
+    const ended = this.list_players.every((player) => player.finish === true);
+    if (ended && this.id) {
+      console.log("FIn de la game");
+      for (const player of this.list_players) {
+        player.saveHistory(this.id, player.id);
+      }
     }
   }
 
