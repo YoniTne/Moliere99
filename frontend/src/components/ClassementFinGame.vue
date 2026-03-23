@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { defineProps } from 'vue';
+import { getWebSocket } from "../utils/websocket.ts";
+import { ref, computed, onMounted, onUnmounted } from "vue";
+import { fetchUserSession } from "../utils/auth.ts";
 
 type Player = {
   rank: number;
@@ -9,7 +11,7 @@ type Player = {
 };
 
 type Stats = {
-  totalScore: number;
+  points: number;
   precision: string;
   avgTime: number;
   maxStreak: number;
@@ -17,7 +19,23 @@ type Stats = {
   elo: number;
 };
 
-const props = defineProps<{ players: Player[]; stats?: Stats }>();
+const players = ref<Player[]>([]);
+
+const stats = ref<Stats>({
+	points: 0,
+	precision: '0/0',
+	avgTime: 0,
+	maxStreak: 0,
+	xp: 0,
+	elo: 0,
+});
+
+onMounted(() => {
+  const storedStats = sessionStorage.getItem("stats");
+  if (storedStats) {
+    stats.value = JSON.parse(storedStats);
+  }
+});
 
 </script>
 
@@ -36,7 +54,7 @@ const props = defineProps<{ players: Player[]; stats?: Stats }>();
       <div class="grid grid-cols-2 gap-6 mb-8">
         <div class="space-y-1">
           <span class="text-[10px] uppercase tracking-widest font-bold text-slate-400">Score total</span>
-          <p class="text-3xl font-black">{{ stats.totalScore }} <span class="text-sm font-medium text-slate-400">pts</span></p>
+          <p class="text-3xl font-black">{{ stats.points }} <span class="text-sm font-medium text-slate-400">pts</span></p>
         </div>
         <div class="space-y-1">
           <span class="text-[10px] uppercase tracking-widest font-bold text-slate-400">Précision</span>

@@ -154,7 +154,8 @@ wss.on("connection", (ws) => {
       data.type === "reponse_sentences" &&
       data.user &&
       data.gameId &&
-      data.answer
+      data.answer &&
+      data.timeSpend
     ) {
       const game = list_game.find((p) => p.codeId === data.gameId);
 
@@ -163,7 +164,7 @@ wss.on("connection", (ws) => {
         if (player) {
           player.client = client;
 
-          player.addSubmit(data.answer);
+          player.addSubmit(data.answer, data.timeSpend);
 
           for (const player of game.list_players) {
             if (player.client.readyState === ws.OPEN) {

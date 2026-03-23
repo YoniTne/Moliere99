@@ -108,7 +108,7 @@ onMounted(() => {
     }
 
     if (data.type === "classement_game" && data.result) {
-      sessionStorage.setItem("result", JSON.stringify(data.result));
+      sessionStorage.setItem("stats", JSON.stringify(data.result));
       window.location.href = "/game/result";
     }
 
@@ -158,6 +158,7 @@ function submitCorrection() {
     answer: text,
     user: currentPlayer.value,
     gameId: GameData.value?.codeId,
+    timeSpend : totalTime - timeLeft.value,
   });
   ws?.send(data);
 }
