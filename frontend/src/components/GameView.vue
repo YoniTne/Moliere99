@@ -19,6 +19,7 @@ interface Player {
   isEliminated: boolean;
   rank: number;
   currentSentences: Sentences;
+  responses: Record<number, { response: string; correct: boolean; pointsGained: number }>
 }
 
 interface Sentences {
@@ -84,6 +85,13 @@ onMounted(() => {
 
       if (player) {
         player.isCurrentUser = true;
+
+        if (currentPlayer.value){
+          currentPlayer.value.points = player.points;
+          currentPlayer.value.rank = player.rank;
+          currentPlayer.value.responses = player.responses;
+          console.log(currentPlayer.value.points);
+        }
       }
     }
 
@@ -99,7 +107,8 @@ onMounted(() => {
       }
     }
 
-    if (data.type === "classement_game" && data.list_players) {
+    if (data.type === "classement_game" && data.result) {
+      sessionStorage.setItem("result", JSON.stringify(data.result));
       window.location.href = "/game/result";
     }
 
@@ -164,7 +173,7 @@ onMounted(() => {
   timerInterval = setInterval(() => {
     timeLeft.value--;
     if (timeLeft.value <= 0) {
-      timeLeft.value = 30;
+      timeLeft.value = totalTime;
       submitCorrection();
     }
   }, 1000);

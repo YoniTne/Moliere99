@@ -187,7 +187,7 @@ wss.on("connection", (ws) => {
             ws.send(
               JSON.stringify({
                 type: "classement_game",
-                list_players: game.list_players,
+                result: player,
               }),
             );
           }
