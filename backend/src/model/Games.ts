@@ -4,62 +4,62 @@ import { Player } from "./Player.js";
 import { diff } from "util";
 import { string } from "better-auth";
 
+export class Games {
+  nb_players: number;
+  mode: Mode;
+  codeId: string;
+  list_players: Player[];
+  list_sentences: Sentences[]; // A voir si on charge seulement les questions changer en string
 
-export class Games{
+  constructor(mode: Mode, list_player: Player[], codeId: string) {
+    this.list_players = list_player;
+    this.mode = mode;
+    this.nb_players = list_player.length;
+    this.list_sentences = [];
+    this.codeId = codeId;
+  }
 
-    nb_players: number;
-    mode: Mode;
-    codeId: string;
-    list_players: Player[];
-    list_sentences: Sentences[]; // A voir si on charge seulement les questions changer en string
+  public async load_Sentences(
+    numberSentences: number = 20,
+    difficulty: number = 2,
+  ): Promise<Sentences[]> {
+    try {
+      const apiUrl = process.env.PUBLIC_API_URL || "http://localhost:6543";
+      const res = await fetch(`${apiUrl}/sentences/${difficulty}`);
 
-    
-    constructor(mode: Mode, list_player: Player[], codeId: string){
-        this.list_players = list_player;
-        this.mode = mode;
-        this.nb_players = list_player.length;
-        this.list_sentences = [];
-        this.codeId = codeId;
-    }
-
-    public async load_Sentences(numberSentences: number = 20, difficulty: number = 2): Promise<Sentences[]>{
-
-        try {
-            const apiUrl = process.env.PUBLIC_API_URL || "http://localhost:6543";
-            const res = await fetch(`${apiUrl}/sentences/${difficulty}`);
-
-            if (res.ok) {
-                const result = await res.json();
-                let numberS = 1;
-                result.forEach((Object: any) => {
-                    
-                    if (this.list_sentences.length >= numberSentences){
-                        return this.list_sentences;
-                    }
-                    if (Object.content){
-                        const sentence = new Sentences(Object.id, Object.content, Object.category, Object.difficulty, numberS)
-                        this.list_sentences.push(sentence);
-                    }
-                    numberS += 1;
-
-                });
-                return this.list_sentences;
-
-            }
+      if (res.ok) {
+        const result = await res.json();
+        let numberS = 1;
+        result.forEach((Object: any) => {
+          if (this.list_sentences.length >= numberSentences) {
             return this.list_sentences;
-
-        } catch {
-            return this.list_sentences;
-        }
+          }
+          if (Object.content) {
+            const sentence = new Sentences(
+              Object.id,
+              Object.content,
+              Object.category,
+              Object.difficulty,
+              numberS,
+            );
+            this.list_sentences.push(sentence);
+          }
+          numberS += 1;
+        });
+        return this.list_sentences;
+      }
+      return this.list_sentences;
+    } catch {
+      return this.list_sentences;
     }
+  }
 
-    public startGame(){
-        const firstSentences = this.list_sentences.at(0);
-        if (firstSentences){
-            this.list_players.forEach((player: Player) => {
-                player.changecurrentSentence(firstSentences);
-            });
-        }
-        
+  public startGame() {
+    const firstSentences = this.list_sentences.at(0);
+    if (firstSentences) {
+      this.list_players.forEach((player: Player) => {
+        player.changecurrentSentence(firstSentences);
+      });
     }
+  }
 }

@@ -6,6 +6,7 @@ import { Message } from "./model/Message.js";
 import { WebSocketServer } from "ws";
 import type { WebSocket } from "ws";
 import ws from "ws";
+import { string } from "better-auth";
 // Pour le moment un lobby BattleRoyale et un endurace (meme si non fonctionnel)
 
 export let lobby1 = new Lobby(Mode.BATTLE_ROYALE);
@@ -33,26 +34,33 @@ const wss = new WebSocketServer({ port: 6544 });
 async function broadcastLobbyUpdate(lobby: Lobby) {
   const data = JSON.stringify({ type: "lobby_update", lobby });
 
-  for (const player of lobby.list_players) {
-    let client: ws = player.client;
-    if (client.readyState === 1) {
-      client.send(data);
+  if (lobby.timeBeforeStart <= 0) {
+    console.log("Exportation.....");
+
+    const game: Games = new Games(
+      lobby.mode,
+      lobby.list_players,
+      lobby.code_lobby,
+    );
+    list_game.push(game);
+    await createGame("BATTLEROYAL", game.list_players.length);
+
+    for (const player of lobby.list_players) {
+      let client: ws = player.client;
+      if (client.readyState === 1) {
+        client.send(JSON.stringify({ type: "game_load", game: game }));
+      }
     }
-    if (lobby.timeBeforeStart <= 0) {
-      console.log("Exportation.....");
-
-      const game: Games = new Games(
-        lobby.mode,
-        lobby.list_players,
-        lobby.code_lobby,
-      );
-      list_game.push(game);
-      client.send(JSON.stringify({ type: "game_load", game: game }));
-
-      await game.load_Sentences();
-      game.startGame(); // A deplacer après lorsque tous les joueurs sont dans la game, je pense changer la méthode pour deplacer les joueurs
-      // Ajouter une liste penddingPlayer ou on attends tous les joueurs qui doivent être dans la game
-      // Dès que le serveur reçoie connect_game => ajout dans game.list_player et mettre un temps max d'attente (3s)
+    await game.load_Sentences();
+    game.startGame(); // A deplacer après lorsque tous les joueurs sont dans la game, je pense changer la méthode pour deplacer les joueurs
+    // Ajouter une liste penddingPlayer ou on attends tous les joueurs qui doivent être dans la game
+    // Dès que le serveur reçoie connect_game => ajout dans game.list_player et mettre un temps max d'attente (3s)
+  } else {
+    for (const player of lobby.list_players) {
+      let client: ws = player.client;
+      if (client.readyState === 1) {
+        client.send(data);
+      }
     }
   }
 
@@ -70,6 +78,28 @@ setInterval(() => {
     await broadcastLobbyUpdate(lobby2);
   })();
 }, 1000);
+
+async function createGame(mode: "ENDURANCE" | "BATTLEROYAL", nbPlayer: number) {
+  try {
+    const response = await fetch("http://localhost:7654/create_game", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ mode, nbPlayer }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Erreur ${response.status}`);
+    }
+
+    const data = await response.json();
+    console.log("Partie créée:", data);
+    return data;
+  } catch (error) {
+    console.error("Erreur:", error);
+  }
+}
 
 wss.on("connection", (ws) => {
   const client: ws = ws;
@@ -120,7 +150,12 @@ wss.on("connection", (ws) => {
       }
     }
 
-    if (data.type === "reponse_sentences" && data.user && data.gameId && data.answer) {
+    if (
+      data.type === "reponse_sentences" &&
+      data.user &&
+      data.gameId &&
+      data.answer
+    ) {
       const game = list_game.find((p) => p.codeId === data.gameId);
 
       if (game) {
@@ -129,13 +164,15 @@ wss.on("connection", (ws) => {
           player.client = client;
 
           player.addSubmit(data.answer);
-          
+
           for (const player of game.list_players) {
             if (player.client.readyState === ws.OPEN) {
-              player.client.send(JSON.stringify({
+              player.client.send(
+                JSON.stringify({
                   type: "update_score",
                   list_players: game.list_players,
-                }));
+                }),
+              );
             }
           }
           let IdcurrentSentencesPlayer: number = game.list_sentences.findIndex(
@@ -146,13 +183,13 @@ wss.on("connection", (ws) => {
           IdcurrentSentencesPlayer = IdcurrentSentencesPlayer + 1;
           const new_sentences = game.list_sentences[IdcurrentSentencesPlayer];
 
-          if (IdcurrentSentencesPlayer >= game.list_sentences.length){
+          if (IdcurrentSentencesPlayer >= game.list_sentences.length) {
             ws.send(
               JSON.stringify({
                 type: "classement_game",
-                list_players: game.list_players
-              })
-            )
+                list_players: game.list_players,
+              }),
+            );
           }
 
           if (new_sentences) {
@@ -164,8 +201,6 @@ wss.on("connection", (ws) => {
               }),
             );
           }
-
-          
         }
 
         ws.send(JSON.stringify({ type: "game_update", game: game }));

@@ -57,9 +57,9 @@ onMounted(() => {
         player.isCurrentUser = true;
       }
     }
-    if (data.type === "game_load" && data.game){
-      sessionStorage.setItem('game', JSON.stringify(data.game));
-      window.location.href = '/game';
+    if (data.type === "game_load" && data.game) {
+      sessionStorage.setItem("game", JSON.stringify(data.game));
+      window.location.href = "/game";
     }
   };
 });
@@ -100,13 +100,13 @@ async function sendMessage() {
 
 <template>
   <div
-    class="h-[calc(100vh-5rem)] w-full flex flex-col p-2 sm:p-4 md:p-6 lg:p-10 max-w-[1600px] mx-auto"
+    class="h-[calc(100vh-5rem)] w-full flex flex-col p-2 sm:p-4 md:p-6 lg:p-10 max-w-[1600px] mx-auto overflow-hidden"
   >
     <!-- Subtle background glow -->
     <div class="glow-bg"></div>
 
     <!-- Header -->
-    <header class="flex justify-between items-end mb-8">
+    <header class="flex justify-between items-end mb-4 md:mb-8 flex-shrink-0">
       <div class="flex flex-col">
         <span
           class="bg-primary/20 text-primary text-xs font-extrabold px-3 py-1 rounded-full border border-primary/30 tracking-wider w-fit"
@@ -128,13 +128,13 @@ async function sendMessage() {
 
     <!-- Dashboard Grid Responsive -->
     <div
-      class="flex-1 flex flex-col gap-6 md:grid md:grid-cols-12 md:gap-6 min-h-0 overflow-y-auto pb-32"
+      class="flex-1 flex flex-col gap-6 md:grid md:grid-cols-12 md:gap-6 min-h-0"
     >
       <!-- LEFT COLUMN: Mode & Timer -->
-      <div class="col-span-12 lg:col-span-4 flex flex-col gap-6">
+      <div class="col-span-12 lg:col-span-4 flex flex-col gap-6 min-h-0">
         <!-- Battle Royale Panel -->
         <section
-          class="glass-panel glass-border-green rounded-3xl p-8 flex items-center gap-6"
+          class="glass-panel glass-border-green rounded-3xl p-8 flex items-center gap-6 flex-shrink-0"
         >
           <div
             class="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center shadow-lg shadow-primary/20"
@@ -159,7 +159,7 @@ async function sendMessage() {
 
         <!-- Countdown Timer -->
         <section
-          class="glass-panel rounded-3xl p-10 flex flex-col items-center justify-center flex-1 text-center"
+          class="glass-panel rounded-3xl p-10 flex flex-col items-center justify-center flex-1 text-center flex-shrink-0"
         >
           <p
             class="text-slate-400 font-bold uppercase tracking-widest mb-4 text-sm"
@@ -183,15 +183,21 @@ async function sendMessage() {
       </div>
 
       <!-- CENTER COLUMN: Player List -->
-      <div class="col-span-12 lg:col-span-5 flex flex-col">
+      <div
+        class="col-span-12 lg:col-span-5 flex flex-col min-h-0 h-64 md:h-auto"
+      >
         <section
-          class="glass-panel glass-border-green rounded-3xl p-8 h-full flex flex-col overflow-hidden"
+          class="glass-panel glass-border-green rounded-3xl p-8 flex flex-col overflow-hidden flex-1"
         >
-          <h3 class="text-xl font-extrabold mb-6 flex items-center gap-2">
+          <h3
+            class="text-xl font-extrabold mb-6 flex items-center gap-2 flex-shrink-0"
+          >
             <span class="w-2 h-6 bg-primary rounded-full"></span>
             LISTE DES JOUEURS
           </h3>
-          <div class="flex-1 overflow-y-auto pr-2 space-y-3 custom-scrollbar">
+          <div
+            class="flex-1 overflow-y-auto pr-2 space-y-3 custom-scrollbar min-h-0"
+          >
             <div
               v-for="player in LobbyData?.list_players"
               :key="player.id"
@@ -230,12 +236,14 @@ async function sendMessage() {
       </div>
 
       <!-- RIGHT COLUMN: Chat -->
-      <div class="col-span-12 lg:col-span-3 flex flex-col">
+      <div
+        class="col-span-12 lg:col-span-3 flex flex-col min-h-0 h-64 md:h-auto"
+      >
         <section
-          class="glass-panel rounded-3xl p-6 h-full flex flex-col overflow-hidden"
+          class="glass-panel rounded-3xl p-6 flex flex-col overflow-hidden flex-1"
         >
           <h3
-            class="text-sm font-black text-slate-400 uppercase tracking-widest mb-6 flex items-center justify-between"
+            class="text-sm font-black text-slate-400 uppercase tracking-widest mb-6 flex items-center justify-between flex-shrink-0"
           >
             TCHAT LIVE
             <span
@@ -243,7 +251,7 @@ async function sendMessage() {
             ></span>
           </h3>
           <div
-            class="flex-1 overflow-y-auto space-y-4 mb-4 text-sm scroll-smooth"
+            class="flex-1 overflow-y-auto space-y-4 mb-4 text-sm scroll-smooth custom-scrollbar min-h-0"
           >
             <div v-for="msg in LobbyData?.list_message" :key="msg.id">
               <p
@@ -280,7 +288,7 @@ async function sendMessage() {
               </p>
             </div>
           </div>
-          <div class="relative">
+          <div class="relative flex-shrink-0">
             <input
               v-model="chatInput"
               type="text"
@@ -314,7 +322,7 @@ async function sendMessage() {
 
     <!-- Footer Actions -->
     <footer
-      class="mt-8 flex flex-col gap-4 md:flex-row md:justify-between md:items-center"
+      class="mt-4 md:mt-8 flex flex-col gap-4 md:flex-row md:justify-between md:items-center flex-shrink-0"
     >
       <div class="flex flex-col gap-4 md:flex-row md:gap-4 w-full md:w-auto">
         <button

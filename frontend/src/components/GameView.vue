@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import { getWebSocket } from "../utils/websocket.ts";
 import { ref, computed, onMounted, onUnmounted } from "vue";
-import { getWebSocket  } from "../utils/websocket.ts";
 import { fetchUserSession } from "../utils/auth.ts";
 
-interface Game{
+interface Game {
   codeId: string;
   nb_player: number;
   list_players: Player[];
@@ -37,12 +37,23 @@ const GameData = ref<Game | null>(null);
 const currentPlayer = ref<Player | null>(null);
 
 let totalSentences = ref<number>(GameData.value?.totalSentences ?? 0);
-let currentNumberSentences = ref<number>(currentPlayer.value?.currentSentences?.numberSentences ?? 0);
+let currentNumberSentences = ref<number>(
+  currentPlayer.value?.currentSentences?.numberSentences ?? 0,
+);
 
-let ws =  getWebSocket();
+let ws = getWebSocket();
+
+function moveToNextSentence() {
+  const data = JSON.stringify({
+    type: "skip_sentences",
+    user: currentPlayer.value,
+    gameId: GameData.value?.codeId,
+  });
+  ws?.send(data);
+}
 
 onMounted(() => {
-  const storedGame = sessionStorage.getItem('game');
+  const storedGame = sessionStorage.getItem("game");
   if (storedGame) {
     GameData.value = JSON.parse(storedGame);
   }
@@ -50,18 +61,22 @@ onMounted(() => {
   ws.onopen = async () => {
     const user: Player = await fetchUserSession();
 
-    const data = JSON.stringify({ type: 'connect_game', user: user, gameId: GameData.value?.codeId });
+    const data = JSON.stringify({
+      type: "connect_game",
+      user: user,
+      gameId: GameData.value?.codeId,
+    });
     ws?.send(data);
 
-    const foundPlayer = GameData.value?.list_players.find((p: Player) => p.id === user.id);
+    const foundPlayer = GameData.value?.list_players.find(
+      (p: Player) => p.id === user.id,
+    );
     currentPlayer.value = foundPlayer ? foundPlayer : null;
-    
-  }
+  };
 
   ws.onmessage = (event: MessageEvent) => {
     const data = JSON.parse(event.data);
     if (data.type === "game_update" && data.game) {
-      
       if (GameData.value && data.game.codeId !== GameData.value.codeId) {
         return;
       }
@@ -69,37 +84,43 @@ onMounted(() => {
 
       if (GameData.value) {
         GameData.value.totalSentences = data.game.list_sentences.length;
-        totalSentences.value = GameData.value.totalSentences 
+        totalSentences.value = GameData.value.totalSentences;
       }
 
-      const player = GameData.value?.list_players.find((p: Player) => p.id === currentPlayer.value?.id);
-      
-      if (player){
-        player.isCurrentUser = true
+      const player = GameData.value?.list_players.find(
+        (p: Player) => p.id === currentPlayer.value?.id,
+      );
+
+      if (player) {
+        player.isCurrentUser = true;
       }
     }
 
-    if (data.type === "new_sentences" && data.sentences){
+    if (data.type === "new_sentences" && data.sentences) {
       if (currentPlayer.value) {
         const new_sentences: Sentences = data.sentences;
         currentPlayer.value.currentSentences = new_sentences;
 
         currentNumberSentences.value = new_sentences.numberSentences;
-        
+
+        // Reset timer for the new sentence
+        timeLeft.value = totalTime;
       }
     }
 
-    if (data.type === "classement_game" && data.list_players){
-        window.location.href = "/game/result";
+    if (data.type === "classement_game" && data.list_players) {
+      window.location.href = "/game/result";
     }
 
-    if (data.type === "update_score" && data.list_players){
-      if (GameData.value){
+    if (data.type === "update_score" && data.list_players) {
+      if (GameData.value) {
         GameData.value.list_players = data.list_players;
-        const player = GameData.value.list_players.find((p: Player) => p.id === currentPlayer.value?.id);
-      
-        if (player){
-          player.isCurrentUser = true
+        const player = GameData.value.list_players.find(
+          (p: Player) => p.id === currentPlayer.value?.id,
+        );
+
+        if (player) {
+          player.isCurrentUser = true;
         }
       }
     }
@@ -109,7 +130,7 @@ onMounted(() => {
 const playersRemaining = computed(() =>
   GameData.value
     ? GameData.value.list_players.filter((p) => !p.isEliminated).length
-    : 0
+    : 0,
 );
 const timerDisplay = computed(() => {
   const s = timeLeft.value;
@@ -132,7 +153,12 @@ function submitCorrection() {
   // TODO: send correction to backend
   correction.value = "";
 
-  const data = JSON.stringify({ type: 'reponse_sentences', answer: text, user: currentPlayer.value, gameId: GameData.value?.codeId });
+  const data = JSON.stringify({
+    type: "reponse_sentences",
+    answer: text,
+    user: currentPlayer.value,
+    gameId: GameData.value?.codeId,
+  });
   ws?.send(data);
 }
 
@@ -143,13 +169,14 @@ function handleKeydown(e: KeyboardEvent) {
   }
 }
 
-
 onMounted(() => {
   timerInterval = setInterval(() => {
     timeLeft.value--;
     if (timeLeft.value <= 0) {
       timeLeft.value = 0;
       if (timerInterval) clearInterval(timerInterval);
+      // Move to next sentence when timer reaches 0
+      moveToNextSentence();
     }
   }, 1000);
 });
@@ -162,9 +189,13 @@ onUnmounted(() => {
 <template>
   <div class="h-full w-full flex flex-col overflow-hidden">
     <!-- Top Bar -->
-    <header class="h-16 px-8 shrink-0 max-w-[1600px] w-full mx-auto flex items-center justify-between">
+    <header
+      class="h-16 px-8 shrink-0 max-w-[1600px] w-full mx-auto flex items-center justify-between"
+    >
       <!-- Joueurs count (left) -->
-      <div class="flex items-center gap-2 text-slate-500 font-semibold bg-white/50 px-3 py-1 rounded-lg border border-white/60">
+      <div
+        class="flex items-center gap-2 text-slate-500 font-semibold bg-white/50 px-3 py-1 rounded-lg border border-white/60"
+      >
         <span class="material-symbols-outlined text-xl">group</span>
         <span>{{ playersRemaining }} Joueurs</span>
       </div>
@@ -175,19 +206,28 @@ onUnmounted(() => {
           <p class="text-[10px] font-bold text-slate-400 uppercase">Joueur</p>
           <p class="font-bold text-sm">{{ currentPlayer?.name }}</p>
         </div>
-        <div class="w-10 h-10 rounded-full bg-primary border-2 border-white flex items-center justify-center font-bold text-white text-sm shadow-sm">
+        <div
+          class="w-10 h-10 rounded-full bg-primary border-2 border-white flex items-center justify-center font-bold text-white text-sm shadow-sm"
+        >
           {{ currentPlayer?.initials }}
         </div>
       </div>
     </header>
 
     <!-- Main Content -->
-    <main class="flex-1 flex overflow-hidden px-8 pb-6 gap-6 min-h-0 max-w-[1600px] w-full mx-auto">
+    <main
+      class="flex-1 flex overflow-hidden px-8 pb-6 gap-6 min-h-0 max-w-[1600px] w-full mx-auto"
+    >
       <!-- Left Sidebar: Leaderboard -->
       <aside class="w-56 shrink-0">
-        <div class="h-full glass-panel rounded-xl p-4 overflow-y-auto no-scrollbar flex flex-col gap-2">
-          <h2 class="flex items-center gap-2 font-extrabold text-sm uppercase tracking-tighter text-slate-400 mb-1">
-            <span class="material-symbols-outlined text-lg">leaderboard</span> Classement
+        <div
+          class="h-full glass-panel rounded-xl p-4 overflow-y-auto no-scrollbar flex flex-col gap-2"
+        >
+          <h2
+            class="flex items-center gap-2 font-extrabold text-sm uppercase tracking-tighter text-slate-400 mb-1"
+          >
+            <span class="material-symbols-outlined text-lg">leaderboard</span>
+            Classement
           </h2>
           <div
             v-for="player in GameData?.list_players"
@@ -203,7 +243,9 @@ onUnmounted(() => {
                     : 'border border-transparent',
             ]"
           >
-            <span class="font-bold text-slate-400 w-4 text-xs">{{ player.rank }}</span>
+            <span class="font-bold text-slate-400 w-4 text-xs">{{
+              player.rank
+            }}</span>
             <div
               :class="[
                 'w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs',
@@ -228,7 +270,9 @@ onUnmounted(() => {
               >
                 C'est vous
               </p>
-              <p v-else class="text-[10px] text-primary font-bold">{{ player.points }} pts</p>
+              <p v-else class="text-[10px] text-primary font-bold">
+                {{ player.points }} pts
+              </p>
             </div>
           </div>
         </div>
@@ -237,14 +281,32 @@ onUnmounted(() => {
       <!-- Gameplay Area -->
       <section class="flex-1 flex flex-col min-h-0">
         <!-- Question Card -->
-        <div class="glass-panel flex-1 rounded-xl p-8 lg:p-12 flex flex-col items-center text-center relative">
+        <div
+          class="glass-panel flex-1 rounded-xl p-8 lg:p-12 flex flex-col items-center text-center relative"
+        >
           <!-- Timer centered at top -->
           <div class="flex flex-col items-center mb-6">
             <div class="relative w-16 h-16 flex items-center justify-center">
-              <svg class="absolute w-full h-full -rotate-90" viewBox="0 0 64 64">
-                <circle cx="32" cy="32" r="28" fill="transparent" stroke="currentColor" stroke-width="4" class="text-slate-200" />
+              <svg
+                class="absolute w-full h-full -rotate-90"
+                viewBox="0 0 64 64"
+              >
                 <circle
-                  cx="32" cy="32" r="28" fill="transparent" stroke="currentColor" stroke-width="4"
+                  cx="32"
+                  cy="32"
+                  r="28"
+                  fill="transparent"
+                  stroke="currentColor"
+                  stroke-width="4"
+                  class="text-slate-200"
+                />
+                <circle
+                  cx="32"
+                  cy="32"
+                  r="28"
+                  fill="transparent"
+                  stroke="currentColor"
+                  stroke-width="4"
                   class="text-primary"
                   :stroke-dasharray="2 * Math.PI * 28"
                   :stroke-dashoffset="timerDashOffset"
@@ -253,16 +315,28 @@ onUnmounted(() => {
               </svg>
               <span class="text-2xl font-extrabold">{{ timerDisplay }}</span>
             </div>
-            <span class="text-[10px] uppercase font-bold tracking-widest text-slate-400 mt-1">Secondes</span>
+            <span
+              class="text-[10px] uppercase font-bold tracking-widest text-slate-400 mt-1"
+              >Secondes</span
+            >
           </div>
 
           <!-- Quote icon + Question -->
           <div class="mb-4">
-            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="currentColor" class="text-primary opacity-40">
-              <path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z"/>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="40"
+              height="40"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              class="text-primary opacity-40"
+            >
+              <path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z" />
             </svg>
           </div>
-          <h1 class="text-2xl lg:text-4xl font-extrabold leading-tight max-w-2xl mb-8">
+          <h1
+            class="text-2xl lg:text-4xl font-extrabold leading-tight max-w-2xl mb-8"
+          >
             « {{ currentPlayer?.currentSentences?.content }}»
           </h1>
           <div class="w-full max-w-2xl space-y-4">
@@ -290,16 +364,24 @@ onUnmounted(() => {
           <div class="w-full max-w-2xl mt-8 flex items-center gap-4">
             <div class="flex-1">
               <div class="flex justify-between mb-1.5">
-                <span class="text-xs font-extrabold uppercase tracking-widest text-slate-500">Progression</span>
-                <span class="text-xs font-extrabold text-slate-900">Question {{ currentNumberSentences }}/{{ totalSentences }}</span>
+                <span
+                  class="text-xs font-extrabold uppercase tracking-widest text-slate-500"
+                  >Progression</span
+                >
+                <span class="text-xs font-extrabold text-slate-900"
+                  >Question {{ currentNumberSentences }}/{{
+                    totalSentences
+                  }}</span
+                >
               </div>
               <div class="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
-                <div class="h-full bg-primary transition-all" :style="{ width: progressPercent }"></div>
+                <div
+                  class="h-full bg-primary transition-all"
+                  :style="{ width: progressPercent }"
+                ></div>
               </div>
             </div>
           </div>
-
-         
         </div>
       </section>
     </main>
