@@ -150,6 +150,17 @@ wss.on("connection", (ws) => {
       }
     }
 
+    if (data.type === "connect_classement" && data.user && data.gameId) {
+      const game = list_game.find((p) => p.codeId === data.gameId);
+      if (game) {
+        const player = game.list_players.find((p) => p.id === data.user.id);
+        if (player) {
+          player.client = client;
+          console.log("Mise à jour du client");
+        }
+      }
+    }
+
     if (
       data.type === "reponse_sentences" &&
       data.user &&
@@ -165,6 +176,7 @@ wss.on("connection", (ws) => {
           player.client = client;
 
           player.addSubmit(data.answer, data.timeSpend);
+          game.updateRanking();
 
           for (const player of game.list_players) {
             if (player.client.readyState === ws.OPEN) {
@@ -188,7 +200,8 @@ wss.on("connection", (ws) => {
             ws.send(
               JSON.stringify({
                 type: "classement_game",
-                result: player,
+                result_player: player,
+                result_game: game
               }),
             );
           }

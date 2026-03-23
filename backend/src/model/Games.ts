@@ -62,4 +62,12 @@ export class Games {
       });
     }
   }
+
+  public updateRanking() {
+    this.list_players.sort((a, b) => b.points - a.points);
+    
+    this.list_players.forEach((player, idx) => {
+      player.rank = idx + 1;
+    });
+  }
 }

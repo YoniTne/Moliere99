@@ -1,12 +1,13 @@
 <script setup lang="ts">
+import { ref, onMounted } from "vue";
 import { getWebSocket } from "../utils/websocket.ts";
-import { ref, computed, onMounted, onUnmounted } from "vue";
 import { fetchUserSession } from "../utils/auth.ts";
 
 type Player = {
+  id: number;
   rank: number;
   name: string;
-  score: string;
+  points: string;
   state: 'winner' | 'normal' | 'you' | 'eliminated';
 };
 
@@ -17,10 +18,11 @@ type Stats = {
   maxStreak: number;
   xp: number;
   elo: number;
+  rank: number
 };
 
 const players = ref<Player[]>([]);
-
+const currentPlayer = ref<Player | null >(null);
 const stats = ref<Stats>({
 	points: 0,
 	precision: '0/0',
@@ -28,12 +30,47 @@ const stats = ref<Stats>({
 	maxStreak: 0,
 	xp: 0,
 	elo: 0,
+    rank: 0
 });
+
+let ws = getWebSocket();
 
 onMounted(() => {
   const storedStats = sessionStorage.getItem("stats");
   if (storedStats) {
-    stats.value = JSON.parse(storedStats);
+    const json_stats = JSON.parse(storedStats);
+    const player_stats = json_stats.player;
+    const game_stats = json_stats.game;
+    stats.value = player_stats;
+    
+    ws.onopen = async () => {
+        const user: Player = await fetchUserSession();
+        currentPlayer.value = user;
+        const data = JSON.stringify({
+        type: "connect_classement",
+        user: user,
+        gameId: game_stats.codeId,
+        });
+        ws?.send(data);
+    };
+
+    ws.onmessage = (event: MessageEvent) => {
+        
+        const data = JSON.parse(event.data);
+        if (data.type === "update_score" && data.list_players) {
+            
+            players.value = data.list_players;
+
+            const player = players.value.find(
+                (p: Player) => p.id === currentPlayer.value?.id,
+            );
+
+            if (player) {
+                player.state = "you";
+                stats.value.rank = player.rank;
+            }            
+        }
+    }
   }
 });
 
@@ -41,6 +78,29 @@ onMounted(() => {
 
 <template>
   <div class="flex flex-col md:flex-row gap-8 justify-center mx-auto max-w-4xl items-stretch">
+    <!-- Rang et message de performance -->
+    <div v-if="stats" class="mb-6 text-center">
+      <h1 class="mb-4 flex items-center justify-center gap-3 text-5xl md:text-7xl font-black tracking-tight">
+        <span class="inline-flex h-12 w-12 md:h-16 md:w-16 items-center justify-center rounded-2xl bg-[#cd7f32]/15 text-[#cd7f32]">
+          <svg class="h-7 w-7 md:h-9 md:w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 4h8v3a4 4 0 0 1-4 4 4 4 0 0 1-4-4V4Z"></path>
+            <path d="M10 11v3a2 2 0 0 1-2 2H7"></path>
+            <path d="M14 11v3a2 2 0 0 0 2 2h1"></path>
+            <path d="M9 20h6"></path>
+            <path d="M10 17h4v3h-4z"></path>
+            <path d="M8 5H6a2 2 0 0 0-2 2c0 2 2 3 4 3"></path>
+            <path d="M16 5h2a2 2 0 0 1 2 2c0 2-2 3-4 3"></path>
+          </svg>
+        </span>
+        <span>{{ stats.rank }}<sup v-if="stats.rank === 1">ère</sup><sup v-else-if="stats.rank === 2">nde</sup><sup v-else-if="stats.rank === 3">ème</sup><sup v-else>ème</sup> place</span>
+      </h1>
+      <p class="text-slate-500 dark:text-slate-300 text-lg max-w-xl mx-auto font-medium">
+        Belle performance ! Vous avez gagné
+        <span class="text-primary font-bold">{{ stats.xp }} XP</span>
+        et
+        <span class="text-primary font-bold">{{ stats.elo }} ELO</span>.
+      </p>
+    </div>
     <!-- Statistiques -->
     <div v-if="stats" class="w-full md:w-1/2 rounded-3xl border border-slate-200/70 dark:border-slate-800 bg-white/90 dark:bg-slate-900 p-8 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.08)]">
       <div class="flex items-center gap-3 mb-8">

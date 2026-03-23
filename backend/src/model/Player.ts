@@ -8,6 +8,7 @@ export class Player {
   initials: string;
   client: ws;
   currentSentence: Sentences | null;
+  rank: number;
 
   precision: string;
   avgTime: number;
@@ -28,6 +29,7 @@ export class Player {
     this.maxStreak = 0;
     this.xp = 0;
     this.elo = 0;
+    this.rank = 0;
 
   }
 
@@ -52,7 +54,7 @@ export class Player {
         timeSpend,
       };
       this.points += pointsGained;
-      
+
       this.updateScore();
     }
   }

@@ -107,8 +107,11 @@ onMounted(() => {
       }
     }
 
-    if (data.type === "classement_game" && data.result) {
-      sessionStorage.setItem("stats", JSON.stringify(data.result));
+    if (data.type === "classement_game" && data.result_player && data.result_game) {
+      sessionStorage.setItem("stats", JSON.stringify({
+        player: data.result_player,
+        game: data.result_game
+      }));
       window.location.href = "/game/result";
     }
 
