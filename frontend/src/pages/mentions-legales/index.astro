@@ -1,0 +1,147 @@
+---
+import Navbar from "../../components/Navbar.astro";
+import Footer from "../../components/Footer.astro";
+---
+
+<!DOCTYPE html>
+<html class="light" lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Mentions Légales - Molière⁹⁹</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  </head>
+  <body class="bg-surface text-on-surface selection:bg-primary-fixed/30 flex flex-col min-h-screen">
+
+    <Navbar />
+
+    <main class="flex-grow pt-40 pb-24 px-6">
+      <div class="max-w-[800px] mx-auto">
+
+        <!-- Breadcrumb -->
+        <div class="mb-12 flex items-center gap-2 text-on-surface-variant uppercase tracking-widest text-[10px]">
+          <span class="w-8 h-[2px] bg-primary-fixed"></span>
+          <span>Informations Légales</span>
+        </div>
+
+        <!-- Titre -->
+        <header class="mb-20">
+          <h1 class="text-6xl md:text-7xl font-black text-on-surface tracking-tighter leading-none mb-6">
+            Mentions <br /><span class="text-transparent bg-clip-text bg-gradient-to-tr from-primary to-primary-fixed">légales</span>
+          </h1>
+          <p class="text-on-surface-variant font-light text-xl max-w-xl border-l-4 border-primary-fixed pl-6 py-2">
+            Cadre juridique et conformité de la plateforme d'apprentissage Molière⁹⁹.
+          </p>
+        </header>
+
+        <div class="space-y-24">
+
+          <!-- 01 Éditeur -->
+          <section>
+            <div class="flex items-baseline gap-4 mb-6">
+              <span class="text-primary-fixed font-black text-4xl leading-none">01</span>
+              <h2 class="text-3xl font-bold text-on-surface tracking-tight">Éditeur du site</h2>
+            </div>
+            <div class="pl-14 space-y-4 font-light text-on-surface-variant leading-relaxed text-lg">
+              <p>Ce site internet est édité par une équipe de développement composée de :</p>
+              <ul class="space-y-2">
+                <li class="flex items-center gap-3">
+                  <span class="w-1.5 h-1.5 rounded-full bg-primary-fixed"></span>
+                  <span class="font-medium text-on-surface">Yoni Taine</span>
+                </li>
+                <li class="flex items-center gap-3">
+                  <span class="w-1.5 h-1.5 rounded-full bg-primary-fixed"></span>
+                  <span class="font-medium text-on-surface">Thomas Cousiney</span>
+                </li>
+                <li class="flex items-center gap-3">
+                  <span class="w-1.5 h-1.5 rounded-full bg-primary-fixed"></span>
+                  <span class="font-medium text-on-surface">Eliot Hauet</span>
+                </li>
+              </ul>
+              <p>Tous trois étudiants à l'<strong>INSSET</strong> (Institut Supérieur des Sciences et Techniques).</p>
+            </div>
+          </section>
+
+          <!-- 02 Hébergement -->
+          <section>
+            <div class="flex items-baseline gap-4 mb-6">
+              <span class="text-primary-fixed font-black text-4xl leading-none">02</span>
+              <h2 class="text-3xl font-bold text-on-surface tracking-tight">Hébergement</h2>
+            </div>
+            <div class="pl-14 font-light text-on-surface-variant leading-relaxed text-lg">
+              <p class="italic bg-surface-container-low p-6 rounded-lg border-l-2 border-primary-fixed/30">
+                Information à compléter. L'hébergeur sera précisé dès la mise en ligne définitive du service.
+              </p>
+            </div>
+          </section>
+
+          <!-- 03 Propriété intellectuelle -->
+          <section>
+            <div class="flex items-baseline gap-4 mb-6">
+              <span class="text-primary-fixed font-black text-4xl leading-none">03</span>
+              <h2 class="text-3xl font-bold text-on-surface tracking-tight">Propriété intellectuelle</h2>
+            </div>
+            <div class="pl-14 space-y-4 font-light text-on-surface-variant leading-relaxed text-lg">
+              <p>
+                L'ensemble des éléments constituant ce site (structure, textes, graphismes, logiciels, photographies, images, vidéos, sons, plans, noms, logos, marques, créations et œuvres protégeables diverses, bases de données, etc.) ainsi que le site lui-même relèvent des législations françaises et internationales sur le droit d'auteur et la propriété intellectuelle.
+              </p>
+              <p class="font-medium text-on-surface">
+                Copyright © 2026. Toute reproduction est strictement interdite.
+              </p>
+            </div>
+          </section>
+
+          <!-- 04 Données personnelles -->
+          <section>
+            <div class="flex items-baseline gap-4 mb-6">
+              <span class="text-primary-fixed font-black text-4xl leading-none">04</span>
+              <h2 class="text-3xl font-bold text-on-surface tracking-tight">Données personnelles</h2>
+            </div>
+            <div class="pl-14 space-y-4 font-light text-on-surface-variant leading-relaxed text-lg">
+              <p>
+                Molière⁹⁹ s'engage à ce que la collecte et le traitement de vos données soient conformes au <strong>RGPD</strong> (Règlement Général sur la Protection des Données).
+              </p>
+              <p>
+                Conformément à la réglementation, vous disposez d'un droit d'accès, de rectification, d'opposition et de suppression des données vous concernant. Pour exercer ces droits, veuillez nous contacter via les canaux officiels.
+              </p>
+            </div>
+          </section>
+
+          <!-- 05 Cookies -->
+          <section>
+            <div class="flex items-baseline gap-4 mb-6">
+              <span class="text-primary-fixed font-black text-4xl leading-none">05</span>
+              <h2 class="text-3xl font-bold text-on-surface tracking-tight">Cookies</h2>
+            </div>
+            <div class="pl-14 font-light text-on-surface-variant leading-relaxed text-lg">
+              <p>
+                Dans un souci de respect de la vie privée, notre plateforme utilise <strong>uniquement des cookies techniques</strong> nécessaires à votre navigation et à la sécurisation de votre session de jeu. Aucun cookie de pistage publicitaire n'est déposé.
+              </p>
+            </div>
+          </section>
+
+          <!-- 06 Limitation de responsabilité -->
+          <section>
+            <div class="flex items-baseline gap-4 mb-6">
+              <span class="text-primary-fixed font-black text-4xl leading-none">06</span>
+              <h2 class="text-3xl font-bold text-on-surface tracking-tight">Limitation de responsabilité</h2>
+            </div>
+            <div class="pl-14 font-light text-on-surface-variant leading-relaxed text-lg">
+              <p>
+                L'éditeur s'efforce d'assurer au mieux de ses possibilités, l'exactitude et la mise à jour des informations diffusées sur ce site. Toutefois, il ne saurait être tenu pour responsable en cas d'erreurs, d'omissions ou de problèmes techniques affectant la disponibilité du service.
+              </p>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+
+    <Footer />
+
+    <!-- Background blur decoratif -->
+    <div class="fixed top-[-10%] right-[-5%] w-[40%] h-[60%] bg-primary-fixed/5 rounded-full blur-[120px] -z-10 pointer-events-none"></div>
+    <div class="fixed bottom-[-10%] left-[-5%] w-[30%] h-[50%] bg-primary-fixed/10 rounded-full blur-[100px] -z-10 pointer-events-none"></div>
+
+  </body>
+</html>

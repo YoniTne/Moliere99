@@ -1,0 +1,166 @@
+---
+import Navbar from "../../components/Navbar.astro";
+import Footer from "../../components/Footer.astro";
+---
+
+<!DOCTYPE html>
+<html class="light" lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Confidentialité - Molière⁹⁹</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  </head>
+  <body class="bg-surface text-on-surface selection:bg-primary-fixed/30 flex flex-col min-h-screen">
+
+    <Navbar />
+
+    <main class="flex-grow pt-40 pb-24 px-6">
+      <div class="max-w-[800px] mx-auto">
+
+        <!-- Breadcrumb -->
+        <div class="mb-12 flex items-center gap-2 text-on-surface-variant uppercase tracking-widest text-[10px]">
+          <span class="w-8 h-[2px] bg-primary-fixed"></span>
+          <span>Politique de confidentialité</span>
+        </div>
+
+        <!-- Titre -->
+        <header class="mb-20">
+          <h1 class="text-6xl md:text-7xl font-black text-on-surface tracking-tighter leading-none mb-6">
+            Confi&shy;<br /><span class="text-transparent bg-clip-text bg-gradient-to-tr from-primary to-primary-fixed">dentialité</span>
+          </h1>
+          <p class="text-on-surface-variant font-light text-xl max-w-xl border-l-4 border-primary-fixed pl-6 py-2">
+            Comment Molière⁹⁹ collecte, utilise et protège vos données personnelles.
+          </p>
+        </header>
+
+        <div class="space-y-24">
+
+          <!-- 01 Données collectées -->
+          <section>
+            <div class="flex items-baseline gap-4 mb-6">
+              <span class="text-primary-fixed font-black text-4xl leading-none">01</span>
+              <h2 class="text-3xl font-bold text-on-surface tracking-tight">Données collectées</h2>
+            </div>
+            <div class="pl-14 space-y-4 font-light text-on-surface-variant leading-relaxed text-lg">
+              <p>Dans le cadre de l'utilisation de la plateforme, les données suivantes peuvent être collectées :</p>
+              <ul class="space-y-2">
+                <li class="flex items-center gap-3">
+                  <span class="w-1.5 h-1.5 rounded-full bg-primary-fixed"></span>
+                  <span><span class="font-medium text-on-surface">Adresse e-mail</span> — utilisée pour l'authentification</span>
+                </li>
+                <li class="flex items-center gap-3">
+                  <span class="w-1.5 h-1.5 rounded-full bg-primary-fixed"></span>
+                  <span><span class="font-medium text-on-surface">Pseudonyme</span> — affiché publiquement dans les classements</span>
+                </li>
+                <li class="flex items-center gap-3">
+                  <span class="w-1.5 h-1.5 rounded-full bg-primary-fixed"></span>
+                  <span><span class="font-medium text-on-surface">Statistiques de jeu</span> — score ELO, parties jouées, temps de jeu, etc.</span>
+                </li>
+                <li class="flex items-center gap-3">
+                  <span class="w-1.5 h-1.5 rounded-full bg-primary-fixed"></span>
+                  <span><span class="font-medium text-on-surface">Historique des parties</span> — conservé pour l'affichage de vos performances</span>
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- 02 Finalité -->
+          <section>
+            <div class="flex items-baseline gap-4 mb-6">
+              <span class="text-primary-fixed font-black text-4xl leading-none">02</span>
+              <h2 class="text-3xl font-bold text-on-surface tracking-tight">Finalité du traitement</h2>
+            </div>
+            <div class="pl-14 space-y-4 font-light text-on-surface-variant leading-relaxed text-lg">
+              <p>
+                Les données collectées sont utilisées exclusivement pour le fonctionnement du service : gestion des comptes utilisateurs, affichage des classements, suivi de progression et amélioration de l'expérience de jeu.
+              </p>
+              <p>
+                Aucune donnée n'est utilisée à des fins publicitaires ou commerciales, et aucune donnée n'est cédée à des tiers.
+              </p>
+            </div>
+          </section>
+
+          <!-- 03 Conservation -->
+          <section>
+            <div class="flex items-baseline gap-4 mb-6">
+              <span class="text-primary-fixed font-black text-4xl leading-none">03</span>
+              <h2 class="text-3xl font-bold text-on-surface tracking-tight">Conservation des données</h2>
+            </div>
+            <div class="pl-14 space-y-4 font-light text-on-surface-variant leading-relaxed text-lg">
+              <p>
+                Les données sont conservées le temps de l'existence de votre compte. En cas de suppression de compte, l'ensemble de vos données personnelles est effacé dans un délai raisonnable.
+              </p>
+            </div>
+          </section>
+
+          <!-- 04 Vos droits -->
+          <section>
+            <div class="flex items-baseline gap-4 mb-6">
+              <span class="text-primary-fixed font-black text-4xl leading-none">04</span>
+              <h2 class="text-3xl font-bold text-on-surface tracking-tight">Vos droits (RGPD)</h2>
+            </div>
+            <div class="pl-14 space-y-4 font-light text-on-surface-variant leading-relaxed text-lg">
+              <p>Conformément au Règlement Général sur la Protection des Données, vous disposez des droits suivants :</p>
+              <ul class="space-y-2">
+                <li class="flex items-center gap-3">
+                  <span class="w-1.5 h-1.5 rounded-full bg-primary-fixed"></span>
+                  <span><span class="font-medium text-on-surface">Droit d'accès</span> — consulter les données vous concernant</span>
+                </li>
+                <li class="flex items-center gap-3">
+                  <span class="w-1.5 h-1.5 rounded-full bg-primary-fixed"></span>
+                  <span><span class="font-medium text-on-surface">Droit de rectification</span> — corriger des données inexactes</span>
+                </li>
+                <li class="flex items-center gap-3">
+                  <span class="w-1.5 h-1.5 rounded-full bg-primary-fixed"></span>
+                  <span><span class="font-medium text-on-surface">Droit à l'effacement</span> — demander la suppression de votre compte et de vos données</span>
+                </li>
+                <li class="flex items-center gap-3">
+                  <span class="w-1.5 h-1.5 rounded-full bg-primary-fixed"></span>
+                  <span><span class="font-medium text-on-surface">Droit d'opposition</span> — vous opposer à certains traitements</span>
+                </li>
+              </ul>
+              <p>
+                Pour exercer ces droits, contactez-nous via <a href="/contact" class="text-primary underline underline-offset-4 hover:text-primary-fixed transition-colors">le formulaire de contact</a>.
+              </p>
+            </div>
+          </section>
+
+          <!-- 05 Cookies -->
+          <section>
+            <div class="flex items-baseline gap-4 mb-6">
+              <span class="text-primary-fixed font-black text-4xl leading-none">05</span>
+              <h2 class="text-3xl font-bold text-on-surface tracking-tight">Cookies</h2>
+            </div>
+            <div class="pl-14 font-light text-on-surface-variant leading-relaxed text-lg">
+              <p>
+                Molière⁹⁹ utilise uniquement des cookies techniques strictement nécessaires au fonctionnement du service (maintien de la session d'authentification). Aucun cookie publicitaire, analytique ou de tracking tiers n'est déposé sur votre appareil.
+              </p>
+            </div>
+          </section>
+
+          <!-- 06 Sécurité -->
+          <section>
+            <div class="flex items-baseline gap-4 mb-6">
+              <span class="text-primary-fixed font-black text-4xl leading-none">06</span>
+              <h2 class="text-3xl font-bold text-on-surface tracking-tight">Sécurité</h2>
+            </div>
+            <div class="pl-14 font-light text-on-surface-variant leading-relaxed text-lg">
+              <p>
+                Des mesures techniques sont mises en place pour protéger vos données contre tout accès non autorisé, perte ou divulgation. L'authentification est gérée via <strong>Better Auth</strong>, une solution sécurisée et conforme aux standards actuels.
+              </p>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+
+    <Footer />
+
+    <!-- Background blur décoratif -->
+    <div class="fixed top-[-10%] right-[-5%] w-[40%] h-[60%] bg-primary-fixed/5 rounded-full blur-[120px] -z-10 pointer-events-none"></div>
+    <div class="fixed bottom-[-10%] left-[-5%] w-[30%] h-[50%] bg-primary-fixed/10 rounded-full blur-[100px] -z-10 pointer-events-none"></div>
+
+  </body>
+</html>
