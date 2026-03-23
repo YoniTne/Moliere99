@@ -129,10 +129,15 @@
           <span class="text-[10px] font-bold text-slate-400 uppercase">Plus</span>
         </div>
       </div>
-      <div class="overflow-x-auto pb-2">
+      <!-- Desktop: daily heatmap -->
+      <div class="hidden md:block overflow-x-auto pb-2">
         <div class="min-w-[680px]">
           <div ref="heatmapContainer" style="display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; gap: 3px;"></div>
         </div>
+      </div>
+      <!-- Mobile: weekly heatmap -->
+      <div class="md:hidden">
+        <div ref="heatmapContainerMobile" class="flex gap-1 flex-wrap"></div>
       </div>
     </section>
 
@@ -204,6 +209,7 @@ const extraHistory = ref<any[]>([])
 const error = ref(false)
 const noMoreHistory = ref(false)
 const heatmapContainer = ref<HTMLElement | null>(null)
+const heatmapContainerMobile = ref<HTMLElement | null>(null)
 
 const allHistory = computed(() => [...initialHistory.value, ...extraHistory.value])
 
@@ -278,7 +284,7 @@ function gameTimeAgo(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
 }
 
-// Heatmap rendering
+// Heatmap rendering (desktop: daily)
 function renderHeatmap() {
   const container = heatmapContainer.value
   if (!container) return
@@ -330,6 +336,60 @@ function renderHeatmap() {
   })
 }
 
+// Heatmap rendering (mobile: weekly)
+function renderHeatmapMobile() {
+  const container = heatmapContainerMobile.value
+  if (!container) return
+
+  container.innerHTML = ''
+
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+
+  // Build weekly buckets for the last 52 weeks
+  const weeks: { label: string; count: number }[] = []
+  for (let w = 51; w >= 0; w--) {
+    let weekCount = 0
+    // Find Monday of that week
+    const monday = new Date(today)
+    // Go back to current Monday first
+    const currentDayOfWeek = (today.getDay() + 6) % 7
+    monday.setDate(today.getDate() - currentDayOfWeek - w * 7)
+
+    for (let d = 0; d < 7; d++) {
+      const day = new Date(monday)
+      day.setDate(monday.getDate() + d)
+      if (day > today) break
+      const key = day.toISOString().slice(0, 10)
+      weekCount += heatmap.value[key] || 0
+    }
+
+    // Label: show month/week start
+    const weekLabel = monday.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+    weeks.push({ label: weekLabel, count: weekCount })
+  }
+
+  const maxGames = weeks.length > 0 ? Math.max(...weeks.map(w => w.count), 1) : 1
+
+  weeks.forEach(({ label, count }) => {
+    const square = document.createElement('div')
+    square.style.cssText = 'width:14px;height:14px;border-radius:3px;transition:background-color 0.2s;cursor:pointer;flex-shrink:0;'
+
+    if (count === 0) {
+      square.style.backgroundColor = '#f1f5f9'
+    } else {
+      const ratio = count / maxGames
+      if (ratio <= 0.25) square.style.backgroundColor = 'rgba(93, 230, 25, 0.2)'
+      else if (ratio <= 0.5) square.style.backgroundColor = 'rgba(93, 230, 25, 0.4)'
+      else if (ratio <= 0.75) square.style.backgroundColor = 'rgba(93, 230, 25, 0.7)'
+      else square.style.backgroundColor = 'rgb(93, 230, 25)'
+    }
+
+    square.title = `Semaine du ${label}: ${count} partie${count !== 1 ? 's' : ''}`
+    container.appendChild(square)
+  })
+}
+
 // Load more history
 async function loadMore() {
   if (noMoreHistory.value) return
@@ -374,6 +434,7 @@ onMounted(async () => {
 
     await nextTick()
     renderHeatmap()
+    renderHeatmapMobile()
   } catch (e) {
     error.value = true
   }

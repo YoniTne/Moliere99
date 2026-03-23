@@ -19,7 +19,10 @@ interface Player {
   isEliminated: boolean;
   rank: number;
   currentSentences: Sentences;
-  responses: Record<number, { response: string; correct: boolean; pointsGained: number }>
+  responses: Record<
+    number,
+    { response: string; correct: boolean; pointsGained: number }
+  >;
 }
 
 interface Sentences {
@@ -86,7 +89,7 @@ onMounted(() => {
       if (player) {
         player.isCurrentUser = true;
 
-        if (currentPlayer.value){
+        if (currentPlayer.value) {
           currentPlayer.value.points = player.points;
           currentPlayer.value.rank = player.rank;
           currentPlayer.value.responses = player.responses;
@@ -107,11 +110,18 @@ onMounted(() => {
       }
     }
 
-    if (data.type === "classement_game" && data.result_player && data.result_game) {
-      sessionStorage.setItem("stats", JSON.stringify({
-        player: data.result_player,
-        game: data.result_game
-      }));
+    if (
+      data.type === "classement_game" &&
+      data.result_player &&
+      data.result_game
+    ) {
+      sessionStorage.setItem(
+        "stats",
+        JSON.stringify({
+          player: data.result_player,
+          game: data.result_game,
+        }),
+      );
       window.location.href = "/game/result";
     }
 
@@ -197,7 +207,7 @@ onUnmounted(() => {
   <div class="h-full w-full flex flex-col overflow-hidden">
     <!-- Top Bar -->
     <header
-      class="h-16 px-8 shrink-0 max-w-[1600px] w-full mx-auto flex items-center justify-between"
+      class="h-14 md:h-16 px-4 md:px-8 shrink-0 max-w-[1600px] w-full mx-auto flex items-center justify-between"
     >
       <!-- Joueurs count (left) -->
       <div
@@ -214,7 +224,7 @@ onUnmounted(() => {
           <p class="font-bold text-sm">{{ currentPlayer?.name }}</p>
         </div>
         <div
-          class="w-10 h-10 rounded-full bg-primary border-2 border-white flex items-center justify-center font-bold text-white text-sm shadow-sm"
+          class="w-9 h-9 md:w-10 md:h-10 rounded-full bg-primary border-2 border-white flex items-center justify-center font-bold text-white text-sm shadow-sm"
         >
           {{ currentPlayer?.initials }}
         </div>
@@ -223,10 +233,10 @@ onUnmounted(() => {
 
     <!-- Main Content -->
     <main
-      class="flex-1 flex overflow-hidden px-8 pb-6 gap-6 min-h-0 max-w-[1600px] w-full mx-auto"
+      class="flex-1 flex overflow-hidden px-4 md:px-8 pb-4 md:pb-6 gap-6 min-h-0 max-w-[1600px] w-full mx-auto"
     >
-      <!-- Left Sidebar: Leaderboard -->
-      <aside class="w-56 shrink-0">
+      <!-- Left Sidebar: Leaderboard — hidden on mobile -->
+      <aside class="hidden md:block w-56 shrink-0">
         <div
           class="h-full glass-panel rounded-xl p-4 overflow-y-auto no-scrollbar flex flex-col gap-2"
         >
@@ -289,11 +299,13 @@ onUnmounted(() => {
       <section class="flex-1 flex flex-col min-h-0">
         <!-- Question Card -->
         <div
-          class="glass-panel flex-1 rounded-xl p-8 lg:p-12 flex flex-col items-center text-center relative"
+          class="glass-panel flex-1 rounded-xl p-5 md:p-8 lg:p-12 flex flex-col items-center text-center relative overflow-y-auto"
         >
           <!-- Timer centered at top -->
-          <div class="flex flex-col items-center mb-6">
-            <div class="relative w-16 h-16 flex items-center justify-center">
+          <div class="flex flex-col items-center mb-4 md:mb-6">
+            <div
+              class="relative w-14 h-14 md:w-16 md:h-16 flex items-center justify-center"
+            >
               <svg
                 class="absolute w-full h-full -rotate-90"
                 viewBox="0 0 64 64"
@@ -320,7 +332,9 @@ onUnmounted(() => {
                   stroke-linecap="round"
                 />
               </svg>
-              <span class="text-2xl font-extrabold">{{ timerDisplay }}</span>
+              <span class="text-xl md:text-2xl font-extrabold">{{
+                timerDisplay
+              }}</span>
             </div>
             <span
               class="text-[10px] uppercase font-bold tracking-widest text-slate-400 mt-1"
@@ -329,38 +343,38 @@ onUnmounted(() => {
           </div>
 
           <!-- Quote icon + Question -->
-          <div class="mb-4">
+          <div class="mb-3 md:mb-4">
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              width="40"
-              height="40"
+              width="32"
+              height="32"
               viewBox="0 0 24 24"
               fill="currentColor"
-              class="text-primary opacity-40"
+              class="text-primary opacity-40 md:w-10 md:h-10"
             >
               <path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z" />
             </svg>
           </div>
           <h1
-            class="text-2xl lg:text-4xl font-extrabold leading-tight max-w-2xl mb-8"
+            class="text-xl md:text-2xl lg:text-4xl font-extrabold leading-tight max-w-2xl mb-5 md:mb-8"
           >
             « {{ currentPlayer?.currentSentences?.content }}»
           </h1>
-          <div class="w-full max-w-2xl space-y-4">
+          <div class="hidden md:block w-full max-w-2xl space-y-3 md:space-y-4">
             <div class="relative">
               <textarea
                 v-model="correction"
-                class="w-full bg-white/80 border-2 border-slate-100 rounded-xl p-5 text-lg font-medium focus:ring-4 focus:ring-primary/20 focus:border-primary transition-all resize-none shadow-sm"
+                class="w-full bg-white/80 border-2 border-slate-100 rounded-xl p-4 md:p-5 text-base md:text-lg font-medium focus:ring-4 focus:ring-primary/20 focus:border-primary transition-all resize-none shadow-sm"
                 placeholder="Saisissez la correction ici..."
                 rows="2"
                 @keydown="handleKeydown"
               ></textarea>
-              <div class="absolute right-5 bottom-3 text-slate-300 text-xs">
+              <div class="absolute right-4 bottom-3 text-slate-300 text-xs">
                 Enter ↵
               </div>
             </div>
             <button
-              class="w-full bg-primary hover:brightness-110 text-slate-900 font-extrabold text-lg py-4 rounded-xl shadow-lg shadow-primary/20 transform transition active:scale-[0.98]"
+              class="w-full bg-primary hover:brightness-110 text-slate-900 font-extrabold text-base md:text-lg py-3 md:py-4 rounded-xl shadow-lg shadow-primary/20 transform transition active:scale-[0.98]"
               @click="submitCorrection"
             >
               VALIDER LA CORRECTION
@@ -368,7 +382,7 @@ onUnmounted(() => {
           </div>
 
           <!-- Progression -->
-          <div class="w-full max-w-2xl mt-8 flex items-center gap-4">
+          <div class="w-full max-w-2xl mt-5 md:mt-8 flex items-center gap-4">
             <div class="flex-1">
               <div class="flex justify-between mb-1.5">
                 <span
