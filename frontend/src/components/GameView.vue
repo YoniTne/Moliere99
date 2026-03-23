@@ -43,15 +43,6 @@ let currentNumberSentences = ref<number>(
 
 let ws = getWebSocket();
 
-function moveToNextSentence() {
-  const data = JSON.stringify({
-    type: "skip_sentences",
-    user: currentPlayer.value,
-    gameId: GameData.value?.codeId,
-  });
-  ws?.send(data);
-}
-
 onMounted(() => {
   const storedGame = sessionStorage.getItem("game");
   if (storedGame) {
@@ -173,10 +164,8 @@ onMounted(() => {
   timerInterval = setInterval(() => {
     timeLeft.value--;
     if (timeLeft.value <= 0) {
-      timeLeft.value = 0;
-      if (timerInterval) clearInterval(timerInterval);
-      // Move to next sentence when timer reaches 0
-      moveToNextSentence();
+      timeLeft.value = 30;
+      submitCorrection();
     }
   }, 1000);
 });

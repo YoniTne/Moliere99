@@ -8,7 +8,7 @@ import { lobby1, lobby2, list_players } from "./server.js";
 const server: FastifyInstance = Fastify({});
 
 server.register(fastifyCors, {
-  origin: (process.env.CORS_ORIGINS || "http://192.168.1.194:4321").split(","),
+  origin: (process.env.CORS_ORIGINS || "http://localhost:4321").split(","),
   credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
