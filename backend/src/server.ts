@@ -156,7 +156,7 @@ wss.on("connection", (ws) => {
         const player = game.list_players.find((p) => p.id === data.user.id);
         if (player) {
           player.client = client;
-          console.log("Mise à jour du client");
+          player.finish = true;
         }
       }
     }
@@ -169,7 +169,7 @@ wss.on("connection", (ws) => {
       data.timeSpend
     ) {
       const game = list_game.find((p) => p.codeId === data.gameId);
-
+      console.log("new sentence");
       if (game) {
         const player = game.list_players.find((p) => p.id === data.user.id);
         if (player) {

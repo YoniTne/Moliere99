@@ -42,7 +42,17 @@ onMounted(() => {
     const player_stats = json_stats.player;
     const game_stats = json_stats.game;
     stats.value = player_stats;
-    
+
+    players.value = game_stats.list_players;
+    const player = players.value.find(
+        (p: Player) => p.id === currentPlayer.value?.id,
+    );
+
+    if (player) {
+        player.state = "you";
+        stats.value.rank = player.rank;
+    }   
+
     ws.onopen = async () => {
         const user: Player = await fetchUserSession();
         currentPlayer.value = user;
@@ -197,7 +207,7 @@ onMounted(() => {
               player.state === 'eliminated' && 'text-[10px] uppercase tracking-wider text-slate-400',
             ]"
           >
-            {{ player.score }}
+            {{ player.points }}
           </span>
         </div>
       </div>
