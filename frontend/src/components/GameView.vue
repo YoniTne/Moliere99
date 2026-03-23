@@ -150,18 +150,23 @@ const progressPercent = computed(() => {
   return `${(currentNumberSentences.value / totalSentences.value) * 100}%`;
 });
 
-function submitCorrection() {
-  const text = correction.value.trim();
-  if (!text) return;
-  // TODO: send correction to backend
-  correction.value = "";
+function submitCorrection(timeout: boolean = false) {
+  let text = correction.value.trim();
 
+  if (timeout && !text) {
+    text = " ";
+  } else if (!text) {
+    console.log("return");
+    return;
+  }
+  correction.value = "";
+  
   const data = JSON.stringify({
     type: "reponse_sentences",
     answer: text,
     user: currentPlayer.value,
     gameId: GameData.value?.codeId,
-    timeSpend : totalTime - timeLeft.value,
+    timeSpend: totalTime - timeLeft.value,
   });
   ws?.send(data);
 }
@@ -177,8 +182,8 @@ onMounted(() => {
   timerInterval = setInterval(() => {
     timeLeft.value--;
     if (timeLeft.value <= 0) {
+      submitCorrection(true);
       timeLeft.value = totalTime;
-      submitCorrection();
     }
   }, 1000);
 });

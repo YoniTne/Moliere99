@@ -9,6 +9,7 @@ export class Player {
   client: ws;
   currentSentence: Sentences | null;
   rank: number;
+  finish: boolean; 
 
   precision: string;
   avgTime: number;
@@ -30,6 +31,7 @@ export class Player {
     this.xp = 0;
     this.elo = 0;
     this.rank = 0;
+    this.finish = false;
 
   }
 
