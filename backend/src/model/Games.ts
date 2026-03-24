@@ -26,7 +26,7 @@ export class Games {
     difficulty: number = 2,
   ): Promise<Sentences[]> {
     try {
-      const apiUrl = process.env.PUBLIC_API_URL || "http://172.20.10.3:6543";
+      const apiUrl = process.env.PUBLIC_API_URL || "http://localhost:6543";
       const res = await fetch(`${apiUrl}/sentences/${difficulty}`);
 
       if (res.ok) {

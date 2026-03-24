@@ -19,7 +19,7 @@ export const auth = betterAuth({
     minPasswordLength: 6,
   },
   trustedOrigins: (
-    process.env.TRUSTED_ORIGINS || "http://172.20.10.3:4321"
+    process.env.TRUSTED_ORIGINS || "http://localhost:4321"
   ).split(","),
   user: {
     additionalFields: {

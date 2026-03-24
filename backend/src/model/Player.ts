@@ -158,7 +158,7 @@ export class Player {
   public async updateUserStats(userId: string) {
     try {
       const statsRes = await fetch(
-        `http://172.20.10.3:6543/user/stats/${userId}`,
+        `http://localhost:6543/user/stats/${userId}`,
       );
       if (!statsRes.ok) {
         throw new Error(
