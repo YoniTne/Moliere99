@@ -11,12 +11,12 @@ const { activePage } = Astro.props;
 const SERVER_API_URL =
   import.meta.env.API_URL ||
   import.meta.env.PUBLIC_API_URL ||
-  "http://localhost:6543";
+  "http://172.20.10.3:6543";
 
 // URL http://localhost:6543 utilisé par le navigateur (deux url différentes sinon ça ne fonctionne pas)
 const CLIENT_API_URL =
   import.meta.env.PUBLIC_API_URL ||
-  "http://localhost:6543";
+  "http://172.20.10.3:6543";
 
 const cookie = Astro.request.headers.get("cookie") ?? "";
 let user = null;
@@ -160,7 +160,7 @@ function mobileLinkClass(page: string) {
         <span class="material-symbols-outlined text-xl">school</span>
         Apprendre
       </a>
-      <a class={mobileLinkClass("classement")} href="/stats/classement">
+      <a class={mobileLinkClass("classement")} href="/classement">
         <span class="material-symbols-outlined text-xl">leaderboard</span>
         Classement
       </a>

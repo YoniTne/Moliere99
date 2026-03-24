@@ -43,7 +43,10 @@ async function broadcastLobbyUpdate(lobby: Lobby) {
       lobby.code_lobby,
     );
     list_game.push(game);
-    const responseGame = await createGame("BATTLEROYAL", game.list_players.length);
+    const responseGame = await createGame(
+      "BATTLEROYAL",
+      game.list_players.length,
+    );
     game.id = responseGame.id;
 
     for (const player of lobby.list_players) {
@@ -145,8 +148,14 @@ wss.on("connection", (ws) => {
             }),
           );
         }
-
-        ws.send(JSON.stringify({ type: "game_update", game: game }));
+        
+        try{
+          ws.send(JSON.stringify({ type: "game_update", game: game }));
+        }
+        catch (error){
+          console.log("Erreur game update", error);
+        }
+        
       }
     }
 
@@ -157,7 +166,21 @@ wss.on("connection", (ws) => {
         if (player) {
           player.client = client;
           player.finish = true;
-          game.endGame()
+          const endend = game.endGame();
+
+          if (endend){
+            for (const player of game.list_players) {
+              if (player.client.readyState === ws.OPEN) {
+                player.client.send(
+                  JSON.stringify({
+                    type: "update_score",
+                    list_players: game.list_players,
+                  }),
+                );
+              }
+            }
+          }
+          
         }
       }
     }
@@ -201,7 +224,7 @@ wss.on("connection", (ws) => {
               JSON.stringify({
                 type: "classement_game",
                 result_player: player,
-                result_game: game
+                result_game: game,
               }),
             );
           }

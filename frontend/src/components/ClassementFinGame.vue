@@ -8,6 +8,8 @@ type Player = {
   rank: number;
   name: string;
   points: string;
+  elo: number;
+  xp: number;
   state: 'winner' | 'normal' | 'you' | 'eliminated';
 };
 
@@ -68,7 +70,7 @@ onMounted(() => {
         
         const data = JSON.parse(event.data);
         if (data.type === "update_score" && data.list_players) {
-            
+            console.log(data);
             players.value = data.list_players;
 
             const player = players.value.find(
@@ -78,6 +80,8 @@ onMounted(() => {
             if (player) {
                 player.state = "you";
                 stats.value.rank = player.rank;
+                stats.value.elo = player.elo;
+                stats.value.xp = player.xp;
             }            
         }
     }

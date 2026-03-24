@@ -179,7 +179,7 @@
 <script setup lang="ts">
 import { ref, watch, onMounted } from 'vue'
 
-const API_URL = import.meta.env.PUBLIC_API_URL || 'http://localhost:6543'
+const API_URL = import.meta.env.PUBLIC_API_URL || 'http://172.20.10.3:6543'
 
 const mode = ref<'login' | 'register'>('login')
 const transitionName = ref('slide-right')

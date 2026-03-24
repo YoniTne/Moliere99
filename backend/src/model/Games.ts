@@ -3,6 +3,7 @@ import { Sentences } from "./Sentences.js";
 import { Player } from "./Player.js";
 import { diff } from "util";
 import { string } from "better-auth";
+import ws from "ws";
 
 export class Games {
   id: number | null = null;
@@ -25,7 +26,7 @@ export class Games {
     difficulty: number = 2,
   ): Promise<Sentences[]> {
     try {
-      const apiUrl = process.env.PUBLIC_API_URL || "http://localhost:6543";
+      const apiUrl = process.env.PUBLIC_API_URL || "http://172.20.10.3:6543";
       const res = await fetch(`${apiUrl}/sentences/${difficulty}`);
 
       if (res.ok) {
@@ -64,21 +65,26 @@ export class Games {
     }
   }
 
-
   public endGame() {
     const ended = this.list_players.every((player) => player.finish === true);
     if (ended && this.id) {
       console.log("FIn de la game");
       for (const player of this.list_players) {
+        player.updateXpElo(
+          this.list_players.length,
+          this.list_players.map((p) => p.elo).reduce((a, b) => a + b) /
+            this.list_players.length,
+        );
         player.saveHistory(this.id, player.id);
         player.updateUserStats(player.id);
       }
     }
+    return ended;
   }
 
   public updateRanking() {
     this.list_players.sort((a, b) => b.points - a.points);
-    
+
     this.list_players.forEach((player, idx) => {
       player.rank = idx + 1;
     });

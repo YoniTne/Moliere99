@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from "vue";
 
-const API_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:6543";
+const API_URL = import.meta.env.PUBLIC_API_URL || "http://172.20.10.3:6543";
 
 interface Player {
   username: string;
