@@ -139,6 +139,10 @@ onMounted(() => {
   };
 });
 
+onUnmounted(() => {
+  if (ws) ws.close();
+});
+
 const playersRemaining = computed(() =>
   GameData.value
     ? GameData.value.list_players.filter((p) => p.state !== "eliminated").length
