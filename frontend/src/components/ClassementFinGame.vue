@@ -35,6 +35,8 @@ const stats = ref<Stats>({
     rank: 0
 });
 
+const gamestate = ref<boolean>(false);
+
 let ws = getWebSocket();
 
 onMounted(() => {
@@ -69,10 +71,10 @@ onMounted(() => {
     ws.onmessage = (event: MessageEvent) => {
         
         const data = JSON.parse(event.data);
-        if (data.type === "update_score" && data.list_players) {
+        if (data.type === "update_score" && data.list_players && data.gamestate) {
             console.log(data);
             players.value = data.list_players;
-
+            gamestate.value = data.gamestate;
             const player = players.value.find(
                 (p: Player) => p.id === currentPlayer.value?.id,
             );
@@ -91,6 +93,18 @@ onMounted(() => {
 </script>
 
 <template>
+  <section class="text-center mb-14 md:mb-16">
+    <div :class="[
+      'inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold tracking-widest uppercase mb-6',
+      gamestate ? 'bg-primary/10 text-primary' : 'bg-red-100 text-red-600'
+    ]">
+      <span :class="['w-2 h-2 rounded-full animate-pulse', gamestate ? 'bg-primary' : 'bg-red-500']"></span>
+      {{ gamestate ? 'Partie terminée' : 'Partie en cours' }}
+    </div>
+    <h1 class="mb-4 flex items-center justify-center gap-3 text-5xl md:text-7xl font-black tracking-tight">
+      <span v-if="stats">{{ stats.rank }}<sup v-if="stats.rank === 1">ère</sup><sup v-else-if="stats.rank === 2">nde</sup><sup v-else-if="stats.rank === 3">ème</sup><sup v-else>ème</sup> place</span>
+    </h1>
+  </section>
   <div class="flex flex-col md:flex-row gap-8 justify-center mx-auto max-w-4xl items-stretch">
     <!-- Rang et message de performance -->
     <div v-if="stats" class="mb-6 text-center">

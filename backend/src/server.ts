@@ -104,12 +104,23 @@ async function createGame(mode: "ENDURANCE" | "BATTLEROYAL", nbPlayer: number) {
   }
 }
 
+// Gestion de la connexion WebSocket
 wss.on("connection", (ws) => {
   const client: ws = ws;
+
+  ws.on("close", () => {
+    console.log("Un joueur a quitter");
+    const player = lobby1.list_players.find((p) => p.client === client);
+    if (player) {
+      lobby1.deleteplayer(player, client);
+    }
+  });
+
   ws.on("message", (event) => {
     const data = JSON.parse(event.toString());
 
     if (data.type === "connect_lobby" && data.user) {
+      console.log("Un joueur à rejoint");
       const player = lobby1.list_players.find((p) => p.id === data.user.id);
       if (player === undefined) {
         const new_player = new Player(data.user.id, data.user.name, client);
@@ -167,17 +178,16 @@ wss.on("connection", (ws) => {
           player.client = client;
           player.finish = true;
           const endend = game.endGame();
-
-          if (endend){
-            for (const player of game.list_players) {
-              if (player.client.readyState === ws.OPEN) {
-                player.client.send(
-                  JSON.stringify({
-                    type: "update_score",
-                    list_players: game.list_players,
-                  }),
-                );
-              }
+          
+          for (const player of game.list_players) {
+            if (player.client.readyState === ws.OPEN) {
+              player.client.send(
+                JSON.stringify({
+                  type: "update_score",
+                  list_players: game.list_players,
+                  gamestate: endend
+                }),
+              );
             }
           }
           

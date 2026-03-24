@@ -32,7 +32,8 @@ const user = ref<Player | null>(null);
 
 let ws = getWebSocket();
 
-onMounted(() => {
+onMounted(() => {  
+
   ws.onopen = async () => {
     user.value = await fetchUserSession();
     const data = JSON.stringify({ type: "connect_lobby", user: user.value });
@@ -71,6 +72,7 @@ async function exit_lobby() {
 
   window.location.href = "/gamemode";
 }
+
 
 onUnmounted(() => {
   if (ws) ws.close();
