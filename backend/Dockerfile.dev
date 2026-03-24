@@ -11,4 +11,5 @@ COPY . .
 
 EXPOSE 6543
 EXPOSE 6544
-CMD ["sh", "-c", "npm run dev:secret & npm run dev:public & npm run dev:server & wait"]
+# Synchronise le schéma Prisma avec la base avant de lancer les serveurs
+CMD ["sh", "-c", "npx prisma db push && npm run dev:secret & npm run dev:public & npm run dev:server & wait"]
