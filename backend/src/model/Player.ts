@@ -127,4 +127,48 @@ export class Player {
     }
   }
 
+  public async updateUserStats(userId: string) {
+    try {
+      
+      const statsRes = await fetch(`http://localhost:6543/user/stats/${userId}`);
+      if (!statsRes.ok) {
+        throw new Error(`Erreur lors de la récupération des stats: ${statsRes.status}`);
+      }
+      const currentStats = await statsRes.json();
+
+
+      const correctSentencesTotal: number = currentStats.correctSentencesTotal + this.correctSentences; 
+      const elo: number = currentStats.elo + this.elo; 
+      const experience: number = currentStats.experience + this.xp; 
+      const gamesPlayed: number = currentStats.gamesPlayed + 1; 
+      const timePlayed: number = currentStats.timePlayed + 1; 
+      
+      let win = 0;
+      if (this.rank === 1){
+        win = 1
+      }
+
+      const wins: number = currentStats.wins + win; 
+      const wordsPerMin: number = currentStats.wordsPerMin + 0; 
+      
+      console.log({
+        userId, correctSentencesTotal, elo, experience, gamesPlayed, timePlayed, wins, wordsPerMin
+      });
+      const updateRes = await fetch("http://localhost:7654/update_user_stats", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId, correctSentencesTotal, elo, experience, gamesPlayed, timePlayed, wins, wordsPerMin
+        }),
+      });
+      if (!updateRes.ok) {
+        throw new Error(`Erreur lors de la mise à jour des stats: ${updateRes.status}`);
+      }
+      return await updateRes.json();
+    } catch (error) {
+      console.error("Erreur updateUserStats:", error);
+      throw error;
+    }
+  }
+
 }

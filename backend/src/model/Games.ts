@@ -71,6 +71,7 @@ export class Games {
       console.log("FIn de la game");
       for (const player of this.list_players) {
         player.saveHistory(this.id, player.id);
+        player.updateUserStats(player.id);
       }
     }
   }
