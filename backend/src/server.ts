@@ -105,14 +105,16 @@ async function createGame(mode: "ENDURANCE" | "BATTLEROYAL", nbPlayer: number) {
 }
 
 // Gestion de la connexion WebSocket
-wss.on("connection", (ws) => {
+wss.on("connection", (ws, request) => {
   const client: ws = ws;
 
   ws.on("close", () => {
-    console.log("Un joueur a quitter");
-    const player = lobby1.list_players.find((p) => p.client === client);
-    if (player) {
-      lobby1.deleteplayer(player, client);
+    if (request.url === "/lobby") {
+      console.log("Un joueur a quitter");
+      const player = lobby1.list_players.find((p) => p.client === client);
+      if (player) {
+        lobby1.deleteplayer(player, client);
+      }
     }
   });
 
