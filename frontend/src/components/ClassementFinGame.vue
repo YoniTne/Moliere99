@@ -10,7 +10,7 @@ type Player = {
   points: string;
   elo: number;
   xp: number;
-  state: 'winner' | 'normal' | 'you' | 'eliminated';
+  state: "winner" | "normal" | "you" | "eliminated";
 };
 
 type Stats = {
@@ -20,19 +20,19 @@ type Stats = {
   maxStreak: number;
   xp: number;
   elo: number;
-  rank: number
+  rank: number;
 };
 
 const players = ref<Player[]>([]);
-const currentPlayer = ref<Player | null >(null);
+const currentPlayer = ref<Player | null>(null);
 const stats = ref<Stats>({
 	points: 0,
-	precision: '0/0',
+	precision: "0/0",
 	avgTime: 0,
 	maxStreak: 0,
 	xp: 0,
 	elo: 0,
-    rank: 0
+  rank: 0,
 });
 
 const gamestate = ref<boolean>(false);
@@ -44,7 +44,7 @@ onMounted(() => {
   
   if (gamestateStored){
     const json = JSON.parse(gamestateStored);
-    gamestate.value = json.gamestate;
+    gamestate.value = json.stategame;
   }
 
   const storedStats = sessionStorage.getItem("stats");
@@ -81,7 +81,7 @@ onMounted(() => {
         if (data.type === "update_score" && data.list_players) {
             console.log(data);
             players.value = data.list_players;
-            if (data.gamestate){  
+            if (data.gamestate) {  
               gamestate.value = data.gamestate;
             }
 

@@ -35,8 +35,6 @@ async function broadcastLobbyUpdate(lobby: Lobby) {
   const data = JSON.stringify({ type: "lobby_update", lobby });
 
   if (lobby.timeBeforeStart <= 0) {
-    console.log("Exportation.....");
-
     const game: Games = new Games(
       lobby.mode,
       lobby.list_players,
@@ -110,10 +108,31 @@ wss.on("connection", (ws, request) => {
 
   ws.on("close", () => {
     if (request.url === "/lobby") {
-      console.log("Un joueur a quitter");
       const player = lobby1.list_players.find((p) => p.client === client);
       if (player) {
         lobby1.deleteplayer(player, client);
+      }
+    }
+    else if (request.url === "/game") {
+      console.log("Un joueur a quitté la game");
+      const game = list_game.find(g =>
+        g.list_players.some(p => p.client === client)
+      );
+
+      if (game) {
+        const player = game.list_players.find(p => p.client === client);
+        if (player) {
+          player.state = "eliminated";
+          player.finish = true;
+          game.list_players.forEach(p => {
+            if (p.client.readyState === ws.OPEN) {
+              p.client.send(JSON.stringify({
+                type: "update_score",
+                list_players: game.list_players
+              }));
+            }
+          });
+        }
       }
     }
   });
@@ -122,7 +141,6 @@ wss.on("connection", (ws, request) => {
     const data = JSON.parse(event.toString());
 
     if (data.type === "connect_lobby" && data.user) {
-      console.log("Un joueur à rejoint");
       const player = lobby1.list_players.find((p) => p.id === data.user.id);
       if (player === undefined) {
         const new_player = new Player(data.user.id, data.user.name, client);

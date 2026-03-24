@@ -15,8 +15,7 @@ interface Player {
   name: string;
   points: string;
   initials: string;
-  isCurrentUser: boolean;
-  isEliminated: boolean;
+  state: "you" | "eliminated" | "normal";
   rank: number;
   currentSentences: Sentences;
   responses: Record<
@@ -87,7 +86,7 @@ onMounted(() => {
       );
 
       if (player) {
-        player.isCurrentUser = true;
+        player.state = "you";
 
         if (currentPlayer.value) {
           currentPlayer.value.points = player.points;
@@ -133,7 +132,7 @@ onMounted(() => {
         );
 
         if (player) {
-          player.isCurrentUser = true;
+          player.state = "you";
         }
       }
     }
@@ -142,7 +141,7 @@ onMounted(() => {
 
 const playersRemaining = computed(() =>
   GameData.value
-    ? GameData.value.list_players.filter((p) => !p.isEliminated).length
+    ? GameData.value.list_players.filter((p) => p.state !== "eliminated").length
     : 0,
 );
 const timerDisplay = computed(() => {
@@ -251,9 +250,9 @@ onUnmounted(() => {
             :key="player.id"
             :class="[
               'flex items-center gap-3 p-2 rounded-xl',
-              player.isCurrentUser
+              player.state === 'you'
                 ? 'bg-primary/10 border border-primary/30'
-                : player.isEliminated
+                : player.state === 'eliminated'
                   ? 'opacity-50 grayscale'
                   : player.rank === 1
                     ? 'bg-white/60 border border-white'
@@ -266,7 +265,7 @@ onUnmounted(() => {
             <div
               :class="[
                 'w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs',
-                player.isCurrentUser
+                player.state === 'you'
                   ? 'bg-primary border-2 border-primary text-white'
                   : 'bg-slate-200 text-slate-500',
               ]"
@@ -276,13 +275,13 @@ onUnmounted(() => {
             <div class="flex-1 min-w-0">
               <p class="font-bold text-sm truncate">{{ player.name }}</p>
               <p
-                v-if="player.isEliminated"
+                v-if="player.state === 'eliminated'"
                 class="text-[10px] text-red-500 font-extrabold uppercase"
               >
                 Éliminé
               </p>
               <p
-                v-else-if="player.isCurrentUser"
+                v-else-if="player.state === 'you'"
                 class="text-[10px] text-primary font-bold italic"
               >
                 C'est vous

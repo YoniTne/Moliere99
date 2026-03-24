@@ -1,6 +1,6 @@
 import { Sentences } from "./Sentences.js";
 import ws from "ws";
-
+import { Game } from "./Games.js";
 export class Player {
   id: string;
   points: number;
@@ -10,6 +10,7 @@ export class Player {
   currentSentence: Sentences | null;
   rank: number;
   finish: boolean;
+  state: "winner" | "normal" | "eliminated" = "normal";
 
   precision: string;
   avgTime: number;
@@ -22,6 +23,7 @@ export class Player {
     number,
     { response: string; correct: boolean; timeSpend: number }
   > = {};
+
   constructor(id: string, name: string, client: ws) {
     this.id = id;
     this.name = name;
@@ -157,51 +159,30 @@ export class Player {
 
   public async updateUserStats(userId: string) {
     try {
-      const apiUrl = process.env.PUBLIC_API_URL || "http://localhost:6543";
-      const statsRes = await fetch(`${apiUrl}/user/stats/${userId}`);
-      if (!statsRes.ok) {
+      const statsRes = await fetch(
+        `${process.env.PUBLIC_API_URL || "http://localhost:6543"}/user/stats/${userId}`,
+      );
+      let currentStats;
+      if (statsRes.status === 404) {
+        currentStats = {
+          correctSentencesTotal: 0,
+          elo: 900,
+          experience: 0,
+          gamesPlayed: 0,
+          timePlayed: 0,
+          wins: 0,
+          wordsPerMin: 0,
+        };
+      } else if (!statsRes.ok) {
         throw new Error(
           `Erreur lors de la récupération des stats: ${statsRes.status}`,
         );
+      } else {
+        currentStats = await statsRes.json();
       }
-      const currentStats = await statsRes.json();
-
-      const correctSentencesTotal: number =
-        currentStats.correctSentencesTotal + this.correctSentences;
-      const elo: number = currentStats.elo + this.elo;
-      const experience: number = currentStats.experience + this.xp;
-      const gamesPlayed: number = currentStats.gamesPlayed + 1;
-      const timePlayed: number = currentStats.timePlayed + 1;
-
-      let win = 0;
-      if (this.rank === 1) {
-        win = 1;
-      }
-
-      const wins: number = currentStats.wins + win;
-      const wordsPerMin: number = currentStats.wordsPerMin + 0;
-      const updateRes = await fetch("http://localhost:7654/update_user_stats", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          userId,
-          correctSentencesTotal,
-          elo,
-          experience,
-          gamesPlayed,
-          timePlayed,
-          wins,
-          wordsPerMin,
-        }),
-      });
-      if (!updateRes.ok) {
-        throw new Error(
-          `Erreur lors de la mise à jour des stats: ${updateRes.status}`,
-        );
-      }
-      return await updateRes.json();
     } catch (error) {
       console.error("Erreur updateUserStats:", error);
+      
       throw error;
     }
   }
