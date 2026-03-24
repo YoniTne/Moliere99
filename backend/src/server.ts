@@ -183,6 +183,7 @@ wss.on("connection", (ws, request) => {
           
           for (const player of game.list_players) {
             if (player.client.readyState === ws.OPEN) {
+              
               player.client.send(
                 JSON.stringify({
                   type: "update_score",
@@ -219,7 +220,6 @@ wss.on("connection", (ws, request) => {
                 JSON.stringify({
                   type: "update_score",
                   list_players: game.list_players,
-                  gamestate: false
                 }),
               );
             }

@@ -78,10 +78,12 @@ onMounted(() => {
     ws.onmessage = (event: MessageEvent) => {
         
         const data = JSON.parse(event.data);
-        if (data.type === "update_score" && data.list_players && data.gamestate) {
+        if (data.type === "update_score" && data.list_players) {
             console.log(data);
             players.value = data.list_players;
-            gamestate.value = data.gamestate;
+            if (data.gamestate){  
+              gamestate.value = data.gamestate;
+            }
 
             sessionStorage.setItem(
               "stategame",
