@@ -40,6 +40,13 @@ const gamestate = ref<boolean>(false);
 let ws = getWebSocket();
 
 onMounted(() => {
+  const gamestateStored = sessionStorage.getItem("stategame");
+  
+  if (gamestateStored){
+    const json = JSON.parse(gamestateStored);
+    gamestate.value = json.gamestate;
+  }
+
   const storedStats = sessionStorage.getItem("stats");
   if (storedStats) {
     const json_stats = JSON.parse(storedStats);
@@ -75,6 +82,14 @@ onMounted(() => {
             console.log(data);
             players.value = data.list_players;
             gamestate.value = data.gamestate;
+
+            sessionStorage.setItem(
+              "stategame",
+              JSON.stringify({
+                stategame: data.gamestate,
+              }),
+            );
+
             const player = players.value.find(
                 (p: Player) => p.id === currentPlayer.value?.id,
             );
@@ -93,21 +108,16 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="text-center mb-14 md:mb-16">
-    <div :class="[
-      'inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold tracking-widest uppercase mb-6',
-      gamestate ? 'bg-primary/10 text-primary' : 'bg-red-100 text-red-600'
-    ]">
-      <span :class="['w-2 h-2 rounded-full animate-pulse', gamestate ? 'bg-primary' : 'bg-red-500']"></span>
-      {{ gamestate ? 'Partie terminée' : 'Partie en cours' }}
-    </div>
-    <h1 class="mb-4 flex items-center justify-center gap-3 text-5xl md:text-7xl font-black tracking-tight">
-      <span v-if="stats">{{ stats.rank }}<sup v-if="stats.rank === 1">ère</sup><sup v-else-if="stats.rank === 2">nde</sup><sup v-else-if="stats.rank === 3">ème</sup><sup v-else>ème</sup> place</span>
-    </h1>
-  </section>
   <div class="flex flex-col md:flex-row gap-8 justify-center mx-auto max-w-4xl items-stretch">
     <!-- Rang et message de performance -->
-    <div v-if="stats" class="mb-6 text-center">
+    <div v-if="stats" class="text-center mb-14 md:mb-16">
+      <div :class="[
+        'inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold tracking-widest uppercase mb-6',
+        gamestate ? 'bg-primary/10 text-primary' : 'bg-red-100 text-red-600'
+      ]">
+        <span :class="['w-2 h-2 rounded-full animate-pulse', gamestate ? 'bg-primary' : 'bg-red-500']"></span>
+        {{ gamestate ? 'Partie terminée' : 'Partie en cours' }}
+      </div>
       <h1 class="mb-4 flex items-center justify-center gap-3 text-5xl md:text-7xl font-black tracking-tight">
         <span class="inline-flex h-12 w-12 md:h-16 md:w-16 items-center justify-center rounded-2xl bg-[#cd7f32]/15 text-[#cd7f32]">
           <svg class="h-7 w-7 md:h-9 md:w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

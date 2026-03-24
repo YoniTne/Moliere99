@@ -217,6 +217,7 @@ wss.on("connection", (ws) => {
                 JSON.stringify({
                   type: "update_score",
                   list_players: game.list_players,
+                  gamestate: false
                 }),
               );
             }

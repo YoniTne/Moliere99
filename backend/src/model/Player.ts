@@ -157,9 +157,8 @@ export class Player {
 
   public async updateUserStats(userId: string) {
     try {
-      const statsRes = await fetch(
-        `http://localhost:6543/user/stats/${userId}`,
-      );
+      const apiUrl = process.env.PUBLIC_API_URL || "http://localhost:6543";
+      const statsRes = await fetch(`${apiUrl}/user/stats/${userId}`);
       if (!statsRes.ok) {
         throw new Error(
           `Erreur lors de la récupération des stats: ${statsRes.status}`,
