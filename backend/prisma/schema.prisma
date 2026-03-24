@@ -84,12 +84,12 @@ model Games {
 }
 
 model GameHistory {
-  id               Int    @id @default(autoincrement())
+  id               Int @id @default(autoincrement())
   rank             Int
-  correctSentences BigInt
-  eloGained        BigInt
-  experienceGained BigInt
-  wordsPerMin      BigInt
+  correctSentences Int
+  eloGained        Int
+  experienceGained Int
+  wordsPerMin      Int
 
   gameId Int
   game   Games @relation(fields: [gameId], references: [id])
@@ -113,13 +113,13 @@ model Sentences {
 
 model PlayerStats {
   idUser                String @id @unique
-  experience            BigInt @default(0)
-  elo                   BigInt @default(900)
-  timePlayed            BigInt @default(0)
-  wins                  BigInt @default(0)
-  gamesPlayed           BigInt @default(0)
-  wordsPerMin           BigInt @default(0)
-  correctSentencesTotal BigInt @default(0)
+  experience            Int    @default(0)
+  elo                   Int    @default(900)
+  timePlayed            Int    @default(0)
+  wins                  Int    @default(0)
+  gamesPlayed           Int    @default(0)
+  wordsPerMin           Int    @default(0)
+  correctSentencesTotal Int    @default(0)
 
   user user @relation(fields: [idUser], references: [id], onDelete: Cascade)
 
