@@ -11,7 +11,7 @@ export class Lobby {
   mode: Mode;
   timeBeforeStart: number;
 
-  DefaultTime: number = 300;
+  DefaultTime: number = 30;
   constructor(mode: Mode) {
     this.nb_joueur = 0;
     this.code_lobby = this.generateLobbyCode();

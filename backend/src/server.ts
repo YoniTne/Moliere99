@@ -237,6 +237,12 @@ wss.on("connection", (ws, request) => {
             }
           }
           
+          if (endend){
+            const index = list_game.indexOf(game);
+            if (index !== -1) {
+              list_game.splice(index, 1);
+            }
+          }
         }
       }
     }
