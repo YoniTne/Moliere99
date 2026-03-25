@@ -119,7 +119,6 @@ wss.on("connection", (ws, request) => {
       if (game) {
         const player = game.list_players.find(p => p.client === client);
         if (player) {
-          player.state = "eliminated";
           player.finish = true;
           game.list_players.forEach(p => {
             if (p.client.readyState === ws.OPEN) {
