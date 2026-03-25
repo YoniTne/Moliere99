@@ -34,6 +34,7 @@ let ws = getWebSocket();
 
 onMounted(() => {  
 
+  sessionStorage.clear();
   ws.onopen = async () => {
     user.value = await fetchUserSession();
     const data = JSON.stringify({ type: "connect_lobby", user: user.value });
