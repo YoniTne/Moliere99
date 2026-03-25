@@ -135,6 +135,29 @@ server.post<{ Body: { correctSentences: number; eloGained: number; experienceGai
   }
 })
 
+/* Retourne des phrases selon leur difficulté et catégorie (optionnelle) */
+server.get<{ Params: { id: number} }>('/sentences_anwser/:id', async (request, reply) => {
+
+  try {
+    const id = Number(request.params.id);
+    if (isNaN(id)) {
+      reply.status(400).send({ error: 'Invalid id parameter' });
+      return;
+    }
+    const answer_sentences = await prisma.sentences.findUnique({
+      where : {id},
+      select: { answer: true, explanation: true }
+    })
+    if (!answer_sentences) {
+      reply.status(404).send({ error: 'Sentence not found' });
+      return;
+    }
+    reply.send(answer_sentences)
+  } catch (err) {
+    reply.status(500).send({ error: 'Failed to fetch sentences' })
+  }
+})
+
 const start = async () => {
   try {
     await server.listen({ port: 7654, host: '0.0.0.0' })

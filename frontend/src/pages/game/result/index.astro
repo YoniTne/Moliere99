@@ -1,8 +1,10 @@
 ---
+
 import "../../../styles/global.css";
 import logo from "../../../assets/Logo/Logo_SVG.svg";
 import Navbar from "../../../components/Navbar.astro";
 import Footer from "../../../components/Footer.astro";
+import ClassementFinGame from '../../../components/ClassementFinGame.vue';
 
 const ranking = [
 	{ rank: 1, name: "Jean_Racine_92", score: "1,450 pts", state: "winner" },
@@ -11,6 +13,15 @@ const ranking = [
 	{ rank: 4, name: "Cyrano_du_Bergerac", score: "Elimine", state: "eliminated" },
 	{ rank: 5, name: "Precieuse_Ridic", score: "Elimine", state: "eliminated" },
 ];
+
+const playerStats = {
+	totalScore: 1280,
+	precision: '12/15',
+	avgTime: 4.2,
+	maxStreak: 8,
+	xp: 45,
+	elo: 12,
+};
 ---
 
 <html class="light" lang="fr">
@@ -43,148 +54,7 @@ const ranking = [
 			<Navbar activePage="jouer" />
 
 			<main class="flex-grow mx-auto w-full max-w-5xl px-4 pt-32 pb-20 md:pt-36 md:pb-24">
-				<section class="text-center mb-14 md:mb-16">
-					<div class="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-xs font-bold tracking-widest uppercase text-primary mb-6">
-						<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
-						Partie terminee
-					</div>
-					<h1 class="mb-4 flex items-center justify-center gap-3 text-5xl md:text-7xl font-black tracking-tight">
-						<span class="inline-flex h-12 w-12 md:h-16 md:w-16 items-center justify-center rounded-2xl bg-[#cd7f32]/15 text-[#cd7f32]">
-							<svg class="h-7 w-7 md:h-9 md:w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-								<path d="M8 4h8v3a4 4 0 0 1-4 4 4 4 0 0 1-4-4V4Z"></path>
-								<path d="M10 11v3a2 2 0 0 1-2 2H7"></path>
-								<path d="M14 11v3a2 2 0 0 0 2 2h1"></path>
-								<path d="M9 20h6"></path>
-								<path d="M10 17h4v3h-4z"></path>
-								<path d="M8 5H6a2 2 0 0 0-2 2c0 2 2 3 4 3"></path>
-								<path d="M16 5h2a2 2 0 0 1 2 2c0 2-2 3-4 3"></path>
-							</svg>
-						</span>
-						<span>3eme place</span>
-					</h1>
-					<p class="text-slate-500 dark:text-slate-300 text-lg max-w-xl mx-auto font-medium">
-						Belle performance ! Vous avez gagne <span class="text-primary font-bold">+45 XP</span>
-						et <span class="text-primary font-bold">+12 ELO</span>.
-					</p>
-				</section>
-
-				<div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 items-stretch">
-					<section>
-						<div class="h-full rounded-3xl border border-slate-200/70 dark:border-slate-800 bg-white/90 dark:bg-slate-900 p-8 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.08)]">
-							<div class="flex items-center gap-3 mb-8">
-								<div class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800">
-									<svg class="h-5 w-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
-									</svg>
-								</div>
-								<h2 class="text-xl font-extrabold">Vos statistiques</h2>
-							</div>
-
-							<div class="grid grid-cols-2 gap-6 mb-8">
-								<div class="space-y-1">
-									<span class="text-[10px] uppercase tracking-widest font-bold text-slate-400">Score total</span>
-									<p class="text-3xl font-black">1,280 <span class="text-sm font-medium text-slate-400">pts</span></p>
-								</div>
-								<div class="space-y-1">
-									<span class="text-[10px] uppercase tracking-widest font-bold text-slate-400">Precision</span>
-									<p class="text-3xl font-black">12/15 <span class="text-sm font-medium text-slate-400">rep.</span></p>
-								</div>
-								<div class="space-y-1">
-									<span class="text-[10px] uppercase tracking-widest font-bold text-slate-400">Temps moyen</span>
-									<p class="text-3xl font-black">4.2 <span class="text-sm font-medium text-slate-400">s</span></p>
-								</div>
-								<div class="space-y-1">
-									<span class="text-[10px] uppercase tracking-widest font-bold text-slate-400">Serie max</span>
-									<p class="text-3xl font-black flex items-center gap-2">
-										<span class="text-orange-500" aria-hidden="true">🔥</span>
-										<span>8</span>
-									</p>
-								</div>
-							</div>
-
-							<div class="w-full h-32 flex items-end gap-2 px-2">
-								<div class="flex-1 h-3/4 rounded-t-md bg-slate-200 dark:bg-slate-700"></div>
-								<div class="flex-1 h-2/4 rounded-t-md bg-slate-200 dark:bg-slate-700"></div>
-								<div class="flex-1 h-5/6 rounded-t-md bg-primary/80"></div>
-								<div class="flex-1 h-1/4 rounded-t-md bg-slate-200 dark:bg-slate-700"></div>
-								<div class="flex-1 h-2/5 rounded-t-md bg-slate-200 dark:bg-slate-700"></div>
-								<div class="flex-1 h-full rounded-t-md bg-primary"></div>
-								<div class="flex-1 h-2/3 rounded-t-md bg-slate-200 dark:bg-slate-700"></div>
-							</div>
-							<p class="mt-4 text-center text-[10px] uppercase tracking-widest font-bold text-slate-400">
-								Analyse de velocite de reponse
-							</p>
-						</div>
-					</section>
-
-					<section>
-						<div class="h-full rounded-3xl border border-slate-200/70 dark:border-slate-800 bg-white/90 dark:bg-slate-900 p-8 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.08)]">
-							<div class="flex items-center gap-3 mb-8">
-								<div class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800">
-									<svg class="h-5 w-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
-									</svg>
-								</div>
-								<h2 class="text-xl font-extrabold">Classement final</h2>
-							</div>
-
-							<div class="space-y-3">
-								{
-									ranking.map((player) => (
-										<div
-											class:list={[
-												"flex items-center justify-between rounded-2xl p-4",
-												player.state === "you" && "bg-primary/10 border-2 border-primary",
-												player.state === "winner" && "bg-slate-100/80 dark:bg-slate-800/80",
-												player.state === "normal" && "bg-slate-100/70 dark:bg-slate-800/70",
-												player.state === "eliminated" && "opacity-50",
-											]}
-										>
-											<div class="flex items-center gap-4">
-												<span
-													class:list={[
-														"h-8 w-8 flex items-center justify-center rounded-full text-xs font-black",
-														player.state === "winner" && "bg-yellow-100 text-yellow-700",
-														player.state === "normal" && "bg-slate-300 text-slate-700 dark:bg-slate-700 dark:text-slate-100",
-														player.state === "you" && "bg-primary text-slate-900",
-														player.state === "eliminated" && "bg-transparent text-slate-400",
-													]}
-												>
-													{player.rank}
-												</span>
-
-												<span
-													class:list={[
-														"font-bold",
-														player.state === "you" && "font-extrabold text-slate-900 dark:text-white",
-														player.state === "eliminated" && "font-medium italic text-slate-500",
-													]}
-												>
-													{player.name}
-													{
-														player.state === "you" && (
-															<span class="ml-2 inline-block h-2 w-2 rounded-full bg-primary"></span>
-														)
-													}
-												</span>
-											</div>
-
-											<span
-												class:list={[
-													"font-mono text-sm font-bold",
-													player.state === "you" && "text-primary font-black",
-													player.state === "eliminated" && "text-[10px] uppercase tracking-wider text-slate-400",
-												]}
-											>
-												{player.score}
-											</span>
-										</div>
-									))
-								}
-							</div>
-						</div>
-					</section>
-				</div>
+				<ClassementFinGame client:load/>
 
 				<div class="mt-14 md:mt-16 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
 					<a
@@ -205,10 +75,11 @@ const ranking = [
 			<Footer />
 		</div>
 
-		<script>
-			if ("serviceWorker" in navigator) {
-				navigator.serviceWorker.register("/sw.js");
-			}
-		</script>
+            
+			 <script>
+				 if ("serviceWorker" in navigator) {
+					 navigator.serviceWorker.register("/sw.js");
+				 }
+			 </script>
 	</body>
 </html>

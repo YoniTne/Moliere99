@@ -4,7 +4,9 @@
 > _Quand la tension de Tetris 99 rencontre l'exigence du Projet Voltaire._
 
 ![Status](https://img.shields.io/badge/Status-En%20Développement-yellow)
-![License](https://img.shields.io/badge/License-MIT-blue)
+![License](https://img.shields.io/badge/License-Tous%20droits%20réservés-red)
+
+
 
 ## Le Concept
 

@@ -10,13 +10,13 @@ ERROR_COUNT=0
 check_extensions() {
     local dir=$1
     local allowed_exts=$2
-    
+
     local bad_files=$(find "$dir" -type f \
         -not -path "*/node_modules/*" \
         -not -path "*/.*" \
         -not -name "README.md" \
     | grep -vE "\.($allowed_exts)$")
-    
+
     if [ -z "$bad_files" ]; then
         echo -e "${GREEN}✅ $dir${NC} : Extensions conformes ($allowed_exts)"
     else
@@ -28,7 +28,7 @@ check_extensions() {
 
 
 check_extensions "assets" "svg|png|jpg|jpeg|webp|ico"
-check_extensions "backend/prisma" "prisma"
+check_extensions "backend/prisma" "prisma|ts"
 check_extensions "backend/src" "ts"
 check_extensions "frontend/src/pages" "astro"
 check_extensions "frontend/src/styles" "css"

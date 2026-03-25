@@ -4,7 +4,7 @@
   "main": "dist/server.js",
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev:server": "tsx watch src/server.ts",
     "dev:public": "tsx watch src/API_PUBLIC.ts",
     "dev:secret": "tsx watch src/API_SECRET.ts",
     "build": "prisma generate && tsc",
@@ -25,11 +25,13 @@
     "better-auth": "^1.5.4",
     "dotenv": "^17.2.3",
     "fastify": "^5.7.1",
-    "pg": "^8.19.0"
+    "pg": "^8.19.0",
+    "ws": "^8.19.0"
   },
   "devDependencies": {
     "@types/node": "^22.19.7",
     "@types/pg": "^8.18.0",
+    "@types/ws": "^8.18.1",
     "prisma": "^7.3.0",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3"
