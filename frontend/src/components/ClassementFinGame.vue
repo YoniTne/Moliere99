@@ -8,7 +8,7 @@ type Player = {
   rank: number;
   name: string;
   points: string;
-  elo: number;
+  eloGained: number;
   xp: number;
   state: "winner" | "normal" | "you" | "eliminated";
 };
@@ -19,7 +19,7 @@ type Stats = {
   avgTime: number;
   maxStreak: number;
   xp: number;
-  elo: number;
+  eloGained: number;
   rank: number;
 };
 
@@ -31,7 +31,7 @@ const stats = ref<Stats>({
 	avgTime: 0,
 	maxStreak: 0,
 	xp: 0,
-	elo: 0,
+	eloGained: 0,
   rank: 0,
 });
 
@@ -98,7 +98,7 @@ onMounted(() => {
             if (player) {
                 player.state = "you";
                 stats.value.rank = player.rank;
-                stats.value.elo = player.elo;
+                stats.value.eloGained = player.eloGained;
                 stats.value.xp = player.xp;
             }            
         }
@@ -117,7 +117,7 @@ onMounted(() => {
         if (player) {
           player.state = "you";
           stats.value.rank = player.rank;
-          stats.value.elo = player.elo;
+          stats.value.eloGained = player.eloGained;
           stats.value.xp = player.xp;
         }
       }
@@ -188,7 +188,7 @@ onMounted(() => {
           Belle performance ! Vous avez gagné
           <span class="text-primary font-bold">{{ stats.xp }} XP</span>
           et
-          <span class="text-primary font-bold">{{ stats.elo }} ELO</span>.
+          <span class="text-primary font-bold">{{ stats.eloGained }} ELO</span>.
         </p>
       </div>
       <!-- Statistiques -->

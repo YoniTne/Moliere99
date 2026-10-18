@@ -70,12 +70,12 @@ export class Games {
     this.ended = ended;
     if (ended && this.id) {
       console.log("FIn de la game");
+      // Moyenne calculée une fois, avant les gains : le résultat ne dépend plus de l'ordre des joueurs
+      const eloAverage =
+        this.list_players.reduce((sum, p) => sum + p.elo, 0) /
+        this.list_players.length;
       for (const player of this.list_players) {
-        player.updateXpElo(
-          this.list_players.length,
-          this.list_players.map((p) => p.elo).reduce((a, b) => a + b) /
-            this.list_players.length,
-        );
+        player.updateXpElo(this.list_players.length, eloAverage);
         player.saveHistory(this.id, player.id);
         player.updateUserStats(player.id);
       }

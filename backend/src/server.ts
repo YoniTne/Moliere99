@@ -47,7 +47,10 @@ async function broadcastLobbyUpdate() {
   list_game.push(game);
   const responseGame = await createGame("BATTLEROYAL", game.list_players.length);
   game.id = responseGame?.id ?? null;
-  await game.load_Sentences();
+  await Promise.all([
+    game.load_Sentences(),
+    ...game.list_players.map((p) => p.loadElo()),
+  ]);
   game.startGame();
   // Les joueurs ne sont envoyés vers la partie qu'une fois qu'elle est prête
   broadcast(game.list_players, { type: "game_load", game });

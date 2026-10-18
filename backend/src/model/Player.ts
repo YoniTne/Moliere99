@@ -15,7 +15,8 @@ export class Player {
   avgTime: number;
   maxStreak: number;
   xp: number;
-  elo: number;
+  elo: number; // cote actuelle, lue en base au lancement de la partie
+  eloGained: number;
   correctSentences: number;
 
   responses: Record<
@@ -34,7 +35,8 @@ export class Player {
     this.avgTime = 0;
     this.maxStreak = 0;
     this.xp = 0;
-    this.elo = 0;
+    this.elo = 900; // valeur par défaut en base
+    this.eloGained = 0;
     this.rank = 0;
     this.finish = false;
     this.correctSentences = 0;
@@ -75,14 +77,6 @@ export class Player {
   private updateScore() {
     const responsesArray = Object.values(this.responses);
     const total = responsesArray.length;
-    if (total === 0) {
-      this.precision = "0/0";
-      this.avgTime = 0;
-      this.maxStreak = 0;
-      this.xp = 0;
-      this.elo = 0;
-      return;
-    }
 
     // Précision
     this.correctSentences = responsesArray.filter((r) => r.correct).length;
@@ -122,15 +116,29 @@ export class Player {
     const eloDiff = elo_average - this.elo;
     const expectedScore = 1 / (1 + Math.pow(10, eloDiff / 400));
     const performanceBonus = this.correctSentences * 2 + this.maxStreak;
-    this.elo = Math.round(
+    this.eloGained = Math.round(
       32 * (positionFactor - expectedScore) + performanceBonus,
     );
+  }
+
+  public async loadElo() {
+    try {
+      const res = await fetch(
+        `${process.env.PUBLIC_API_URL || "http://localhost:6543"}/user/stats/${this.id}`,
+      );
+      if (!res.ok) {
+        throw new Error(`Erreur ${res.status}`);
+      }
+      this.elo = (await res.json()).elo;
+    } catch (error) {
+      console.error("Erreur loadElo:", error);
+    }
   }
 
   public async saveHistory(gameId: number, userId: string) {
     try {
       const correctSentences: number = this.correctSentences;
-      const eloGained: number = this.elo;
+      const eloGained: number = this.eloGained;
       const experienceGained: number = this.xp;
       const rank: number = this.rank;
       const wordsPerMin: number = 1;
@@ -187,7 +195,7 @@ export class Player {
 
         const correctSentencesTotal: number =
           currentStats.correctSentencesTotal + this.correctSentences;
-        const elo: number = currentStats.elo + this.elo;
+        const elo: number = currentStats.elo + this.eloGained;
         const experience: number = currentStats.experience + this.xp;
         const gamesPlayed: number = currentStats.gamesPlayed + 1;
         const timePlayed: number = currentStats.timePlayed + 1;
