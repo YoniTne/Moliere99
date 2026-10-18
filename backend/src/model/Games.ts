@@ -44,9 +44,12 @@ export class Games {
         );
         // Les réponses doivent être chargées avant la première proposition
         await Promise.all(this.list_sentences.map((s) => s.get_reponse()));
+      } else {
+        console.error(`Chargement des phrases impossible: ${res.status}`);
       }
       return this.list_sentences;
-    } catch {
+    } catch (error) {
+      console.error("Chargement des phrases impossible:", error);
       return this.list_sentences;
     }
   }

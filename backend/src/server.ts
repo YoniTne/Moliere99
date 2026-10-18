@@ -9,27 +9,10 @@ import ws from "ws";
 import { string } from "better-auth";
 import { fromNodeHeaders } from "better-auth/node";
 import { auth } from "./auth.js";
-// Pour le moment un lobby BattleRoyale et un endurace (meme si non fonctionnel)
-
-export let lobby1 = new Lobby(Mode.BATTLE_ROYALE);
-export let lobby2 = new Lobby(Mode.ENDURANCE);
+// Pour le moment un seul lobby Battle Royale (l'Endurance n'existe pas encore)
+let lobby1 = new Lobby(Mode.BATTLE_ROYALE);
 
 const list_game: Games[] = [];
-// Lancer le décrément automatique du timer pour chaque lobby
-setInterval(() => {
-  decrementLobbyTimers();
-}, 1000); // décrémente chaque seconde
-
-export var list_players: Player[] = []; // Liste des joueurs connectés sur le serveur
-
-// Fonction pour décrémenter le timer des lobbys
-export function decrementLobbyTimers() {
-  [lobby1, lobby2].forEach((lobby) => {
-    if (lobby.timeBeforeStart > 0) {
-      lobby.timeBeforeStart--;
-    }
-  });
-}
 
 const wss = new WebSocketServer({
   port: 6544,
@@ -45,54 +28,37 @@ const wss = new WebSocketServer({
   },
 });
 
-async function broadcastLobbyUpdate(lobby: Lobby) {
-  const data = JSON.stringify({ type: "lobby_update", lobby });
-
-  if (lobby.timeBeforeStart <= 0) {
-    const game: Games = new Games(
-      lobby.mode,
-      lobby.list_players,
-      lobby.code_lobby,
-    );
-    list_game.push(game);
-    const responseGame = await createGame(
-      "BATTLEROYAL",
-      game.list_players.length,
-    );
-    game.id = responseGame?.id ?? null;
-
-    for (const player of lobby.list_players) {
-      let client: ws = player.client;
-      if (client.readyState === 1) {
-        client.send(JSON.stringify({ type: "game_load", game: game }));
-      }
-    }
-    await game.load_Sentences();
-    game.startGame(); // A deplacer après lorsque tous les joueurs sont dans la game, je pense changer la méthode pour deplacer les joueurs
-    // Ajouter une liste penddingPlayer ou on attends tous les joueurs qui doivent être dans la game
-    // Dès que le serveur reçoie connect_game => ajout dans game.list_player et mettre un temps max d'attente (3s)
-  } else {
-    for (const player of lobby.list_players) {
-      let client: ws = player.client;
-      if (client.readyState === 1) {
-        client.send(data);
-      }
-    }
-  }
-
+async function broadcastLobbyUpdate() {
+  const lobby = lobby1;
+  // Le compte à rebours n'avance qu'à partir de 2 joueurs
   if (lobby.list_players.length <= 1) {
     lobby.resetTimer();
   }
 
-  if (lobby.timeBeforeStart <= 0) {
-    lobby1 = new Lobby(Mode.BATTLE_ROYALE);
+  if (lobby.timeBeforeStart > 0) {
+    broadcast(lobby.list_players, { type: "lobby_update", lobby });
+    return;
   }
+
+  // Nouveau lobby tout de suite : personne n'entre ni ne sort de la partie pendant sa création
+  lobby1 = new Lobby(Mode.BATTLE_ROYALE);
+  const game = new Games(lobby.mode, [...lobby.list_players], lobby.code_lobby);
+  // Enregistrée tout de suite : un joueur qui ferme l'onglet pendant la création est bien vu
+  list_game.push(game);
+  const responseGame = await createGame("BATTLEROYAL", game.list_players.length);
+  game.id = responseGame?.id ?? null;
+  await game.load_Sentences();
+  game.startGame();
+  // Les joueurs ne sont envoyés vers la partie qu'une fois qu'elle est prête
+  broadcast(game.list_players, { type: "game_load", game });
 }
+
+// Chaque seconde : décompte du lobby puis envoi de son état
 setInterval(() => {
-  (async () => {
-    await broadcastLobbyUpdate(lobby1);
-    await broadcastLobbyUpdate(lobby2);
-  })().catch(console.error);
+  if (lobby1.timeBeforeStart > 0) {
+    lobby1.timeBeforeStart--;
+  }
+  broadcastLobbyUpdate().catch(console.error);
 }, 1000);
 
 async function createGame(mode: "ENDURANCE" | "BATTLEROYAL", nbPlayer: number) {
