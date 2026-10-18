@@ -84,7 +84,8 @@ export class Games {
   }
 
   public updateRanking() {
-    this.list_players.sort((a, b) => b.points - a.points);
+    // À égalité de points, le plus rapide passe devant (sinon l'ordre d'arrivée au lobby décidait)
+    this.list_players.sort((a, b) => b.points - a.points || a.avgTime - b.avgTime);
 
     this.list_players.forEach((player, idx) => {
       player.rank = idx + 1;
