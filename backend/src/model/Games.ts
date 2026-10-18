@@ -7,6 +7,7 @@ import ws from "ws";
 
 export class Games {
   id: number | null = null;
+  ended = false;
   nb_players: number;
   mode: Mode;
   codeId: string;
@@ -66,7 +67,10 @@ export class Games {
   }
 
   public endGame() {
+    // Une seule fin de partie : sinon les stats seraient enregistrées deux fois
+    if (this.ended) return true;
     const ended = this.list_players.every((player) => player.finish === true);
+    this.ended = ended;
     if (ended && this.id) {
       console.log("FIn de la game");
       for (const player of this.list_players) {

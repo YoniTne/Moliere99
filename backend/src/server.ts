@@ -116,44 +116,63 @@ async function createGame(mode: "ENDURANCE" | "BATTLEROYAL", nbPlayer: number) {
   }
 }
 
+// Envoie le même message à tous les joueurs connectés (sérialisé une seule fois)
+function broadcast(players: Player[], message: object) {
+  const data = JSON.stringify(message);
+  for (const player of players) {
+    if (player.client.readyState === ws.OPEN) {
+      player.client.send(data);
+    }
+  }
+}
+
+// Le joueur a fini ou est parti : la partie se termine quand tout le monde a fini
+function finishPlayer(game: Games, player: Player) {
+  if (player.finish) return;
+  player.finish = true;
+  const ended = game.endGame();
+  broadcast(game.list_players, {
+    type: "update_score",
+    list_players: game.list_players,
+    gamestate: ended,
+  });
+  if (ended) {
+    // Gardée 1 min pour les pages de résultats qui se connectent après la fin
+    setTimeout(() => {
+      const index = list_game.indexOf(game);
+      if (index !== -1) {
+        list_game.splice(index, 1);
+      }
+    }, 60_000);
+  }
+}
+
 // Gestion de la connexion WebSocket
 wss.on("connection", (ws, request) => {
 
   const client: ws = ws;
   // Utilisateur de la session (vérifiée dans verifyClient), jamais celui envoyé par le client
   const user: { id: string; name: string } = (request as any).user;
-  // Ajout d'un champ context pour chaque socket
-  (ws as any)._context = null;
 
   // Sans écouteur "error", une trame invalide fait planter tout le processus
   ws.on("error", console.error);
 
   ws.on("close", () => {
-    // Utilise le contexte stocké sur la socket
-    if ((ws as any)._context === "game") {
-      console.log("Un joueur a quitté la game (context)");
-      const game = list_game.find(g =>
-        g.list_players.some(p => p.client === client)
-      );
-      if (game) {
-        const player = game.list_players.find(p => p.client === client);
-        if (player) {
-          player.finish = true;
-          game.list_players.forEach(p => {
-            if (p.client.readyState === ws.OPEN) {
-              p.client.send(JSON.stringify({
-                type: "update_score",
-                list_players: game.list_players
-              }));
-            }
-          });
-        }
-      }
-    } else if ((ws as any)._context === "lobby") {
-      const player = lobby1.list_players.find((p) => p.client === client);
-      if (player) {
-        lobby1.deleteplayer(player, client);
-      }
+    const lobbyPlayer = lobby1.list_players.find((p) => p.client === client);
+    if (lobbyPlayer) {
+      lobby1.deleteplayer(lobbyPlayer, client);
+    }
+
+    const game = list_game.find((g) => g.list_players.some((p) => p.client === client));
+    const player = game?.list_players.find((p) => p.client === client);
+    if (game && player) {
+      // 15 s de grâce : passage du lobby à la partie, ou page rafraîchie
+      setTimeout(() => {
+        if (player.client !== client || player.finish) return;
+        console.log("Un joueur a quitté la game");
+        player.state = "eliminated";
+        finishPlayer(game, player);
+      }, 15_000);
     }
   });
 
@@ -164,8 +183,6 @@ wss.on("connection", (ws, request) => {
 
 
       if (data.type === "connect_lobby") {
-        // Associe le contexte "lobby" à la socket
-        (ws as any)._context = "lobby";
         const player = lobby1.list_players.find((p) => p.id === user.id);
         if (player === undefined) {
           const new_player = new Player(user.id, user.name, client);
@@ -192,8 +209,6 @@ wss.on("connection", (ws, request) => {
       }
 
       if (data.type === "connect_game" && data.gameId) {
-        // Associe le contexte "game" à la socket
-        (ws as any)._context = "game";
         const game = list_game.find((p) => p.codeId === data.gameId);
         if (game) {
           const player = game.list_players.find((p) => p.id === user.id);
@@ -206,65 +221,23 @@ wss.on("connection", (ws, request) => {
               }),
             );
           }
-          try{
-            ws.send(JSON.stringify({ type: "game_update", game: game }));
-          }
-          catch (error){
-            console.log("Erreur game update", error);
-          }
+          ws.send(JSON.stringify({ type: "game_update", game: game }));
         }
       }
 
-      // Gestion du signal de sortie explicite du joueur
-      if (data.type === "exit_game" && data.gameId) {
-        console.log("test");
-        const game = list_game.find((g) => g.codeId === data.gameId);
-        if (game) {
-          const player = game.list_players.find((p) => p.id === user.id);
-          if (player) {
-            player.state = "eliminated";
-            player.finish = true;
-            game.list_players.forEach(p => {
-              if (p.client.readyState === ws.OPEN) {
-                p.client.send(JSON.stringify({
-                  type: "update_score",
-                  list_players: game.list_players
-                }));
-              }
-            });
-          }
-        }
-      }
-
+      // La page de résultats s'abonne aux scores et reçoit l'état actuel de la partie
       if (data.type === "connect_classement" && data.gameId) {
         const game = list_game.find((p) => p.codeId === data.gameId);
-        if (game) {
-          const player = game.list_players.find((p) => p.id === user.id);
-          if (player) {
-            player.client = client;
-            player.finish = true;
-            const endend = game.endGame();
-
-            for (const player of game.list_players) {
-              if (player.client.readyState === ws.OPEN) {
-
-                player.client.send(
-                  JSON.stringify({
-                    type: "update_score",
-                    list_players: game.list_players,
-                    gamestate: endend
-                  }),
-                );
-              }
-            }
-
-            if (endend){
-              const index = list_game.indexOf(game);
-              if (index !== -1) {
-                list_game.splice(index, 1);
-              }
-            }
-          }
+        const player = game?.list_players.find((p) => p.id === user.id);
+        if (game && player) {
+          player.client = client;
+          ws.send(
+            JSON.stringify({
+              type: "update_score",
+              list_players: game.list_players,
+              gamestate: game.ended,
+            }),
+          );
         }
       }
 
@@ -284,16 +257,10 @@ wss.on("connection", (ws, request) => {
             player.addSubmit(data.answer, data.timeSpend);
             game.updateRanking();
 
-            for (const player of game.list_players) {
-              if (player.client.readyState === ws.OPEN) {
-                player.client.send(
-                  JSON.stringify({
-                    type: "update_score",
-                    list_players: game.list_players,
-                  }),
-                );
-              }
-            }
+            broadcast(game.list_players, {
+              type: "update_score",
+              list_players: game.list_players,
+            });
             let IdcurrentSentencesPlayer: number = game.list_sentences.findIndex(
               (s) =>
                 s.numberSentences === player.currentSentence?.numberSentences,
@@ -303,6 +270,7 @@ wss.on("connection", (ws, request) => {
             const new_sentences = game.list_sentences[IdcurrentSentencesPlayer];
 
             if (IdcurrentSentencesPlayer >= game.list_sentences.length) {
+              finishPlayer(game, player);
               ws.send(
                 JSON.stringify({
                   type: "classement_game",
