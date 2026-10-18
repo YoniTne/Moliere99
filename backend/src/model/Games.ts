@@ -31,25 +31,19 @@ export class Games {
       const res = await fetch(`${apiUrl}/sentences/${difficulty}`);
 
       if (res.ok) {
-        const result = await res.json();
-        let numberS = 1;
-        result.forEach((Object: any) => {
-          if (this.list_sentences.length >= numberSentences) {
-            return this.list_sentences;
-          }
-          if (Object.content) {
-            const sentence = new Sentences(
-              Object.id,
-              Object.content,
-              Object.category,
-              Object.difficulty,
-              numberS,
-            );
-            this.list_sentences.push(sentence);
-          }
-          numberS += 1;
-        });
-        return this.list_sentences;
+        const result: any[] = await res.json();
+        // Tirage au hasard : l'API renvoie toujours les phrases dans le même ordre
+        const picked = result
+          .filter((s) => s.content)
+          .map((s) => ({ s, r: Math.random() }))
+          .sort((a, b) => a.r - b.r)
+          .slice(0, numberSentences);
+        this.list_sentences = picked.map(
+          ({ s }, i) =>
+            new Sentences(s.id, s.content, s.category, s.difficulty, i + 1),
+        );
+        // Les réponses doivent être chargées avant la première proposition
+        await Promise.all(this.list_sentences.map((s) => s.get_reponse()));
       }
       return this.list_sentences;
     } catch {
