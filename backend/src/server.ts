@@ -7,6 +7,8 @@ import { WebSocketServer } from "ws";
 import type { WebSocket } from "ws";
 import ws from "ws";
 import { string } from "better-auth";
+import { fromNodeHeaders } from "better-auth/node";
+import { auth } from "./auth.js";
 // Pour le moment un lobby BattleRoyale et un endurace (meme si non fonctionnel)
 
 export let lobby1 = new Lobby(Mode.BATTLE_ROYALE);
@@ -29,7 +31,19 @@ export function decrementLobbyTimers() {
   });
 }
 
-const wss = new WebSocketServer({ port: 6544 });
+const wss = new WebSocketServer({
+  port: 6544,
+  // Refuse la connexion sans session : le navigateur envoie le cookie better-auth (même hôte)
+  verifyClient: (info, done) => {
+    auth.api
+      .getSession({ headers: fromNodeHeaders(info.req.headers) })
+      .then((session) => {
+        (info.req as any).user = session?.user;
+        done(!!session);
+      })
+      .catch(() => done(false));
+  },
+});
 
 async function broadcastLobbyUpdate(lobby: Lobby) {
   const data = JSON.stringify({ type: "lobby_update", lobby });
@@ -106,6 +120,8 @@ async function createGame(mode: "ENDURANCE" | "BATTLEROYAL", nbPlayer: number) {
 wss.on("connection", (ws, request) => {
 
   const client: ws = ws;
+  // Utilisateur de la session (vérifiée dans verifyClient), jamais celui envoyé par le client
+  const user: { id: string; name: string } = (request as any).user;
   // Ajout d'un champ context pour chaque socket
   (ws as any)._context = null;
 
@@ -147,40 +163,40 @@ wss.on("connection", (ws, request) => {
       const data = JSON.parse(event.toString());
 
 
-      if (data.type === "connect_lobby" && data.user) {
+      if (data.type === "connect_lobby") {
         // Associe le contexte "lobby" à la socket
         (ws as any)._context = "lobby";
-        const player = lobby1.list_players.find((p) => p.id === data.user.id);
+        const player = lobby1.list_players.find((p) => p.id === user.id);
         if (player === undefined) {
-          const new_player = new Player(data.user.id, data.user.name, client);
+          const new_player = new Player(user.id, user.name, client);
           lobby1.addplayer(new_player, client);
         }
         ws.send(JSON.stringify({ type: "lobby_update", lobby: lobby1 }));
       }
 
-      if (data.type === "exit_lobby" && data.user) {
-        const player = lobby1.list_players.find((p) => p.id === data.user.id);
+      if (data.type === "exit_lobby") {
+        const player = lobby1.list_players.find((p) => p.id === user.id);
         if (player) {
           lobby1.deleteplayer(player, client);
         }
       }
 
-      if (data.type === "sendmessage" && data.user && data.message) {
+      if (data.type === "sendmessage" && typeof data.message === "string" && data.message) {
         const new_message = new Message(
           data.message,
-          data.user.id,
-          data.user.name,
+          user.id,
+          user.name,
         );
         lobby1.list_message.push(new_message);
         ws.send(JSON.stringify({ type: "lobby_update", lobby: lobby1 }));
       }
 
-      if (data.type === "connect_game" && data.user && data.gameId) {
+      if (data.type === "connect_game" && data.gameId) {
         // Associe le contexte "game" à la socket
         (ws as any)._context = "game";
         const game = list_game.find((p) => p.codeId === data.gameId);
         if (game) {
-          const player = game.list_players.find((p) => p.id === data.user.id);
+          const player = game.list_players.find((p) => p.id === user.id);
           if (player) {
             player.client = client;
             ws.send(
@@ -200,11 +216,11 @@ wss.on("connection", (ws, request) => {
       }
 
       // Gestion du signal de sortie explicite du joueur
-      if (data.type === "exit_game" && data.user && data.gameId) {
+      if (data.type === "exit_game" && data.gameId) {
         console.log("test");
         const game = list_game.find((g) => g.codeId === data.gameId);
         if (game) {
-          const player = game.list_players.find((p) => p.id === data.user.id);
+          const player = game.list_players.find((p) => p.id === user.id);
           if (player) {
             player.state = "eliminated";
             player.finish = true;
@@ -220,10 +236,10 @@ wss.on("connection", (ws, request) => {
         }
       }
 
-      if (data.type === "connect_classement" && data.user && data.gameId) {
+      if (data.type === "connect_classement" && data.gameId) {
         const game = list_game.find((p) => p.codeId === data.gameId);
         if (game) {
-          const player = game.list_players.find((p) => p.id === data.user.id);
+          const player = game.list_players.find((p) => p.id === user.id);
           if (player) {
             player.client = client;
             player.finish = true;
@@ -254,14 +270,14 @@ wss.on("connection", (ws, request) => {
 
       if (
         data.type === "reponse_sentences" &&
-        data.user &&
         data.gameId &&
+        typeof data.answer === "string" &&
         data.answer &&
         data.timeSpend
       ) {
         const game = list_game.find((p) => p.codeId === data.gameId);
         if (game) {
-          const player = game.list_players.find((p) => p.id === data.user.id);
+          const player = game.list_players.find((p) => p.id === user.id);
           if (player) {
             player.client = client;
 

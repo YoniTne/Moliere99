@@ -69,7 +69,6 @@ onMounted(() => {
       currentPlayer.value = user;
       const data = JSON.stringify({
         type: "connect_classement",
-        user: user,
         gameId: game_stats.codeId,
       });
       ws?.send(data);

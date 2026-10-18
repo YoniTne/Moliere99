@@ -57,7 +57,6 @@ onMounted(() => {
 
     const data = JSON.stringify({
       type: "connect_game",
-      user: user,
       gameId: GameData.value?.codeId,
     });
     ws?.send(data);
@@ -177,7 +176,6 @@ function submitCorrection(timeout: boolean = false) {
   const data = JSON.stringify({
     type: "reponse_sentences",
     answer: text,
-    user: currentPlayer.value,
     gameId: GameData.value?.codeId,
     timeSpend: totalTime - timeLeft.value,
   });

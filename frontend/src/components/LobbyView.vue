@@ -37,8 +37,11 @@ onMounted(() => {
   sessionStorage.clear();
   ws.onopen = async () => {
     user.value = await fetchUserSession();
-    const data = JSON.stringify({ type: "connect_lobby", user: user.value });
-    ws?.send(data);
+    ws?.send(JSON.stringify({ type: "connect_lobby" }));
+  };
+  // Le serveur refuse les connexions sans session : on renvoie vers la connexion
+  ws.onclose = async () => {
+    if (!(await fetchUserSession())) window.location.href = "/login?mode=login";
   };
 
   ws.onmessage = (event: MessageEvent) => {
@@ -66,11 +69,8 @@ onMounted(() => {
   };
 });
 
-async function exit_lobby() {
-  user.value = await fetchUserSession();
-  const data = JSON.stringify({ type: "exit_lobby", user: user.value });
-  ws?.send(data);
-
+function exit_lobby() {
+  ws?.send(JSON.stringify({ type: "exit_lobby" }));
   window.location.href = "/gamemode";
 }
 
@@ -85,18 +85,11 @@ const playerCount = computed(
   () => `${LobbyData.value?.nb_joueur} / 99 JOUEURS`,
 );
 
-async function sendMessage() {
+function sendMessage() {
   const text = chatInput.value.trim();
   if (!text) return;
 
-  user.value = await fetchUserSession();
-  const data = JSON.stringify({
-    type: "sendmessage",
-    user: user.value,
-    message: text,
-  });
-  ws?.send(data);
-
+  ws?.send(JSON.stringify({ type: "sendmessage", message: text }));
   chatInput.value = "";
 }
 </script>
