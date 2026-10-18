@@ -2,10 +2,10 @@ export class Sentences{
     idSentences: number;
     numberSentences: number;
     content: string;
-    private answer: string = "";
+    // Champ privé JS (#) : JSON.stringify l'ignore, la réponse ne part jamais au navigateur
+    #answer: string = "";
     category: string;
     difficulty: number;
-    explanation: string = "";
 
     constructor(id: number, content: string, category: string, difficulty: number, numberSentences: number){
         this.idSentences = id;
@@ -23,10 +23,7 @@ export class Sentences{
             if (res.ok) {
                 const result = await res.json();
                 if (result.answer) {
-                    this.answer = result.answer;
-                }
-                if (result.explanation) {
-                    this.explanation = result.explanation;
+                    this.#answer = result.answer;
                 }
             }
 
@@ -39,6 +36,6 @@ export class Sentences{
         // Normalisation : minuscule, espaces, suppression ponctuation finale
         const normalize = (str: string) =>
             str.trim().replace(/\s+/g, ' ');
-        return normalize(response) === normalize(this.answer);
+        return normalize(response) === normalize(this.#answer);
     }
 }
