@@ -33,9 +33,11 @@ export class Sentences{
     }
 
     public check_reponse(response: string): boolean {
+        // Réponse non chargée : sinon " " (fin du temps) serait égal à "" et compté juste
+        if (!this.#answer) return false;
         // Normalisation : minuscule, espaces, suppression ponctuation finale
         const normalize = (str: string) =>
-            str.trim().replace(/\s+/g, ' ');
+            str.replace(/\s+/g, ' ').trim().replace(/\s*[.!?…]+$/, '').toLowerCase();
         return normalize(response) === normalize(this.#answer);
     }
 }
