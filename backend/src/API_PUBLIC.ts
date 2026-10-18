@@ -261,7 +261,7 @@ server.get<{ Params: { username: string } }>(
   },
 );
 
-/* Retourne la heatmap d'activité d'un user (parties par jour sur 365 jours) */
+/* Retourne les dates des parties d'un user sur 365 jours (pour la heatmap) */
 server.get<{ Params: { idUser: string } }>(
   "/user/heatmap/:idUser",
   async (request, reply) => {
@@ -283,14 +283,8 @@ server.get<{ Params: { idUser: string } }>(
         },
       });
 
-      // Grouper par jour (YYYY-MM-DD)
-      const counts: Record<string, number> = {};
-      for (const entry of games) {
-        const day = entry.game.startedAt.toISOString().slice(0, 10);
-        counts[day] = (counts[day] || 0) + 1;
-      }
-
-      reply.send(counts);
+      // Dates brutes : le navigateur les groupe par jour dans son fuseau horaire (UTC décalait d'un jour)
+      reply.send(games.map((entry) => entry.game.startedAt));
     } catch (err) {
       reply.status(500).send({ error: "Failed to fetch heatmap data" });
     }
