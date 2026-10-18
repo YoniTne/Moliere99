@@ -218,8 +218,7 @@ wss.on("connection", (ws, request) => {
         data.type === "reponse_sentences" &&
         data.gameId &&
         typeof data.answer === "string" &&
-        data.answer &&
-        data.timeSpend
+        data.answer
       ) {
         const game = list_game.find((p) => p.codeId === data.gameId);
         if (game) {
@@ -227,7 +226,7 @@ wss.on("connection", (ws, request) => {
           if (player) {
             player.client = client;
 
-            player.addSubmit(data.answer, data.timeSpend);
+            player.addSubmit(data.answer);
             game.updateRanking();
 
             broadcast(game.list_players, {

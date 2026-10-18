@@ -17,7 +17,9 @@ export class Player {
   xp: number;
   elo: number; // cote actuelle, lue en base au lancement de la partie
   eloGained: number;
+  wordsPerMin: number;
   correctSentences: number;
+  #sentenceStart = 0; // affichage de la phrase en cours (ms)
 
   responses: Record<
     number,
@@ -37,6 +39,7 @@ export class Player {
     this.xp = 0;
     this.elo = 900; // valeur par défaut en base
     this.eloGained = 0;
+    this.wordsPerMin = 0;
     this.rank = 0;
     this.finish = false;
     this.correctSentences = 0;
@@ -57,13 +60,16 @@ export class Player {
 
   public changecurrentSentence(sentence: Sentences) {
     this.currentSentence = sentence;
+    this.#sentenceStart = Date.now();
   }
 
-  public addSubmit(response: string, timeSpend: number) {
+  public addSubmit(response: string) {
     // Une seule réponse par phrase : renvoyer la dernière ne rapporte plus de points
     if (!this.currentSentence || this.responses[this.currentSentence.idSentences]) {
       return;
     }
+    // Temps mesuré par le serveur : celui envoyé par le client était falsifiable
+    const timeSpend = (Date.now() - this.#sentenceStart) / 1000;
     const isValid = this.currentSentence.check_reponse(response);
     const pointsGained = isValid ? 20 : 0;
     this.responses[this.currentSentence.idSentences] = {
@@ -87,6 +93,13 @@ export class Player {
     // Temps moyen
     const totalTime = responsesArray.reduce((sum, r) => sum + r.timeSpend, 0);
     this.avgTime = parseFloat((totalTime / total).toFixed(2));
+
+    // Mots par minute sur l'ensemble des réponses tapées
+    const words = responsesArray.reduce(
+      (sum, r) => sum + (r.response.match(/\S+/g)?.length ?? 0),
+      0,
+    );
+    this.wordsPerMin = totalTime > 0 ? Math.round(words / (totalTime / 60)) : 0;
 
     // Série max
     let maxStreak = 0;
@@ -143,7 +156,7 @@ export class Player {
       const eloGained: number = this.eloGained;
       const experienceGained: number = this.xp;
       const rank: number = this.rank;
-      const wordsPerMin: number = 1;
+      const wordsPerMin: number = this.wordsPerMin;
 
       const response = await fetch(
         "http://localhost:7654/insert_game_history",
@@ -174,61 +187,30 @@ export class Player {
 
   public async updateUserStats(userId: string) {
     try {
-      const statsRes = await fetch(
-        `${process.env.PUBLIC_API_URL || "http://localhost:6543"}/user/stats/${userId}`,
+      // Seulement les gains de la partie : l'API les ajoute aux totaux en une requête
+      const timePlayed = Math.round(
+        Object.values(this.responses).reduce((sum, r) => sum + r.timeSpend, 0),
       );
-      let currentStats;
-      if (statsRes.status === 404) {
-        currentStats = {
-          correctSentencesTotal: 0,
-          elo: 900,
-          experience: 0,
-          gamesPlayed: 0,
-          timePlayed: 0,
-          wins: 0,
-          wordsPerMin: 0,
-        };
-      } else if (!statsRes.ok) {
-        throw new Error(
-          `Erreur lors de la récupération des stats: ${statsRes.status}`,
-        );
-      } else {
-        const currentStats = await statsRes.json();
-
-        const correctSentencesTotal: number =
-          currentStats.correctSentencesTotal + this.correctSentences;
-        const elo: number = currentStats.elo + this.eloGained;
-        const experience: number = currentStats.experience + this.xp;
-        const gamesPlayed: number = currentStats.gamesPlayed + 1;
-        const timePlayed: number = currentStats.timePlayed + 1;
-
-        let win = 0;
-        if (this.rank === 1) {
-          win = 1;
-        }
-
-        const wins: number = currentStats.wins + win;
-        const wordsPerMin: number = currentStats.wordsPerMin + 0;
-        const updateRes = await fetch("http://localhost:7654/update_user_stats", {
+      const updateRes = await fetch(
+        `${process.env.PRIVATE_API_URL || "http://localhost:7654"}/update_user_stats`,
+        {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             userId,
-            correctSentencesTotal,
-            elo,
-            experience,
-            gamesPlayed,
+            correctSentences: this.correctSentences,
+            eloGained: this.eloGained,
+            experience: this.xp,
             timePlayed,
-            wins,
-            wordsPerMin,
+            win: this.rank === 1 ? 1 : 0,
+            wordsPerMin: this.wordsPerMin,
           }),
-        });
-        if (!updateRes.ok) {
-          throw new Error(
-            `Erreur lors de la mise à jour des stats: ${updateRes.status}`,
-          );
-        }
-        return await updateRes.json();
+        },
+      );
+      if (!updateRes.ok) {
+        throw new Error(
+          `Erreur lors de la mise à jour des stats: ${updateRes.status}`,
+        );
       }
     } catch (error) {
       // Pas de throw : la méthode est appelée sans await, un rejet ferait planter le serveur

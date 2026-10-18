@@ -177,7 +177,6 @@ function submitCorrection(timeout: boolean = false) {
     type: "reponse_sentences",
     answer: text,
     gameId: GameData.value?.codeId,
-    timeSpend: totalTime - timeLeft.value,
   });
   ws?.send(data);
 }

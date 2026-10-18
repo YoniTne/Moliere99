@@ -47,5 +47,18 @@ export const auth = betterAuth({
         },
       },
     },
+    session: {
+      create: {
+        // Chaque connexion crée une session : date "Dernière connexion" du profil
+        after: async (session) => {
+          await prisma.user
+            .update({
+              where: { id: session.userId },
+              data: { lastConnection: new Date() },
+            })
+            .catch(console.error); // ne doit pas bloquer la connexion
+        },
+      },
+    },
   },
 });

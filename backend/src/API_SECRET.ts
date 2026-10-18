@@ -57,44 +57,28 @@ server.post<{ Body: { gameId: number; endedAt: Date; } }>('/update_game', async 
   }
 })
 
-/* Route pour la mise à jour de lastConnection d'un user */
-server.post<{ Body: { userId: string; lastConnection: Date; } }>('/update_user', async (request, reply) => {
-  const { userId, lastConnection } = request.body
+/* Route pour ajouter les résultats d'une partie aux stats d'un user */
+server.post<{ Body: { userId: string; correctSentences: number; eloGained: number; experience: number; timePlayed: number; win: number; wordsPerMin: number;} }>('/update_user_stats', async (request, reply) => {
+  const { userId, correctSentences, eloGained, experience, timePlayed, win, wordsPerMin } = request.body
 
   try {
-    await prisma.user.update({
-      where: {id: userId},
-      data: {
-        lastConnection
-      }
-    })
+    // Une seule requête : deux fins de partie simultanées ne s'écrasent plus.
+    // Les SET lisent l'ancienne ligne : wordsPerMin reste une moyenne sur l'ancien gamesPlayed.
+    const updated = await prisma.$executeRaw`
+      UPDATE player_stats SET
+        "correctSentencesTotal" = "correctSentencesTotal" + ${correctSentences},
+        "elo" = "elo" + ${eloGained},
+        "experience" = "experience" + ${experience},
+        "timePlayed" = "timePlayed" + ${timePlayed},
+        "wins" = "wins" + ${win},
+        "wordsPerMin" = ("wordsPerMin" * "gamesPlayed" + ${wordsPerMin}) / ("gamesPlayed" + 1),
+        "gamesPlayed" = "gamesPlayed" + 1
+      WHERE "idUser" = ${userId}`
 
+    if (updated === 0) {
+      return reply.status(404).send({ error: 'Stats not found' });
+    }
     reply.status(204).send();
-
-  } catch (err: any) {
-    reply.status(500).send({ error: 'Failed to update user' });
-  }
-})
-
-/* Route pour la mise à jour des stats d'un user */
-server.post<{ Body: { userId: string; correctSentencesTotal: number; elo: number; experience: number; gamesPlayed: number; timePlayed: number; wins: number; wordsPerMin: number;} }>('/update_user_stats', async (request, reply) => {
-  const { userId, correctSentencesTotal, elo, experience, gamesPlayed, timePlayed, wins, wordsPerMin } = request.body
-
-  try {
-    const user_stats = await prisma.playerStats.update({
-      where: {idUser: userId},
-      data: {
-        correctSentencesTotal,
-        elo,
-        experience,
-        gamesPlayed,
-        timePlayed,
-        wins,
-        wordsPerMin
-      }
-    })
-
-    reply.status(200).send(user_stats);
 
   } catch (err: any) {
     reply.status(500).send({ error: 'Failed to update user stats' });
