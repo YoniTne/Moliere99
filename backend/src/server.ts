@@ -45,7 +45,7 @@ async function broadcastLobbyUpdate(lobby: Lobby) {
       "BATTLEROYAL",
       game.list_players.length,
     );
-    game.id = responseGame.id;
+    game.id = responseGame?.id ?? null;
 
     for (const player of lobby.list_players) {
       let client: ws = player.client;
@@ -78,7 +78,7 @@ setInterval(() => {
   (async () => {
     await broadcastLobbyUpdate(lobby1);
     await broadcastLobbyUpdate(lobby2);
-  })();
+  })().catch(console.error);
 }, 1000);
 
 async function createGame(mode: "ENDURANCE" | "BATTLEROYAL", nbPlayer: number) {
@@ -108,6 +108,9 @@ wss.on("connection", (ws, request) => {
   const client: ws = ws;
   // Ajout d'un champ context pour chaque socket
   (ws as any)._context = null;
+
+  // Sans écouteur "error", une trame invalide fait planter tout le processus
+  ws.on("error", console.error);
 
   ws.on("close", () => {
     // Utilise le contexte stocké sur la socket
@@ -139,160 +142,47 @@ wss.on("connection", (ws, request) => {
   });
 
   ws.on("message", (event) => {
-    const data = JSON.parse(event.toString());
+    // Un message invalide ne doit jamais faire tomber le serveur
+    try {
+      const data = JSON.parse(event.toString());
 
 
-    if (data.type === "connect_lobby" && data.user) {
-      // Associe le contexte "lobby" à la socket
-      (ws as any)._context = "lobby";
-      const player = lobby1.list_players.find((p) => p.id === data.user.id);
-      if (player === undefined) {
-        const new_player = new Player(data.user.id, data.user.name, client);
-        lobby1.addplayer(new_player, client);
+      if (data.type === "connect_lobby" && data.user) {
+        // Associe le contexte "lobby" à la socket
+        (ws as any)._context = "lobby";
+        const player = lobby1.list_players.find((p) => p.id === data.user.id);
+        if (player === undefined) {
+          const new_player = new Player(data.user.id, data.user.name, client);
+          lobby1.addplayer(new_player, client);
+        }
+        ws.send(JSON.stringify({ type: "lobby_update", lobby: lobby1 }));
       }
-      ws.send(JSON.stringify({ type: "lobby_update", lobby: lobby1 }));
-    }
 
-    if (data.type === "exit_lobby" && data.user) {
-      const player = lobby1.list_players.find((p) => p.id === data.user.id);
-      if (player) {
-        lobby1.deleteplayer(player, client);
-      }
-    }
-
-    if (data.type === "sendmessage" && data.user && data.message) {
-      const new_message = new Message(
-        data.message,
-        data.user.id,
-        data.user.name,
-      );
-      lobby1.list_message.push(new_message);
-      ws.send(JSON.stringify({ type: "lobby_update", lobby: lobby1 }));
-    }
-
-    if (data.type === "connect_game" && data.user && data.gameId) {
-      // Associe le contexte "game" à la socket
-      (ws as any)._context = "game";
-      const game = list_game.find((p) => p.codeId === data.gameId);
-      if (game) {
-        const player = game.list_players.find((p) => p.id === data.user.id);
+      if (data.type === "exit_lobby" && data.user) {
+        const player = lobby1.list_players.find((p) => p.id === data.user.id);
         if (player) {
-          player.client = client;
-          ws.send(
-            JSON.stringify({
-              type: "new_sentences",
-              sentences: player.currentSentence,
-            }),
-          );
-        }
-        try{
-          ws.send(JSON.stringify({ type: "game_update", game: game }));
-        }
-        catch (error){
-          console.log("Erreur game update", error);
+          lobby1.deleteplayer(player, client);
         }
       }
-    }
 
-    // Gestion du signal de sortie explicite du joueur
-    if (data.type === "exit_game" && data.user && data.gameId) {
-      console.log("test");
-      const game = list_game.find((g) => g.codeId === data.gameId);
-      if (game) {
-        const player = game.list_players.find((p) => p.id === data.user.id);
-        if (player) {
-          player.state = "eliminated";
-          player.finish = true;
-          game.list_players.forEach(p => {
-            if (p.client.readyState === ws.OPEN) {
-              p.client.send(JSON.stringify({
-                type: "update_score",
-                list_players: game.list_players
-              }));
-            }
-          });
-        }
+      if (data.type === "sendmessage" && data.user && data.message) {
+        const new_message = new Message(
+          data.message,
+          data.user.id,
+          data.user.name,
+        );
+        lobby1.list_message.push(new_message);
+        ws.send(JSON.stringify({ type: "lobby_update", lobby: lobby1 }));
       }
-    }
 
-    if (data.type === "connect_classement" && data.user && data.gameId) {
-      const game = list_game.find((p) => p.codeId === data.gameId);
-      if (game) {
-        const player = game.list_players.find((p) => p.id === data.user.id);
-        if (player) {
-          player.client = client;
-          player.finish = true;
-          const endend = game.endGame();
-          
-          for (const player of game.list_players) {
-            if (player.client.readyState === ws.OPEN) {
-              
-              player.client.send(
-                JSON.stringify({
-                  type: "update_score",
-                  list_players: game.list_players,
-                  gamestate: endend
-                }),
-              );
-            }
-          }
-          
-          if (endend){
-            const index = list_game.indexOf(game);
-            if (index !== -1) {
-              list_game.splice(index, 1);
-            }
-          }
-        }
-      }
-    }
-
-    if (
-      data.type === "reponse_sentences" &&
-      data.user &&
-      data.gameId &&
-      data.answer &&
-      data.timeSpend
-    ) {
-      const game = list_game.find((p) => p.codeId === data.gameId);
-      if (game) {
-        const player = game.list_players.find((p) => p.id === data.user.id);
-        if (player) {
-          player.client = client;
-
-          player.addSubmit(data.answer, data.timeSpend);
-          game.updateRanking();
-
-          for (const player of game.list_players) {
-            if (player.client.readyState === ws.OPEN) {
-              player.client.send(
-                JSON.stringify({
-                  type: "update_score",
-                  list_players: game.list_players,
-                }),
-              );
-            }
-          }
-          let IdcurrentSentencesPlayer: number = game.list_sentences.findIndex(
-            (s) =>
-              s.numberSentences === player.currentSentence?.numberSentences,
-          );
-
-          IdcurrentSentencesPlayer = IdcurrentSentencesPlayer + 1;
-          const new_sentences = game.list_sentences[IdcurrentSentencesPlayer];
-
-          if (IdcurrentSentencesPlayer >= game.list_sentences.length) {
-            ws.send(
-              JSON.stringify({
-                type: "classement_game",
-                result_player: player,
-                result_game: game,
-              }),
-            );
-          }
-
-          if (new_sentences) {
-            player.changecurrentSentence(new_sentences);
+      if (data.type === "connect_game" && data.user && data.gameId) {
+        // Associe le contexte "game" à la socket
+        (ws as any)._context = "game";
+        const game = list_game.find((p) => p.codeId === data.gameId);
+        if (game) {
+          const player = game.list_players.find((p) => p.id === data.user.id);
+          if (player) {
+            player.client = client;
             ws.send(
               JSON.stringify({
                 type: "new_sentences",
@@ -300,10 +190,128 @@ wss.on("connection", (ws, request) => {
               }),
             );
           }
+          try{
+            ws.send(JSON.stringify({ type: "game_update", game: game }));
+          }
+          catch (error){
+            console.log("Erreur game update", error);
+          }
         }
-
-        ws.send(JSON.stringify({ type: "game_update", game: game }));
       }
+
+      // Gestion du signal de sortie explicite du joueur
+      if (data.type === "exit_game" && data.user && data.gameId) {
+        console.log("test");
+        const game = list_game.find((g) => g.codeId === data.gameId);
+        if (game) {
+          const player = game.list_players.find((p) => p.id === data.user.id);
+          if (player) {
+            player.state = "eliminated";
+            player.finish = true;
+            game.list_players.forEach(p => {
+              if (p.client.readyState === ws.OPEN) {
+                p.client.send(JSON.stringify({
+                  type: "update_score",
+                  list_players: game.list_players
+                }));
+              }
+            });
+          }
+        }
+      }
+
+      if (data.type === "connect_classement" && data.user && data.gameId) {
+        const game = list_game.find((p) => p.codeId === data.gameId);
+        if (game) {
+          const player = game.list_players.find((p) => p.id === data.user.id);
+          if (player) {
+            player.client = client;
+            player.finish = true;
+            const endend = game.endGame();
+
+            for (const player of game.list_players) {
+              if (player.client.readyState === ws.OPEN) {
+
+                player.client.send(
+                  JSON.stringify({
+                    type: "update_score",
+                    list_players: game.list_players,
+                    gamestate: endend
+                  }),
+                );
+              }
+            }
+
+            if (endend){
+              const index = list_game.indexOf(game);
+              if (index !== -1) {
+                list_game.splice(index, 1);
+              }
+            }
+          }
+        }
+      }
+
+      if (
+        data.type === "reponse_sentences" &&
+        data.user &&
+        data.gameId &&
+        data.answer &&
+        data.timeSpend
+      ) {
+        const game = list_game.find((p) => p.codeId === data.gameId);
+        if (game) {
+          const player = game.list_players.find((p) => p.id === data.user.id);
+          if (player) {
+            player.client = client;
+
+            player.addSubmit(data.answer, data.timeSpend);
+            game.updateRanking();
+
+            for (const player of game.list_players) {
+              if (player.client.readyState === ws.OPEN) {
+                player.client.send(
+                  JSON.stringify({
+                    type: "update_score",
+                    list_players: game.list_players,
+                  }),
+                );
+              }
+            }
+            let IdcurrentSentencesPlayer: number = game.list_sentences.findIndex(
+              (s) =>
+                s.numberSentences === player.currentSentence?.numberSentences,
+            );
+
+            IdcurrentSentencesPlayer = IdcurrentSentencesPlayer + 1;
+            const new_sentences = game.list_sentences[IdcurrentSentencesPlayer];
+
+            if (IdcurrentSentencesPlayer >= game.list_sentences.length) {
+              ws.send(
+                JSON.stringify({
+                  type: "classement_game",
+                  result_player: player,
+                  result_game: game,
+                }),
+              );
+            }
+
+            if (new_sentences) {
+              player.changecurrentSentence(new_sentences);
+              ws.send(
+                JSON.stringify({
+                  type: "new_sentences",
+                  sentences: player.currentSentence,
+                }),
+              );
+            }
+          }
+
+          ws.send(JSON.stringify({ type: "game_update", game: game }));
+        }
+      }
+    } catch (error) {
+      console.error("Message WebSocket invalide :", error);
     }
   });
 });

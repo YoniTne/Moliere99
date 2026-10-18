@@ -215,9 +215,8 @@ export class Player {
         return await updateRes.json();
       }
     } catch (error) {
+      // Pas de throw : la méthode est appelée sans await, un rejet ferait planter le serveur
       console.error("Erreur updateUserStats:", error);
-      
-      throw error;
     }
   }
 }
