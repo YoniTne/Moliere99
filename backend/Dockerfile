@@ -14,4 +14,5 @@ RUN --mount=type=secret,id=DATABASE_URL \
 
 EXPOSE 6543
 EXPOSE 6544
-CMD ["node", "dist/src/server.ts"]
+# Lance les 3 processus (API secrète, API publique, serveur de jeu), voir "start" dans package.json
+CMD ["npm", "start"]
