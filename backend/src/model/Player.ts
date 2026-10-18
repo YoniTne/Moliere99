@@ -40,6 +40,12 @@ export class Player {
     this.correctSentences = 0;
   }
 
+  // Ce qui part au navigateur : ni la socket (~4,5 Ko de données internes), ni les réponses tapées
+  toJSON() {
+    const { client, responses, currentSentence, ...rest } = this;
+    return rest;
+  }
+
   private getInitials(name: string): string {
     return name
       .split(" ")
