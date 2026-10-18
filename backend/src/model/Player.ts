@@ -94,11 +94,10 @@ export class Player {
     const totalTime = responsesArray.reduce((sum, r) => sum + r.timeSpend, 0);
     this.avgTime = parseFloat((totalTime / total).toFixed(2));
 
-    // Mots par minute sur l'ensemble des réponses tapées
-    const words = responsesArray.reduce(
-      (sum, r) => sum + (r.response.match(/\S+/g)?.length ?? 0),
-      0,
-    );
+    // Mots par minute : seulement les réponses justes, sinon coller un long texte suffirait à finir premier
+    const words = responsesArray
+      .filter((r) => r.correct)
+      .reduce((sum, r) => sum + (r.response.match(/\S+/g)?.length ?? 0), 0);
     this.wordsPerMin = totalTime > 0 ? Math.round(words / (totalTime / 60)) : 0;
 
     // Série max

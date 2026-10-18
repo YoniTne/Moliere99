@@ -45,6 +45,14 @@ test("fin de partie : rang, XP, Elo et une seule réponse comptée par phrase", 
   assert.equal(alice.elo, 1500); // la cote n'est pas écrasée par le gain
 });
 
+test("mots/min : une réponse fausse ne compte pas, même très longue", async () => {
+  const player = new Player("p", "Paul", {} as any);
+  player.changecurrentSentence(await newSentence());
+  await new Promise((r) => setTimeout(r, 20)); // temps de réponse non nul
+  player.addSubmit("mot ".repeat(1000));
+  assert.equal(player.wordsPerMin, 0);
+});
+
 test("à égalité de points, le plus rapide gagne", () => {
   const slow = new Player("s", "Lent", {} as any);
   const fast = new Player("f", "Rapide", {} as any);
