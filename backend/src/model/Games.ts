@@ -1,13 +1,10 @@
 import { Mode } from "../Enum/Mode.js";
 import { Sentences } from "./Sentences.js";
 import { Player } from "./Player.js";
-import { diff } from "util";
-import { string } from "better-auth";
-import ws from "ws";
 
 export class Games {
   id: number | null = null;
-  nb_players: number;
+  ended = false;
   mode: Mode;
   codeId: string;
   list_players: Player[];
@@ -16,7 +13,6 @@ export class Games {
   constructor(mode: Mode, list_player: Player[], codeId: string) {
     this.list_players = list_player;
     this.mode = mode;
-    this.nb_players = list_player.length;
     this.list_sentences = [];
     this.codeId = codeId;
   }
@@ -30,28 +26,25 @@ export class Games {
       const res = await fetch(`${apiUrl}/sentences/${difficulty}`);
 
       if (res.ok) {
-        const result = await res.json();
-        let numberS = 1;
-        result.forEach((Object: any) => {
-          if (this.list_sentences.length >= numberSentences) {
-            return this.list_sentences;
-          }
-          if (Object.content) {
-            const sentence = new Sentences(
-              Object.id,
-              Object.content,
-              Object.category,
-              Object.difficulty,
-              numberS,
-            );
-            this.list_sentences.push(sentence);
-          }
-          numberS += 1;
-        });
-        return this.list_sentences;
+        const result: any[] = await res.json();
+        // Tirage au hasard : l'API renvoie toujours les phrases dans le même ordre
+        const picked = result
+          .filter((s) => s.content)
+          .map((s) => ({ s, r: Math.random() }))
+          .sort((a, b) => a.r - b.r)
+          .slice(0, numberSentences);
+        this.list_sentences = picked.map(
+          ({ s }, i) =>
+            new Sentences(s.id, s.content, s.category, s.difficulty, i + 1),
+        );
+        // Les réponses doivent être chargées avant la première proposition
+        await Promise.all(this.list_sentences.map((s) => s.get_reponse()));
+      } else {
+        console.error(`Chargement des phrases impossible: ${res.status}`);
       }
       return this.list_sentences;
-    } catch {
+    } catch (error) {
+      console.error("Chargement des phrases impossible:", error);
       return this.list_sentences;
     }
   }
@@ -66,15 +59,18 @@ export class Games {
   }
 
   public endGame() {
+    // Une seule fin de partie : sinon les stats seraient enregistrées deux fois
+    if (this.ended) return true;
     const ended = this.list_players.every((player) => player.finish === true);
+    this.ended = ended;
     if (ended && this.id) {
       console.log("FIn de la game");
+      // Moyenne calculée une fois, avant les gains : le résultat ne dépend plus de l'ordre des joueurs
+      const eloAverage =
+        this.list_players.reduce((sum, p) => sum + p.elo, 0) /
+        this.list_players.length;
       for (const player of this.list_players) {
-        player.updateXpElo(
-          this.list_players.length,
-          this.list_players.map((p) => p.elo).reduce((a, b) => a + b) /
-            this.list_players.length,
-        );
+        player.updateXpElo(this.list_players.length, eloAverage);
         player.saveHistory(this.id, player.id);
         player.updateUserStats(player.id);
       }
@@ -83,7 +79,8 @@ export class Games {
   }
 
   public updateRanking() {
-    this.list_players.sort((a, b) => b.points - a.points);
+    // À égalité de points, le plus rapide passe devant (sinon l'ordre d'arrivée au lobby décidait)
+    this.list_players.sort((a, b) => b.points - a.points || a.avgTime - b.avgTime);
 
     this.list_players.forEach((player, idx) => {
       player.rank = idx + 1;

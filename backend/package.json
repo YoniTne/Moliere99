@@ -1,15 +1,14 @@
 {
   "name": "backend",
   "version": "1.0.0",
-  "main": "dist/server.js",
   "type": "module",
   "scripts": {
     "dev:server": "tsx watch src/server.ts",
     "dev:public": "tsx watch src/API_PUBLIC.ts",
     "dev:secret": "tsx watch src/API_SECRET.ts",
     "build": "prisma generate && tsc",
-    "start": "node dist/server.js",
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "prisma db push && (node dist/src/API_SECRET.js & node dist/src/API_PUBLIC.js & node dist/src/server.js & wait)",
+    "test": "tsx --test src/**/*.test.ts",
     "seed": "tsx prisma/seed.ts"
   },
   "keywords": [],

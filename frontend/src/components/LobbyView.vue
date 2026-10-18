@@ -3,7 +3,6 @@ import { ref, onMounted, onUnmounted, computed } from "vue";
 import { getWebSocket } from "../utils/websocket.ts";
 import { fetchUserSession } from "../utils/auth.ts";
 interface Lobby {
-  nb_joueur: number;
   code_lobby: string;
   list_players: Player[];
   list_message: Message[];
@@ -37,8 +36,11 @@ onMounted(() => {
   sessionStorage.clear();
   ws.onopen = async () => {
     user.value = await fetchUserSession();
-    const data = JSON.stringify({ type: "connect_lobby", user: user.value });
-    ws?.send(data);
+    ws?.send(JSON.stringify({ type: "connect_lobby" }));
+  };
+  // Le serveur refuse les connexions sans session : on renvoie vers la connexion
+  ws.onclose = async () => {
+    if (!(await fetchUserSession())) window.location.href = "/login?mode=login";
   };
 
   ws.onmessage = (event: MessageEvent) => {
@@ -66,11 +68,8 @@ onMounted(() => {
   };
 });
 
-async function exit_lobby() {
-  user.value = await fetchUserSession();
-  const data = JSON.stringify({ type: "exit_lobby", user: user.value });
-  ws?.send(data);
-
+function exit_lobby() {
+  ws?.send(JSON.stringify({ type: "exit_lobby" }));
   window.location.href = "/gamemode";
 }
 
@@ -82,21 +81,14 @@ onUnmounted(() => {
 const chatInput = ref("");
 
 const playerCount = computed(
-  () => `${LobbyData.value?.nb_joueur} / 99 JOUEURS`,
+  () => `${LobbyData.value?.list_players.length ?? 0} / 99 JOUEURS`,
 );
 
-async function sendMessage() {
+function sendMessage() {
   const text = chatInput.value.trim();
   if (!text) return;
 
-  user.value = await fetchUserSession();
-  const data = JSON.stringify({
-    type: "sendmessage",
-    user: user.value,
-    message: text,
-  });
-  ws?.send(data);
-
+  ws?.send(JSON.stringify({ type: "sendmessage", message: text }));
   chatInput.value = "";
 }
 </script>
@@ -295,6 +287,7 @@ async function sendMessage() {
             <input
               v-model="chatInput"
               type="text"
+              maxlength="300"
               class="w-full bg-white/50 border-none rounded-2xl py-4 px-6 focus:ring-2 focus:ring-primary/50 placeholder:text-slate-400 transition-all font-medium text-sm"
               placeholder="Écrire un message..."
               @keyup.enter="sendMessage"

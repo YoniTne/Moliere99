@@ -5,7 +5,6 @@ import { fetchUserSession } from "../utils/auth.ts";
 
 interface Game {
   codeId: string;
-  nb_player: number;
   list_players: Player[];
   totalSentences: number;
 }
@@ -57,7 +56,6 @@ onMounted(() => {
 
     const data = JSON.stringify({
       type: "connect_game",
-      user: user,
       gameId: GameData.value?.codeId,
     });
     ws?.send(data);
@@ -177,9 +175,7 @@ function submitCorrection(timeout: boolean = false) {
   const data = JSON.stringify({
     type: "reponse_sentences",
     answer: text,
-    user: currentPlayer.value,
     gameId: GameData.value?.codeId,
-    timeSpend: totalTime - timeLeft.value,
   });
   ws?.send(data);
 }
@@ -364,34 +360,12 @@ onUnmounted(() => {
             « {{ currentPlayer?.currentSentences?.content }}»
           </h1>
 
-          <!-- Input + bouton (desktop) -->
-          <div class="hidden md:block w-full max-w-2xl space-y-3 md:space-y-4">
+          <!-- Input + bouton : correcteur du navigateur coupé, sinon il souligne les fautes -->
+          <div class="w-full max-w-2xl space-y-3 md:space-y-4">
             <div class="relative">
               <textarea
                 v-model="correction"
                 class="w-full bg-white/80 border-2 border-slate-100 rounded-xl p-4 md:p-5 text-base md:text-lg font-medium focus:ring-4 focus:ring-primary/20 focus:border-primary transition-all resize-none shadow-sm"
-                placeholder="Saisissez la correction ici..."
-                rows="2"
-                @keydown="handleKeydown"
-              ></textarea>
-              <div class="absolute right-4 bottom-3 text-slate-300 text-xs">
-                Enter ↵
-              </div>
-            </div>
-            <button
-              class="w-full bg-primary hover:brightness-110 text-slate-900 font-extrabold text-base md:text-lg py-3 md:py-4 rounded-xl shadow-lg shadow-primary/20 transform transition active:scale-[0.98]"
-              @click="submitCorrection"
-            >
-              VALIDER LA CORRECTION
-            </button>
-          </div>
-
-          <!-- Input + bouton (mobile) -->
-          <div class="block md:hidden w-full max-w-2xl space-y-3">
-            <div class="relative">
-              <textarea
-                v-model="correction"
-                class="w-full bg-white/80 border-2 border-slate-100 rounded-xl p-4 text-base font-medium focus:ring-4 focus:ring-primary/20 focus:border-primary transition-all resize-none shadow-sm"
                 placeholder="Saisissez la correction ici..."
                 rows="2"
                 autocorrect="off"
@@ -404,9 +378,10 @@ onUnmounted(() => {
                 Enter ↵
               </div>
             </div>
+            <!-- () : sinon Vue passe l'événement en "timeout" et un clic à vide envoie " " -->
             <button
-              class="w-full bg-primary hover:brightness-110 text-slate-900 font-extrabold text-base py-3 rounded-xl shadow-lg shadow-primary/20 transform transition active:scale-[0.98]"
-              @click="submitCorrection"
+              class="w-full bg-primary hover:brightness-110 text-slate-900 font-extrabold text-base md:text-lg py-3 md:py-4 rounded-xl shadow-lg shadow-primary/20 transform transition active:scale-[0.98]"
+              @click="submitCorrection()"
             >
               VALIDER LA CORRECTION
             </button>

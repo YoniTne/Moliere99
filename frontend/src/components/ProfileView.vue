@@ -553,6 +553,11 @@ function gameTimeAgo(dateStr: string): string {
   });
 }
 
+// Clé AAAA-MM-JJ du jour local ("sv-SE" donne ce format) : toISOString() passe en UTC et décale d'un jour
+function dayKey(date: Date): string {
+  return date.toLocaleDateString("sv-SE");
+}
+
 // Heatmap rendering (desktop: daily)
 function renderHeatmap() {
   const container = heatmapContainer.value;
@@ -583,7 +588,7 @@ function renderHeatmap() {
   }
 
   days.forEach((date) => {
-    const key = date.toISOString().slice(0, 10);
+    const key = dayKey(date);
     const count = heatmap.value[key] || 0;
 
     const square = document.createElement("div");
@@ -637,7 +642,7 @@ function renderHeatmapMobile() {
       const day = new Date(monday);
       day.setDate(monday.getDate() + d);
       if (day > today) break;
-      const key = day.toISOString().slice(0, 10);
+      const key = dayKey(day);
       weekCount += heatmap.value[key] || 0;
     }
 
@@ -718,7 +723,12 @@ onMounted(async () => {
     ]);
 
     if (statsRes.ok) stats.value = await statsRes.json();
-    if (heatmapRes.ok) heatmap.value = await heatmapRes.json();
+    if (heatmapRes.ok) {
+      for (const date of await heatmapRes.json()) {
+        const key = dayKey(new Date(date));
+        heatmap.value[key] = (heatmap.value[key] || 0) + 1;
+      }
+    }
     if (historyRes.ok) initialHistory.value = await historyRes.json();
 
     await nextTick();

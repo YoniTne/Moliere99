@@ -92,7 +92,7 @@ function mobileLinkClass(page: string) {
         user ? (
           <>
             <a
-              href={`/user/profile/${user.name}`}
+              href={`/user/profile/${encodeURIComponent(user.name)}`}
               class="hidden sm:block text-sm font-semibold px-4 py-2 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition-all"
             >
               {user.name}
@@ -179,7 +179,7 @@ function mobileLinkClass(page: string) {
         user ? (
           <>
             <a
-              href={`/user/profile/${user.name}`}
+              href={`/user/profile/${encodeURIComponent(user.name)}`}
               class="w-full text-center py-3 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center justify-center gap-2"
             >
               <span class="material-symbols-outlined text-xl">

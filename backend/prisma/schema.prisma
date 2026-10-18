@@ -95,7 +95,7 @@ model GameHistory {
   game   Games @relation(fields: [gameId], references: [id])
 
   userId String
-  user   user   @relation(fields: [userId], references: [id])
+  user   user   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("game_history")
 }

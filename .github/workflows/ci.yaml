@@ -38,6 +38,7 @@ jobs:
           npm install
           npx prisma generate
           npx tsc --noEmit
+          npm test
 
   lint-frontend:
     needs: check-structure
