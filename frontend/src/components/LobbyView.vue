@@ -288,6 +288,7 @@ function sendMessage() {
             <input
               v-model="chatInput"
               type="text"
+              maxlength="300"
               class="w-full bg-white/50 border-none rounded-2xl py-4 px-6 focus:ring-2 focus:ring-primary/50 placeholder:text-slate-400 transition-all font-medium text-sm"
               placeholder="Écrire un message..."
               @keyup.enter="sendMessage"

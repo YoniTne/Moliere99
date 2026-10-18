@@ -16,6 +16,8 @@ const list_game: Games[] = [];
 
 const wss = new WebSocketServer({
   port: 6544,
+  // 16 Ko par message (100 Mo par défaut) : largement assez pour une réponse ou un message de chat
+  maxPayload: 16 * 1024,
   // Refuse la connexion sans session : le navigateur envoie le cookie better-auth (même hôte)
   verifyClient: (info, done) => {
     auth.api
@@ -169,11 +171,13 @@ wss.on("connection", (ws, request) => {
 
       if (data.type === "sendmessage" && typeof data.message === "string" && data.message) {
         const new_message = new Message(
-          data.message,
+          data.message.slice(0, 300),
           user.id,
           user.name,
         );
         lobby1.list_message.push(new_message);
+        // Le chat est renvoyé à tout le lobby chaque seconde : on ne garde que les 50 derniers
+        lobby1.list_message = lobby1.list_message.slice(-50);
         ws.send(JSON.stringify({ type: "lobby_update", lobby: lobby1 }));
       }
 

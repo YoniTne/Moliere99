@@ -60,18 +60,20 @@ export class Player {
   }
 
   public addSubmit(response: string, timeSpend: number) {
-    if (this.currentSentence) {
-      const isValid = this.currentSentence.check_reponse(response);
-      const pointsGained = isValid ? 20 : 0;
-      this.responses[this.currentSentence.idSentences] = {
-        response,
-        correct: isValid,
-        timeSpend,
-      };
-      this.points += pointsGained;
-
-      this.updateScore();
+    // Une seule réponse par phrase : renvoyer la dernière ne rapporte plus de points
+    if (!this.currentSentence || this.responses[this.currentSentence.idSentences]) {
+      return;
     }
+    const isValid = this.currentSentence.check_reponse(response);
+    const pointsGained = isValid ? 20 : 0;
+    this.responses[this.currentSentence.idSentences] = {
+      response,
+      correct: isValid,
+      timeSpend,
+    };
+    this.points += pointsGained;
+
+    this.updateScore();
   }
 
   private updateScore() {
