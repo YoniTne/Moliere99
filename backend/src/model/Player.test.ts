@@ -1,0 +1,57 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { Player } from "./Player.js";
+import { Sentences } from "./Sentences.js";
+import { Games } from "./Games.js";
+import { Mode } from "../Enum/Mode.js";
+
+// Les réponses et les stats passent par l'API secrète : on la simule
+globalThis.fetch = async () =>
+  new Response(JSON.stringify({ answer: "Il faut que je sois à l'heure." }));
+
+async function newSentence() {
+  const sentence = new Sentences(1, "Il faut que je soi à l'heure.", "GRAMMAR", 2, 1);
+  await sentence.get_reponse();
+  return sentence;
+}
+
+test("une bonne réponse sans point final ni majuscule est acceptée", async () => {
+  const sentence = await newSentence();
+  assert.equal(sentence.check_reponse("il faut que je sois à l'heure"), true);
+  assert.equal(sentence.check_reponse("Il faut que je soi à l'heure."), false);
+  assert.equal(sentence.check_reponse(" "), false);
+});
+
+test("fin de partie : rang, XP, Elo et une seule réponse comptée par phrase", async () => {
+  const sentence = await newSentence();
+  const alice = new Player("a", "Alice", {} as any);
+  const bob = new Player("b", "Bob", {} as any);
+  alice.elo = 1500;
+  bob.elo = 900;
+  const game = new Games(Mode.BATTLE_ROYALE, [bob, alice], "X");
+  game.id = 1;
+  for (const player of [alice, bob]) player.changecurrentSentence(sentence);
+
+  alice.addSubmit("Il faut que je sois à l'heure.");
+  alice.addSubmit("Il faut que je sois à l'heure."); // renvoyée : ne rapporte rien
+  bob.addSubmit("Il faut que je soi à l'heure.");
+  game.updateRanking();
+  assert.deepEqual([alice.rank, alice.points, bob.rank, bob.points], [1, 20, 2, 0]);
+
+  alice.finish = bob.finish = true;
+  assert.equal(game.endGame(), true);
+  assert.ok(alice.xp > bob.xp);
+  assert.ok(alice.eloGained > 0 && bob.eloGained < 0);
+  assert.equal(alice.elo, 1500); // la cote n'est pas écrasée par le gain
+});
+
+test("à égalité de points, le plus rapide gagne", () => {
+  const slow = new Player("s", "Lent", {} as any);
+  const fast = new Player("f", "Rapide", {} as any);
+  slow.points = fast.points = 20;
+  slow.avgTime = 9;
+  fast.avgTime = 3;
+  const game = new Games(Mode.BATTLE_ROYALE, [slow, fast], "X");
+  game.updateRanking();
+  assert.equal(fast.rank, 1);
+});

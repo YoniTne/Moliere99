@@ -8,7 +8,7 @@
     "dev:secret": "tsx watch src/API_SECRET.ts",
     "build": "prisma generate && tsc",
     "start": "prisma db push && (node dist/src/API_SECRET.js & node dist/src/API_PUBLIC.js & node dist/src/server.js & wait)",
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "tsx --test src/**/*.test.ts",
     "seed": "tsx prisma/seed.ts"
   },
   "keywords": [],
