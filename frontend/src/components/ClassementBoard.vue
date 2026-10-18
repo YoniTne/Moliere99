@@ -91,7 +91,7 @@ function switchTab(mode: string) {
 }
 
 function navigateToProfile(username: string | undefined) {
-  if (username) window.location.href = `/user/profile/${username}`;
+  if (username) window.location.href = `/user/profile/${encodeURIComponent(username)}`;
 }
 
 // Initial load

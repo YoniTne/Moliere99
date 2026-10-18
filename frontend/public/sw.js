@@ -1,4 +1,5 @@
-const CACHE_NAME = "moliere99-v1";
+// v2 : l'activation supprime l'ancien cache (pages personnelles et réponses en erreur)
+const CACHE_NAME = "moliere99-v2";
 
 // Assets to cache on install
 const PRECACHE_URLS = [
@@ -30,7 +31,7 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Fetch: network-first for API & pages, cache-first for static assets
+// Fetch: network-first for pages, cache-first for static assets
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
 
@@ -45,10 +46,13 @@ self.addEventListener("fetch", (event) => {
         return (
           cached ||
           fetch(event.request).then((res) => {
-            const clone = res.clone();
-            caches
-              .open(CACHE_NAME)
-              .then((cache) => cache.put(event.request, clone));
+            // Une erreur mise en cache serait resservie pour toujours
+            if (res.ok) {
+              const clone = res.clone();
+              caches
+                .open(CACHE_NAME)
+                .then((cache) => cache.put(event.request, clone));
+            }
             return res;
           })
         );
@@ -57,16 +61,9 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Pages → network-first with cache fallback
+  // Pages → network-first, fallback on the precached shell only:
+  // les pages contiennent le nom du joueur connecté, on ne les stocke pas
   event.respondWith(
-    fetch(event.request)
-      .then((res) => {
-        const clone = res.clone();
-        caches
-          .open(CACHE_NAME)
-          .then((cache) => cache.put(event.request, clone));
-        return res;
-      })
-      .catch(() => caches.match(event.request)),
+    fetch(event.request).catch(() => caches.match(event.request)),
   );
 });
