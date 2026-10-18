@@ -160,7 +160,8 @@ server.get<{ Params: { id: number} }>('/sentences_anwser/:id', async (request, r
 
 const start = async () => {
   try {
-    await server.listen({ port: 7654, host: '0.0.0.0' })
+    // API sans contrôle d'accès : joignable uniquement depuis la même machine
+    await server.listen({ port: 7654, host: '127.0.0.1' })
 
   } catch (err) {
     server.log.error(err)
