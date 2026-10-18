@@ -1,9 +1,7 @@
 import { Mode } from "../Enum/Mode.js";
 import { Player } from "./Player.js";
 import { Message } from "./Message.js";
-import ws from "ws";
 export class Lobby {
-  nb_joueur: number;
   code_lobby: string;
 
   list_players: Player[];
@@ -13,7 +11,6 @@ export class Lobby {
 
   DefaultTime: number = 300;
   constructor(mode: Mode) {
-    this.nb_joueur = 0;
     this.code_lobby = this.generateLobbyCode();
     this.list_players = [];
     this.list_message = [];
@@ -29,29 +26,17 @@ export class Lobby {
     return `${letter}${twoDigits}-${fourDigits}`;
   }
 
-  public addplayer(player: Player, client: ws) {
-    const index = this.list_players.indexOf(player);
-    if (index !== -1) {
-      console.log("Bah chef t'es déjà présent");
-      return;
-    }
+  public addplayer(player: Player) {
     this.timeBeforeStart -= 10;
     this.list_players.push(player);
-    this.nb_joueur += 1;
   }
 
-  public deleteplayer(player: Player, client: ws) {
+  public deleteplayer(player: Player) {
     const index = this.list_players.indexOf(player);
     if (index !== -1) {
       this.list_players.splice(index, 1);
-      this.nb_joueur -= 1;
     }
     this.timeBeforeStart += 5;
-  }
-
-  public resetLobby() {
-    this.list_message = [];
-    this.list_players = [];
   }
 
   public resetTimer() {

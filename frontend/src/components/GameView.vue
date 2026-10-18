@@ -5,7 +5,6 @@ import { fetchUserSession } from "../utils/auth.ts";
 
 interface Game {
   codeId: string;
-  nb_player: number;
   list_players: Player[];
   totalSentences: number;
 }

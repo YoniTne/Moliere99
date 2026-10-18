@@ -159,7 +159,7 @@ export class Player {
       const wordsPerMin: number = this.wordsPerMin;
 
       const response = await fetch(
-        "http://localhost:7654/insert_game_history",
+        `${process.env.PRIVATE_API_URL || "http://localhost:7654"}/insert_game_history`,
         {
           method: "POST",
           headers: {

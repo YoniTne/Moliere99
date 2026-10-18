@@ -1,14 +1,10 @@
 import { Mode } from "../Enum/Mode.js";
 import { Sentences } from "./Sentences.js";
 import { Player } from "./Player.js";
-import { diff } from "util";
-import { string } from "better-auth";
-import ws from "ws";
 
 export class Games {
   id: number | null = null;
   ended = false;
-  nb_players: number;
   mode: Mode;
   codeId: string;
   list_players: Player[];
@@ -17,7 +13,6 @@ export class Games {
   constructor(mode: Mode, list_player: Player[], codeId: string) {
     this.list_players = list_player;
     this.mode = mode;
-    this.nb_players = list_player.length;
     this.list_sentences = [];
     this.codeId = codeId;
   }

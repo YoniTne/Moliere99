@@ -4,9 +4,7 @@ import { Games } from "./model/Games.js";
 import { Mode } from "./Enum/Mode.js";
 import { Message } from "./model/Message.js";
 import { WebSocketServer } from "ws";
-import type { WebSocket } from "ws";
 import ws from "ws";
-import { string } from "better-auth";
 import { fromNodeHeaders } from "better-auth/node";
 import { auth } from "./auth.js";
 // Pour le moment un seul lobby Battle Royale (l'Endurance n'existe pas encore)
@@ -68,7 +66,7 @@ setInterval(() => {
 
 async function createGame(mode: "ENDURANCE" | "BATTLEROYAL", nbPlayer: number) {
   try {
-    const response = await fetch("http://localhost:7654/create_game", {
+    const response = await fetch(`${process.env.PRIVATE_API_URL || "http://localhost:7654"}/create_game`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -131,7 +129,7 @@ wss.on("connection", (ws, request) => {
   ws.on("close", () => {
     const lobbyPlayer = lobby1.list_players.find((p) => p.client === client);
     if (lobbyPlayer) {
-      lobby1.deleteplayer(lobbyPlayer, client);
+      lobby1.deleteplayer(lobbyPlayer);
     }
 
     const game = list_game.find((g) => g.list_players.some((p) => p.client === client));
@@ -157,7 +155,7 @@ wss.on("connection", (ws, request) => {
         const player = lobby1.list_players.find((p) => p.id === user.id);
         if (player === undefined) {
           const new_player = new Player(user.id, user.name, client);
-          lobby1.addplayer(new_player, client);
+          lobby1.addplayer(new_player);
         }
         ws.send(JSON.stringify({ type: "lobby_update", lobby: lobby1 }));
       }
@@ -165,7 +163,7 @@ wss.on("connection", (ws, request) => {
       if (data.type === "exit_lobby") {
         const player = lobby1.list_players.find((p) => p.id === user.id);
         if (player) {
-          lobby1.deleteplayer(player, client);
+          lobby1.deleteplayer(player);
         }
       }
 

@@ -88,29 +88,6 @@ server.get("/api/me", async (request, reply) => {
   reply.send(session);
 });
 
-/* Retourne un user */
-server.get<{ Params: { id: string } }>("/user/:id", async (request, reply) => {
-  try {
-    const user = await prisma.user.findUnique({
-      where: { id: request.params.id },
-      select: {
-        avatarId: true,
-        createdAt: true,
-        lastConnection: true,
-        name: true,
-      },
-    });
-
-    if (!user) {
-      return reply.status(404).send({ error: "User not found" });
-    }
-
-    reply.send(user);
-  } catch (err) {
-    reply.status(500).send({ error: "Failed to fetch user" });
-  }
-});
-
 /* Retourne les stats d'un user */
 server.get<{ Params: { idUser: string } }>(
   "/user/stats/:idUser",
@@ -136,57 +113,6 @@ server.get<{ Params: { idUser: string } }>(
       reply.send(stats);
     } catch (err) {
       reply.status(500).send({ error: "Failed to fetch stats" });
-    }
-  },
-);
-
-/* Retourne l'historique des parties jouées d'un user (max 5 avec un id de ref) */
-server.get<{ Params: { idUser: string; id: number } }>(
-  "/user/history/:idUser/:id",
-  async (request, reply) => {
-    try {
-      const history = await prisma.gameHistory.findMany({
-        where: {
-          userId: request.params.idUser,
-          id: { lte: request.params.id },
-        },
-        orderBy: { id: "desc" },
-        take: 5,
-        select: {
-          id: true,
-          correctSentences: true,
-          eloGained: true,
-          experienceGained: true,
-          gameId: true,
-          rank: true,
-        },
-      });
-
-      reply.send(history);
-    } catch (err) {
-      reply.status(500).send({ error: "Failed to fetch history" });
-    }
-  },
-);
-
-/* Retourne le dernier id de l'historique des parties jouées par un user */
-server.get<{ Params: { idUser: string } }>(
-  "/user/history/:idUser",
-  async (request, reply) => {
-    try {
-      const lastEntry = await prisma.gameHistory.findFirst({
-        where: { userId: request.params.idUser },
-        orderBy: { id: "desc" },
-        select: { id: true },
-      });
-
-      if (!lastEntry) {
-        return reply.status(404).send({ error: "No history found" });
-      }
-
-      reply.send(lastEntry);
-    } catch (err) {
-      reply.status(500).send({ error: "Failed to fetch history" });
     }
   },
 );

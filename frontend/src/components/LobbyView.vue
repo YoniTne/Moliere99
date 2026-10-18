@@ -3,7 +3,6 @@ import { ref, onMounted, onUnmounted, computed } from "vue";
 import { getWebSocket } from "../utils/websocket.ts";
 import { fetchUserSession } from "../utils/auth.ts";
 interface Lobby {
-  nb_joueur: number;
   code_lobby: string;
   list_players: Player[];
   list_message: Message[];
@@ -82,7 +81,7 @@ onUnmounted(() => {
 const chatInput = ref("");
 
 const playerCount = computed(
-  () => `${LobbyData.value?.nb_joueur} / 99 JOUEURS`,
+  () => `${LobbyData.value?.list_players.length ?? 0} / 99 JOUEURS`,
 );
 
 function sendMessage() {

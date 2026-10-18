@@ -75,19 +75,18 @@ onMounted(() => {
     };
 
     ws.onmessage = (event: MessageEvent) => {
-        
         const data = JSON.parse(event.data);
         if (data.type === "update_score" && data.list_players) {
-            console.log(data);
             players.value = data.list_players;
-            if (data.gamestate) {  
+            if (data.gamestate) {
               gamestate.value = data.gamestate;
             }
 
+            // gamestate.value : un message sans gamestate n'efface plus "Partie terminée"
             sessionStorage.setItem(
               "stategame",
               JSON.stringify({
-                stategame: data.gamestate,
+                stategame: gamestate.value,
               }),
             );
 
@@ -100,25 +99,7 @@ onMounted(() => {
                 stats.value.rank = player.rank;
                 stats.value.eloGained = player.eloGained;
                 stats.value.xp = player.xp;
-            }            
-        }
-
-        sessionStorage.setItem(
-          "stategame",
-          JSON.stringify({
-            stategame: data.gamestate,
-          }),
-        );
-
-        const player = players.value.find(
-          (p: Player) => p.id === currentPlayer.value?.id,
-        );
-
-        if (player) {
-          player.state = "you";
-          stats.value.rank = player.rank;
-          stats.value.eloGained = player.eloGained;
-          stats.value.xp = player.xp;
+            }
         }
       }
     };
