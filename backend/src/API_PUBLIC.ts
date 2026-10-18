@@ -32,7 +32,8 @@ server.route({
   url: "/api/auth/*",
   config: {
     rateLimit: {
-      max: 5,
+      // Par IP : toute une classe derrière une même IP (NAT de l'école) partage ce quota
+      max: 100,
       timeWindow: "1 minute",
     },
   },
