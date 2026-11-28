@@ -1,33 +1,67 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
-import { LESSONS, type Lesson, type Exercise } from "../data/lessons.ts";
 
-const STORAGE_KEY = "moliere99-learn";
+interface Exercise {
+  sentence: string; // "___" marque le trou à compléter
+  choices: string[];
+  answer: string;
+  explanation: string;
+}
+
+interface Lesson {
+  id: string;
+  title: string;
+  icon: string;
+  rule: string;
+  tip: string;
+  examples: string[];
+  exercises: Exercise[];
+}
+
+const API_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:6543";
 const MAX_HEARTS = 3;
 
-// shortcut: progression gardée dans le navigateur, la passer en base pour la retrouver sur un autre appareil
+const lessons = ref<Lesson[]>([]);
 const completed = ref<string[]>([]);
+const loggedIn = ref(true);
+const loadError = ref(false);
+const saveError = ref(false);
 
-onMounted(() => {
+onMounted(async () => {
   try {
-    completed.value = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
-  } catch {
-    completed.value = [];
+    const [lessonsRes, progressRes] = await Promise.all([
+      fetch(`${API_URL}/lessons`),
+      fetch(`${API_URL}/lessons/progress`, { credentials: "include" }),
+    ]);
+    if (!lessonsRes.ok) throw new Error(`Erreur ${lessonsRes.status}`);
+    lessons.value = await lessonsRes.json();
+    loggedIn.value = progressRes.status !== 401;
+    if (progressRes.ok) completed.value = await progressRes.json();
+  } catch (error) {
+    console.error("Chargement des leçons impossible :", error);
+    loadError.value = true;
   }
 });
 
-function saveProgress(id: string) {
+async function saveProgress(id: string) {
   if (!completed.value.includes(id)) completed.value.push(id);
+  if (!loggedIn.value) return;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(completed.value));
-  } catch {
-    // Stockage bloqué (navigation privée) : la progression reste pour la session
+    const res = await fetch(`${API_URL}/lessons/${id}/complete`, {
+      method: "POST",
+      credentials: "include",
+    });
+    if (!res.ok) throw new Error(`Erreur ${res.status}`);
+    saveError.value = false;
+  } catch (error) {
+    console.error("Progression non enregistrée :", error);
+    saveError.value = true;
   }
 }
 
 // Une leçon s'ouvre quand la précédente est réussie
 function isUnlocked(index: number) {
-  return index === 0 || completed.value.includes(LESSONS[index - 1].id);
+  return index === 0 || completed.value.includes(lessons.value[index - 1].id);
 }
 
 const step = ref<"path" | "rule" | "exercise" | "end">("path");
@@ -97,11 +131,28 @@ const parts = computed(() => current.value?.sentence.split("___") ?? []);
 <template>
   <!-- Parcours des leçons -->
   <section v-if="step === 'path'" class="flex flex-col items-center gap-6">
-    <p class="text-sm font-bold text-slate-500">
-      {{ completed.length }} / {{ LESSONS.length }} leçons réussies
+    <p v-if="loadError" role="alert" class="text-red-500 font-bold">
+      Impossible de charger les leçons. Réessaie dans un instant.
+    </p>
+    <p
+      v-else-if="!loggedIn"
+      class="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-4 py-3 text-sm font-medium text-center"
+    >
+      <a href="/login?mode=login" class="font-bold underline">Connecte-toi</a>
+      pour sauvegarder ta progression.
+    </p>
+    <p
+      v-if="saveError"
+      role="alert"
+      class="text-red-500 text-sm font-bold text-center"
+    >
+      Ta dernière leçon n'a pas pu être enregistrée.
+    </p>
+    <p v-if="lessons.length" class="text-sm font-bold text-slate-500">
+      {{ completed.length }} / {{ lessons.length }} leçons réussies
     </p>
     <div
-      v-for="(l, i) in LESSONS"
+      v-for="(l, i) in lessons"
       :key="l.id"
       class="flex flex-col items-center gap-2"
       :style="{ transform: `translateX(${[0, 60, 0, -60][i % 4]}px)` }"
