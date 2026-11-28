@@ -134,29 +134,43 @@ function send(player: Player, message: object) {
 // Réponse d'un joueur, envoyée par lui ou forcée par le serveur quand le temps est écoulé
 function handleAnswer(game: Games, player: Player, answer: string) {
   if (player.finish) return;
-  game.submitAnswer(player, answer);
+  const attack = game.submitAnswer(player, answer);
+  if (attack) {
+    send(attack.target, { type: "attack", from: player.name, effect: attack.effect });
+  }
 
   broadcast(game.list_players, {
     type: "update_score",
     list_players: game.list_players,
   });
 
-  const index = game.list_sentences.findIndex(
-    (s) => s.numberSentences === player.currentSentence?.numberSentences,
-  );
-  const new_sentences = game.list_sentences[index + 1];
-
-  // Fin pour ce joueur : plus de phrases, ou plus de vies en Endurance
-  const out = player.state === "eliminated";
-  if (out || !new_sentences) {
-    finishPlayer(game, player);
-    send(player, { type: "classement_game", result_player: player, result_game: game });
-  } else {
-    player.changecurrentSentence(new_sentences);
-    send(player, { type: "new_sentences", sentences: player.currentSentence });
+  if (player.state === "normal") {
+    const index = game.list_sentences.findIndex(
+      (s) => s.numberSentences === player.currentSentence?.numberSentences,
+    );
+    const new_sentences = game.list_sentences[index + 1];
+    if (new_sentences) {
+      player.changecurrentSentence(new_sentences);
+      send(player, { type: "new_sentences", sentences: player.currentSentence });
+    } else {
+      // Plus de phrases : le joueur sort avec son score
+      finishPlayer(game, player);
+      send(player, { type: "classement_game", result_player: player, result_game: game });
+    }
   }
 
+  settlePlayers(game);
   send(player, { type: "game_update", game });
+}
+
+// Éliminés et vainqueur sortent de la partie : le joueur qui répond, sa cible ou le dernier survivant
+function settlePlayers(game: Games) {
+  for (const p of game.list_players) {
+    if (!p.finish && p.state !== "normal") {
+      finishPlayer(game, p);
+      send(p, { type: "classement_game", result_player: p, result_game: game });
+    }
+  }
 }
 
 // Temps de réponse côté serveur : sans lui, un joueur qui ne répond plus bloquait la fin de partie
@@ -196,8 +210,8 @@ wss.on("connection", (ws, request) => {
       setTimeout(() => {
         if (player.client !== client || player.finish) return;
         console.log("Un joueur a quitté la game");
-        player.state = "eliminated";
-        finishPlayer(game, player);
+        game.eliminate(player);
+        settlePlayers(game);
       }, 15_000);
     }
   });

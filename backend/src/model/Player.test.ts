@@ -94,3 +94,30 @@ test("endurance : 3 fautes éliminent, XP bonus, Battle Royale sans vies", async
   br.submitAnswer(bob, "faux");
   assert.equal(bob.lives, 3);
 });
+
+test("battle royale : fautes et attaques remplissent la jauge, le dernier en jeu gagne", async () => {
+  const sentence = await newSentence();
+  const players = ["a", "b", "c"].map((id) => new Player(id, id, {} as any));
+  const [alice, bob, carol] = players;
+  const game = new Games(Mode.BATTLE_ROYALE, players, "X");
+  const answer = (p: Player, text: string) => {
+    p.responses = {}; // nouvelle phrase à chaque tour
+    p.changecurrentSentence(sentence);
+    return game.submitAnswer(p, text);
+  };
+
+  // 4 fautes : jauge pleine, éliminée
+  for (let i = 0; i < 4; i++) answer(carol, "faux");
+  assert.deepEqual([carol.gauge, carol.state], [100, "eliminated"]);
+
+  // Une bonne réponse attaque le seul adversaire encore en jeu
+  const attack = answer(alice, "Il faut que je sois à l'heure.");
+  assert.equal(attack?.target, bob);
+  assert.equal(bob.gauge, 15);
+
+  // Bob tombe : Alice, dernière en jeu, gagne
+  while (bob.state === "normal") answer(bob, "faux");
+  assert.equal(alice.state, "winner");
+  // Classement : la gagnante, puis les éliminés du plus tard au plus tôt
+  assert.deepEqual(game.list_players.map((p) => p.id), ["a", "b", "c"]);
+});
