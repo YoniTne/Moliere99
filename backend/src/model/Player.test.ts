@@ -63,3 +63,34 @@ test("à égalité de points, le plus rapide gagne", () => {
   game.updateRanking();
   assert.equal(fast.rank, 1);
 });
+
+test("endurance : 3 fautes éliminent, XP bonus, Battle Royale sans vies", async () => {
+  const sentence = await newSentence();
+  const alice = new Player("a", "Alice", {} as any);
+  const bob = new Player("b", "Bob", {} as any);
+  const game = new Games(Mode.ENDURANCE, [alice, bob], "X");
+  game.id = 1;
+
+  for (let i = 0; i < 3; i++) {
+    bob.responses = {}; // nouvelle phrase à chaque tour
+    bob.changecurrentSentence(sentence);
+    game.submitAnswer(bob, "faux");
+  }
+  assert.deepEqual([bob.lives, bob.state], [0, "eliminated"]);
+
+  alice.changecurrentSentence(sentence);
+  game.submitAnswer(alice, "Il faut que je sois à l'heure.");
+  assert.deepEqual([alice.lives, alice.state, alice.rank], [3, "normal", 1]);
+
+  alice.finish = bob.finish = true;
+  game.endGame();
+  // Battle Royale : 200 (1er) + 20 (1 juste) + 10 (série) = 230, ×1,5 en Endurance
+  assert.equal(alice.xp, 345);
+
+  const br = new Games(Mode.BATTLE_ROYALE, [bob], "Y");
+  bob.responses = {};
+  bob.lives = 3;
+  bob.changecurrentSentence(sentence);
+  br.submitAnswer(bob, "faux");
+  assert.equal(bob.lives, 3);
+});

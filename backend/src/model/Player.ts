@@ -10,6 +10,7 @@ export class Player {
   rank: number;
   finish: boolean;
   state: "winner" | "normal" | "eliminated" = "normal";
+  lives = 3; // ne baisse qu'en Endurance
 
   precision: string;
   avgTime: number;
@@ -63,7 +64,8 @@ export class Player {
     this.#sentenceStart = Date.now();
   }
 
-  public addSubmit(response: string) {
+  // Renvoie si la réponse est juste, ou undefined si elle est ignorée
+  public addSubmit(response: string): boolean | undefined {
     // Une seule réponse par phrase : renvoyer la dernière ne rapporte plus de points
     if (!this.currentSentence || this.responses[this.currentSentence.idSentences]) {
       return;
@@ -80,6 +82,7 @@ export class Player {
     this.points += pointsGained;
 
     this.updateScore();
+    return isValid;
   }
 
   private updateScore() {
@@ -114,7 +117,7 @@ export class Player {
     this.maxStreak = maxStreak;
   }
 
-  public updateXpElo(nb_joueur: number, elo_average: number) {
+  public updateXpElo(nb_joueur: number, elo_average: number, xpBonus = 1) {
     // calcul d'XP baseé sur position (rank), correct sentences, and max streak
     const positionXp =
       nb_joueur > 1
@@ -122,7 +125,7 @@ export class Player {
         : 200;
     const correctSentencesXp = this.correctSentences * 20;
     const maxStreakXp = this.maxStreak * 10;
-    this.xp = positionXp + correctSentencesXp + maxStreakXp;
+    this.xp = Math.round((positionXp + correctSentencesXp + maxStreakXp) * xpBonus);
 
     // calcul d'elo basé position, average elo, player elo, correct sentences, max streak
     const positionFactor =

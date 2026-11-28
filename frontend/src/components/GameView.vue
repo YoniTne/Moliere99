@@ -5,6 +5,7 @@ import { fetchUserSession } from "../utils/auth.ts";
 
 interface Game {
   codeId: string;
+  mode: string;
   list_players: Player[];
   totalSentences: number;
 }
@@ -16,6 +17,7 @@ interface Player {
   initials: string;
   state: "you" | "eliminated" | "normal";
   rank: number;
+  lives: number;
   currentSentences: Sentences;
   responses: Record<
     number,
@@ -141,6 +143,14 @@ onUnmounted(() => {
   if (ws) ws.close();
 });
 
+const isEndurance = computed(() => GameData.value?.mode === "Endurance");
+// Lu dans le classement : mis à jour à chaque réponse de n'importe quel joueur
+const myLives = computed(
+  () =>
+    GameData.value?.list_players.find((p) => p.id === currentPlayer.value?.id)
+      ?.lives ?? 3,
+);
+
 const playersRemaining = computed(() =>
   GameData.value
     ? GameData.value.list_players.filter((p) => p.state !== "eliminated").length
@@ -214,6 +224,23 @@ onUnmounted(() => {
       >
         <span class="material-symbols-outlined text-xl">group</span>
         <span>{{ playersRemaining }} Joueurs</span>
+      </div>
+
+      <!-- Vies restantes (Endurance) -->
+      <div
+        v-if="isEndurance"
+        class="flex items-center gap-1"
+        :aria-label="`${myLives} vies restantes`"
+      >
+        <span
+          v-for="i in 3"
+          :key="i"
+          :class="[
+            'material-symbols-outlined text-2xl',
+            i <= myLives ? 'text-red-500' : 'text-slate-300',
+          ]"
+          >favorite</span
+        >
       </div>
 
       <!-- Current player profile (right) -->
@@ -395,7 +422,10 @@ onUnmounted(() => {
                   class="text-xs font-extrabold uppercase tracking-widest text-slate-500"
                   >Progression</span
                 >
-                <span class="text-xs font-extrabold text-slate-900"
+                <span v-if="isEndurance" class="text-xs font-extrabold text-slate-900"
+                  >Question {{ currentNumberSentences }}</span
+                >
+                <span v-else class="text-xs font-extrabold text-slate-900"
                   >Question {{ currentNumberSentences }}/{{
                     totalSentences
                   }}</span
