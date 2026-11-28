@@ -71,9 +71,11 @@ function check() {
 }
 
 function next() {
+  // Lu avant shift() : après, isCorrect porterait sur la question suivante
+  const wrong = !isCorrect.value;
   const exercise = queue.value.shift()!;
   // Comme sur Duolingo : une question ratée revient à la fin
-  if (!isCorrect.value) queue.value.push(exercise);
+  if (wrong) queue.value.push(exercise);
   selected.value = null;
   checked.value = false;
 
