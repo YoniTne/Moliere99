@@ -72,7 +72,7 @@ Voici le schéma de la base de données utilisée par l'application :
 
 **games**
 - id : identifiant unique
-- mode : type de partie (battleRoyale, endurance, ...)
+- mode : type de partie (BATTLEROYAL ou ENDURANCE)
 - nbPlayer : nombre de joueurs
 - startedAt : début de la partie
 - endedAt : fin de la partie
@@ -84,3 +84,26 @@ Voici le schéma de la base de données utilisée par l'application :
 - difficulty : difficulté (int)
 - category : catégorie (grammaire, vocabulaire, ...)
 - explanation : explication (mode entraînement)
+
+**lessons** (mode Apprendre)
+- id : identifiant lisible (ex. « a-a »)
+- position : ordre de déblocage
+- title : titre de la leçon
+- icon : icône Material Symbols
+- rule : énoncé de la règle
+- tip : astuce
+- examples : exemples (liste)
+
+**lesson_exercises**
+- id : identifiant unique
+- lessonId : leçon associée
+- position : ordre dans la leçon
+- sentence : phrase à trou (« ___ » marque le trou)
+- choices : propositions (liste)
+- answer : bonne proposition
+- explanation : explication affichée après la réponse
+
+**lesson_progress**
+- userId : identifiant du joueur
+- lessonId : leçon réussie
+- completedAt : date de réussite
