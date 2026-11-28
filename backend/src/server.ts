@@ -7,8 +7,15 @@ import { WebSocketServer } from "ws";
 import ws from "ws";
 import { fromNodeHeaders } from "better-auth/node";
 import { auth } from "./auth.js";
-// Pour le moment un seul lobby Battle Royale (l'Endurance n'existe pas encore)
-let lobby1 = new Lobby(Mode.BATTLE_ROYALE);
+// Un lobby ouvert par mode de jeu
+const lobbies: Record<Mode, Lobby> = {
+  [Mode.BATTLE_ROYALE]: new Lobby(Mode.BATTLE_ROYALE),
+  [Mode.ENDURANCE]: new Lobby(Mode.ENDURANCE),
+};
+
+function findLobby(client: ws) {
+  return Object.values(lobbies).find((l) => l.list_players.some((p) => p.client === client));
+}
 
 const list_game: Games[] = [];
 
@@ -28,8 +35,8 @@ const wss = new WebSocketServer({
   },
 });
 
-async function broadcastLobbyUpdate() {
-  const lobby = lobby1;
+async function broadcastLobbyUpdate(mode: Mode) {
+  const lobby = lobbies[mode];
   // Le compte à rebours n'avance qu'à partir de 2 joueurs
   if (lobby.list_players.length <= 1) {
     lobby.resetTimer();
@@ -41,11 +48,11 @@ async function broadcastLobbyUpdate() {
   }
 
   // Nouveau lobby tout de suite : personne n'entre ni ne sort de la partie pendant sa création
-  lobby1 = new Lobby(Mode.BATTLE_ROYALE);
+  lobbies[mode] = new Lobby(mode);
   const game = new Games(lobby.mode, [...lobby.list_players], lobby.code_lobby);
   // Enregistrée tout de suite : un joueur qui ferme l'onglet pendant la création est bien vu
   list_game.push(game);
-  const responseGame = await createGame("BATTLEROYAL", game.list_players.length);
+  const responseGame = await createGame(mode === Mode.ENDURANCE ? "ENDURANCE" : "BATTLEROYAL", game.list_players.length);
   game.id = responseGame?.id ?? null;
   await Promise.all([
     game.load_Sentences(),
@@ -56,12 +63,14 @@ async function broadcastLobbyUpdate() {
   broadcast(game.list_players, { type: "game_load", game });
 }
 
-// Chaque seconde : décompte du lobby puis envoi de son état
+// Chaque seconde : décompte de chaque lobby puis envoi de son état
 setInterval(() => {
-  if (lobby1.timeBeforeStart > 0) {
-    lobby1.timeBeforeStart--;
+  for (const mode of Object.values(Mode)) {
+    if (lobbies[mode].timeBeforeStart > 0) {
+      lobbies[mode].timeBeforeStart--;
+    }
+    broadcastLobbyUpdate(mode).catch(console.error);
   }
-  broadcastLobbyUpdate().catch(console.error);
 }, 1000);
 
 async function createGame(mode: "ENDURANCE" | "BATTLEROYAL", nbPlayer: number) {
@@ -127,9 +136,10 @@ wss.on("connection", (ws, request) => {
   ws.on("error", console.error);
 
   ws.on("close", () => {
-    const lobbyPlayer = lobby1.list_players.find((p) => p.client === client);
-    if (lobbyPlayer) {
-      lobby1.deleteplayer(lobbyPlayer);
+    const lobby = findLobby(client);
+    const lobbyPlayer = lobby?.list_players.find((p) => p.client === client);
+    if (lobby && lobbyPlayer) {
+      lobby.deleteplayer(lobbyPlayer);
     }
 
     const game = list_game.find((g) => g.list_players.some((p) => p.client === client));
@@ -152,31 +162,42 @@ wss.on("connection", (ws, request) => {
 
 
       if (data.type === "connect_lobby") {
-        const player = lobby1.list_players.find((p) => p.id === user.id);
+        // Mode inconnu ou absent : Battle Royale, comme avant
+        const mode = Object.values(Mode).includes(data.mode) ? (data.mode as Mode) : Mode.BATTLE_ROYALE;
+        const lobby = lobbies[mode];
+        // Un joueur n'attend que dans un lobby à la fois
+        for (const other of Object.values(lobbies)) {
+          const old = other.list_players.find((p) => p.id === user.id);
+          if (other !== lobby && old) other.deleteplayer(old);
+        }
+        const player = lobby.list_players.find((p) => p.id === user.id);
         if (player === undefined) {
           const new_player = new Player(user.id, user.name, client);
-          lobby1.addplayer(new_player);
+          lobby.addplayer(new_player);
         }
-        ws.send(JSON.stringify({ type: "lobby_update", lobby: lobby1 }));
+        ws.send(JSON.stringify({ type: "lobby_update", lobby }));
       }
 
       if (data.type === "exit_lobby") {
-        const player = lobby1.list_players.find((p) => p.id === user.id);
-        if (player) {
-          lobby1.deleteplayer(player);
+        for (const lobby of Object.values(lobbies)) {
+          const player = lobby.list_players.find((p) => p.id === user.id);
+          if (player) {
+            lobby.deleteplayer(player);
+          }
         }
       }
 
-      if (data.type === "sendmessage" && typeof data.message === "string" && data.message) {
+      const chatLobby = findLobby(client);
+      if (data.type === "sendmessage" && chatLobby && typeof data.message === "string" && data.message) {
         const new_message = new Message(
           data.message.slice(0, 300),
           user.id,
           user.name,
         );
-        lobby1.list_message.push(new_message);
+        chatLobby.list_message.push(new_message);
         // Le chat est renvoyé à tout le lobby chaque seconde : on ne garde que les 50 derniers
-        lobby1.list_message = lobby1.list_message.slice(-50);
-        ws.send(JSON.stringify({ type: "lobby_update", lobby: lobby1 }));
+        chatLobby.list_message = chatLobby.list_message.slice(-50);
+        ws.send(JSON.stringify({ type: "lobby_update", lobby: chatLobby }));
       }
 
       if (data.type === "connect_game" && data.gameId) {
