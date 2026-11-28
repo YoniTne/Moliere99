@@ -6,11 +6,13 @@
  *
  * Crée :
  *   - ~100 phrases (grammaire, vocabulaire, orthographe)
+ *   - les leçons du mode Apprendre (prisma/lessons.ts)
  */
 
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import pg from "pg";
+import { LESSONS } from "./lessons.js";
 
 // ─── Setup ───────────────────────────────────────────────────────────────────
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
@@ -3438,6 +3440,30 @@ async function main() {
   });
 
   console.log(`✅ ${SENTENCES.length} phrases insérées`);
+
+  console.log("🌱 Insertion des leçons...");
+  // Upsert et pas deleteMany : supprimer une leçon effacerait la progression des joueurs (cascade)
+  for (const [position, l] of LESSONS.entries()) {
+    const data = {
+      position,
+      title: l.title,
+      icon: l.icon,
+      rule: l.rule,
+      tip: l.tip,
+      examples: l.examples,
+    };
+    // Exercices réécrits à chaque seed : rien ne pointe vers eux
+    const exercises = {
+      deleteMany: {},
+      create: l.exercises.map((e, i) => ({ ...e, position: i })),
+    };
+    await prisma.lesson.upsert({
+      where: { id: l.id },
+      create: { id: l.id, ...data, exercises: { create: exercises.create } },
+      update: { ...data, exercises },
+    });
+  }
+  console.log(`✅ ${LESSONS.length} leçons insérées`);
 
   const sentenceCount = await prisma.sentences.count();
   console.log(`\n📋 Résumé :`);
