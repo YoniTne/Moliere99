@@ -186,6 +186,8 @@ function submitCorrection(timeout: boolean = false) {
     type: "reponse_sentences",
     answer: text,
     gameId: GameData.value?.codeId,
+    // Le serveur ignore une réponse arrivée après qu'il a passé la phrase
+    sentence: currentNumberSentences.value,
   });
   ws?.send(data);
 }

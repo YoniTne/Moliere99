@@ -125,6 +125,53 @@ function finishPlayer(game: Games, player: Player) {
   }
 }
 
+function send(player: Player, message: object) {
+  if (player.client.readyState === ws.OPEN) {
+    player.client.send(JSON.stringify(message));
+  }
+}
+
+// Réponse d'un joueur, envoyée par lui ou forcée par le serveur quand le temps est écoulé
+function handleAnswer(game: Games, player: Player, answer: string) {
+  if (player.finish) return;
+  game.submitAnswer(player, answer);
+
+  broadcast(game.list_players, {
+    type: "update_score",
+    list_players: game.list_players,
+  });
+
+  const index = game.list_sentences.findIndex(
+    (s) => s.numberSentences === player.currentSentence?.numberSentences,
+  );
+  const new_sentences = game.list_sentences[index + 1];
+
+  // Fin pour ce joueur : plus de phrases, ou plus de vies en Endurance
+  const out = player.state === "eliminated";
+  if (out || !new_sentences) {
+    finishPlayer(game, player);
+    send(player, { type: "classement_game", result_player: player, result_game: game });
+  } else {
+    player.changecurrentSentence(new_sentences);
+    send(player, { type: "new_sentences", sentences: player.currentSentence });
+  }
+
+  send(player, { type: "game_update", game });
+}
+
+// Temps de réponse côté serveur : sans lui, un joueur qui ne répond plus bloquait la fin de partie
+const ANSWER_TIME_MS = 30_000;
+const LATENCY_GRACE_MS = 3_000; // le navigateur envoie lui-même sa réponse à 30 s
+setInterval(() => {
+  for (const game of list_game) {
+    for (const player of game.list_players) {
+      if (!player.finish && player.timeOnSentence() > ANSWER_TIME_MS + LATENCY_GRACE_MS) {
+        handleAnswer(game, player, " ");
+      }
+    }
+  }
+}, 1000);
+
 // Gestion de la connexion WebSocket
 wss.on("connection", (ws, request) => {
 
@@ -240,50 +287,16 @@ wss.on("connection", (ws, request) => {
         data.answer
       ) {
         const game = list_game.find((p) => p.codeId === data.gameId);
-        if (game) {
-          const player = game.list_players.find((p) => p.id === user.id);
-          if (player) {
-            player.client = client;
-
-            game.submitAnswer(player, data.answer);
-
-            broadcast(game.list_players, {
-              type: "update_score",
-              list_players: game.list_players,
-            });
-            let IdcurrentSentencesPlayer: number = game.list_sentences.findIndex(
-              (s) =>
-                s.numberSentences === player.currentSentence?.numberSentences,
-            );
-
-            IdcurrentSentencesPlayer = IdcurrentSentencesPlayer + 1;
-            const new_sentences = game.list_sentences[IdcurrentSentencesPlayer];
-
-            // Fin pour ce joueur : plus de phrases, ou plus de vies en Endurance
-            const out = player.state === "eliminated";
-            if (out || IdcurrentSentencesPlayer >= game.list_sentences.length) {
-              finishPlayer(game, player);
-              ws.send(
-                JSON.stringify({
-                  type: "classement_game",
-                  result_player: player,
-                  result_game: game,
-                }),
-              );
-            }
-
-            if (new_sentences && !out) {
-              player.changecurrentSentence(new_sentences);
-              ws.send(
-                JSON.stringify({
-                  type: "new_sentences",
-                  sentences: player.currentSentence,
-                }),
-              );
-            }
-          }
-
-          ws.send(JSON.stringify({ type: "game_update", game: game }));
+        const player = game?.list_players.find((p) => p.id === user.id);
+        // Réponse à une autre phrase (arrivée après le temps écoulé) : ignorée
+        if (
+          game &&
+          player &&
+          (data.sentence === undefined ||
+            data.sentence === player.currentSentence?.numberSentences)
+        ) {
+          player.client = client;
+          handleAnswer(game, player, data.answer);
         }
       }
     } catch (error) {

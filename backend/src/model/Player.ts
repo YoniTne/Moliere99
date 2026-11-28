@@ -59,6 +59,11 @@ export class Player {
       .join("");
   }
 
+  // Temps passé sur la phrase en cours (ms), 0 avant la première
+  public timeOnSentence() {
+    return this.currentSentence ? Date.now() - this.#sentenceStart : 0;
+  }
+
   public changecurrentSentence(sentence: Sentences) {
     this.currentSentence = sentence;
     this.#sentenceStart = Date.now();
