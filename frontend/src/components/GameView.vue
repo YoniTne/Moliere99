@@ -7,7 +7,6 @@ interface Game {
   codeId: string;
   mode: string;
   list_players: Player[];
-  totalSentences: number;
 }
 
 interface Player {
@@ -18,6 +17,7 @@ interface Player {
   state: "you" | "eliminated" | "normal";
   rank: number;
   lives: number;
+  gauge: number;
   currentSentences: Sentences;
   responses: Record<
     number,
@@ -40,7 +40,6 @@ let timerInterval: ReturnType<typeof setInterval> | null = null;
 const GameData = ref<Game | null>(null);
 const currentPlayer = ref<Player | null>(null);
 
-let totalSentences = ref<number>(GameData.value?.totalSentences ?? 0);
 let currentNumberSentences = ref<number>(
   currentPlayer.value?.currentSentences?.numberSentences ?? 0,
 );
@@ -76,11 +75,6 @@ onMounted(() => {
       }
       GameData.value = data.game;
 
-      if (GameData.value) {
-        GameData.value.totalSentences = data.game.list_sentences.length;
-        totalSentences.value = GameData.value.totalSentences;
-      }
-
       const player = GameData.value?.list_players.find(
         (p: Player) => p.id === currentPlayer.value?.id,
       );
@@ -103,10 +97,16 @@ onMounted(() => {
         currentPlayer.value.currentSentences = new_sentences;
 
         currentNumberSentences.value = new_sentences.numberSentences;
+        scrambled.value = "";
 
         // Reset timer for the new sentence
         timeLeft.value = totalTime;
       }
+    }
+
+    // Battle Royale : un adversaire a répondu juste et nous attaque
+    if (data.type === "attack" && typeof data.from === "string") {
+      showAttack(data.from, data.effect === "scramble" ? "scramble" : "blur");
     }
 
     if (
@@ -166,10 +166,45 @@ const timerDashOffset = computed(() => {
   return circumference - (timeLeft.value / totalTime) * circumference;
 });
 
-const progressPercent = computed(() => {
-  if (!totalSentences || !currentNumberSentences) return "0%";
-  return `${(currentNumberSentences.value / totalSentences.value) * 100}%`;
-});
+const isBattleRoyale = computed(() => GameData.value?.mode === "Battle royale");
+const myGauge = computed(
+  () =>
+    GameData.value?.list_players.find((p) => p.id === currentPlayer.value?.id)
+      ?.gauge ?? 0,
+);
+const gaugeColor = (gauge: number) =>
+  gauge >= 75 ? "bg-red-500" : gauge >= 50 ? "bg-orange-500" : "bg-primary";
+
+// Effet d'attaque : phrase floue ou lettres mélangées pendant quelques secondes
+const ATTACK_MS = 4000;
+const attackFrom = ref<string | null>(null);
+const attackEffect = ref<"blur" | "scramble" | null>(null);
+const scrambled = ref("");
+let attackTimeout: ReturnType<typeof setTimeout> | null = null;
+
+function scramble(text: string) {
+  return text.replace(/\p{L}+/gu, (word) =>
+    [...word].sort(() => Math.random() - 0.5).join(""),
+  );
+}
+
+function showAttack(from: string, effect: "blur" | "scramble") {
+  attackFrom.value = from;
+  attackEffect.value = effect;
+  scrambled.value = scramble(currentPlayer.value?.currentSentences?.content ?? "");
+  if (attackTimeout) clearTimeout(attackTimeout);
+  attackTimeout = setTimeout(() => {
+    attackFrom.value = null;
+    attackEffect.value = null;
+  }, ATTACK_MS);
+}
+
+// Lettres mélangées : seulement sur la phrase visée, pas sur la suivante
+const displayedSentence = computed(() =>
+  attackEffect.value === "scramble" && scrambled.value
+    ? scrambled.value
+    : currentPlayer.value?.currentSentences?.content,
+);
 
 function submitCorrection(timeout: boolean = false) {
   let text = correction.value.trim();
@@ -318,6 +353,15 @@ onUnmounted(() => {
               <p v-else class="text-[10px] text-primary font-bold">
                 {{ player.points }} pts
               </p>
+              <div
+                v-if="isBattleRoyale && player.state !== 'eliminated'"
+                class="h-1 w-full bg-slate-200 rounded-full overflow-hidden mt-1"
+              >
+                <div
+                  :class="['h-full transition-all', gaugeColor(player.gauge)]"
+                  :style="{ width: `${player.gauge}%` }"
+                ></div>
+              </div>
             </div>
           </div>
         </div>
@@ -383,10 +427,20 @@ onUnmounted(() => {
               <path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z" />
             </svg>
           </div>
-          <h1
-            class="text-xl md:text-2xl lg:text-4xl font-extrabold leading-tight max-w-2xl mb-5 md:mb-8"
+          <p
+            v-if="attackFrom"
+            role="status"
+            class="mb-3 px-4 py-2 rounded-xl bg-red-500 text-white font-extrabold animate-bounce"
           >
-            « {{ currentPlayer?.currentSentences?.content }}»
+            ⚔️ {{ attackFrom }} vous attaque !
+          </p>
+          <h1
+            :class="[
+              'text-xl md:text-2xl lg:text-4xl font-extrabold leading-tight max-w-2xl mb-5 md:mb-8 transition',
+              attackEffect === 'blur' ? 'blur-sm' : '',
+            ]"
+          >
+            « {{ displayedSentence }}»
           </h1>
 
           <!-- Input + bouton : correcteur du navigateur coupé, sinon il souligne les fautes -->
@@ -422,21 +476,25 @@ onUnmounted(() => {
               <div class="flex justify-between mb-1.5">
                 <span
                   class="text-xs font-extrabold uppercase tracking-widest text-slate-500"
-                  >Progression</span
+                  >{{ isBattleRoyale ? "Danger" : "Progression" }}</span
                 >
-                <span v-if="isEndurance" class="text-xs font-extrabold text-slate-900"
+                <span class="text-xs font-extrabold text-slate-900"
                   >Question {{ currentNumberSentences }}</span
                 >
-                <span v-else class="text-xs font-extrabold text-slate-900"
-                  >Question {{ currentNumberSentences }}/{{
-                    totalSentences
-                  }}</span
-                >
               </div>
-              <div class="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
+              <!-- Battle Royale : l'écran se remplit à chaque faute et attaque, éliminé à 100 % -->
+              <div
+                v-if="isBattleRoyale"
+                class="h-3 w-full bg-slate-200 rounded-full overflow-hidden"
+                role="meter"
+                aria-label="Jauge de danger"
+                :aria-valuenow="myGauge"
+                aria-valuemin="0"
+                aria-valuemax="100"
+              >
                 <div
-                  class="h-full bg-primary transition-all"
-                  :style="{ width: progressPercent }"
+                  :class="['h-full transition-all', gaugeColor(myGauge)]"
+                  :style="{ width: `${myGauge}%` }"
                 ></div>
               </div>
             </div>
