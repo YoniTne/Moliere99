@@ -23,25 +23,34 @@ export class Games {
   ): Promise<Sentences[]> {
     try {
       const apiUrl = process.env.PUBLIC_API_URL || "http://localhost:6543";
-      const res = await fetch(`${apiUrl}/sentences/${difficulty}`);
+      // Endurance : toutes les phrases, de la plus facile à la plus dure
+      const endurance = this.mode === Mode.ENDURANCE;
+      const difficulties = endurance ? [1, 2, 3, 4, 5] : [difficulty];
+      let picked: any[] = [];
 
-      if (res.ok) {
+      for (const d of difficulties) {
+        const res = await fetch(`${apiUrl}/sentences/${d}`);
+        if (!res.ok) {
+          console.error(`Chargement des phrases impossible: ${res.status}`);
+          continue;
+        }
         const result: any[] = await res.json();
         // Tirage au hasard : l'API renvoie toujours les phrases dans le même ordre
-        const picked = result
-          .filter((s) => s.content)
-          .map((s) => ({ s, r: Math.random() }))
-          .sort((a, b) => a.r - b.r)
-          .slice(0, numberSentences);
-        this.list_sentences = picked.map(
-          ({ s }, i) =>
-            new Sentences(s.id, s.content, s.category, s.difficulty, i + 1),
+        picked.push(
+          ...result
+            .filter((s) => s.content)
+            .map((s) => ({ s, r: Math.random() }))
+            .sort((a, b) => a.r - b.r)
+            .map(({ s }) => s),
         );
-        // Les réponses doivent être chargées avant la première proposition
-        await Promise.all(this.list_sentences.map((s) => s.get_reponse()));
-      } else {
-        console.error(`Chargement des phrases impossible: ${res.status}`);
       }
+      if (!endurance) picked = picked.slice(0, numberSentences);
+
+      this.list_sentences = picked.map(
+        (s, i) => new Sentences(s.id, s.content, s.category, s.difficulty, i + 1),
+      );
+      // Les réponses doivent être chargées avant la première proposition
+      await Promise.all(this.list_sentences.map((s) => s.get_reponse()));
       return this.list_sentences;
     } catch (error) {
       console.error("Chargement des phrases impossible:", error);
@@ -70,12 +79,25 @@ export class Games {
         this.list_players.reduce((sum, p) => sum + p.elo, 0) /
         this.list_players.length;
       for (const player of this.list_players) {
-        player.updateXpElo(this.list_players.length, eloAverage);
+        player.updateXpElo(
+          this.list_players.length,
+          eloAverage,
+          this.mode === Mode.ENDURANCE ? 1.5 : 1,
+        );
         player.saveHistory(this.id, player.id);
         player.updateUserStats(player.id);
       }
     }
     return ended;
+  }
+
+  public submitAnswer(player: Player, response: string) {
+    const correct = player.addSubmit(response);
+    // Endurance : chaque faute (ou temps écoulé) coûte une vie
+    if (this.mode === Mode.ENDURANCE && correct === false && --player.lives <= 0) {
+      player.state = "eliminated";
+    }
+    this.updateRanking();
   }
 
   public updateRanking() {

@@ -245,8 +245,7 @@ wss.on("connection", (ws, request) => {
           if (player) {
             player.client = client;
 
-            player.addSubmit(data.answer);
-            game.updateRanking();
+            game.submitAnswer(player, data.answer);
 
             broadcast(game.list_players, {
               type: "update_score",
@@ -260,7 +259,9 @@ wss.on("connection", (ws, request) => {
             IdcurrentSentencesPlayer = IdcurrentSentencesPlayer + 1;
             const new_sentences = game.list_sentences[IdcurrentSentencesPlayer];
 
-            if (IdcurrentSentencesPlayer >= game.list_sentences.length) {
+            // Fin pour ce joueur : plus de phrases, ou plus de vies en Endurance
+            const out = player.state === "eliminated";
+            if (out || IdcurrentSentencesPlayer >= game.list_sentences.length) {
               finishPlayer(game, player);
               ws.send(
                 JSON.stringify({
@@ -271,7 +272,7 @@ wss.on("connection", (ws, request) => {
               );
             }
 
-            if (new_sentences) {
+            if (new_sentences && !out) {
               player.changecurrentSentence(new_sentences);
               ws.send(
                 JSON.stringify({
