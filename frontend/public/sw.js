@@ -1,5 +1,5 @@
-// v2 : l'activation supprime l'ancien cache (pages personnelles et réponses en erreur)
-const CACHE_NAME = "moliere99-v2";
+// v3 : l'activation supprime l'ancien cache (CSS de dev périmé qui masquait des classes)
+const CACHE_NAME = "moliere99-v3";
 
 // Assets to cache on install
 const PRECACHE_URLS = [
@@ -39,8 +39,9 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   if (url.origin !== self.location.origin) return;
 
-  // Static assets (images, fonts, css, js) → cache-first
-  if (/\.(png|jpg|svg|webp|woff2?|ttf|css|js)$/i.test(url.pathname)) {
+  // Cache-first seulement pour ce qui ne change jamais à la même adresse :
+  // les fichiers hachés du build (/_astro/) et les icônes. En dev, /src/... change à chaque modification.
+  if (url.pathname.startsWith("/_astro/") || url.pathname.startsWith("/icons/")) {
     event.respondWith(
       caches.match(event.request).then((cached) => {
         return (
