@@ -164,7 +164,7 @@ const parts = computed(() => current.value?.sentence.split("___") ?? []);
         :class="[
           'w-20 h-20 rounded-full flex items-center justify-center border-b-8 transition-transform',
           completed.includes(l.id)
-            ? 'bg-amber-400 border-amber-600 text-white hover:scale-105'
+            ? 'bg-orange-500 border-orange-700 text-white hover:scale-105'
             : isUnlocked(i)
               ? 'bg-primary border-primary-dark text-white hover:scale-105'
               : 'bg-slate-200 border-slate-300 text-slate-400 cursor-not-allowed',
