@@ -286,6 +286,88 @@ server.get<{ Params: { difficulty: string; category?: string } }>(
   },
 );
 
+/* Retourne les leçons du mode Apprendre, dans l'ordre de déblocage */
+server.get("/lessons", async (request, reply) => {
+  try {
+    const lessons = await prisma.lesson.findMany({
+      orderBy: { position: "asc" },
+      include: {
+        exercises: {
+          orderBy: { position: "asc" },
+          // Réponses envoyées : vérifiées dans le navigateur, une leçon ne rapporte ni XP ni Elo
+          select: { sentence: true, choices: true, answer: true, explanation: true },
+        },
+      },
+    });
+    reply.send(lessons);
+  } catch (err) {
+    reply.status(500).send({ error: "Failed to fetch lessons" });
+  }
+});
+
+/* Retourne les leçons réussies par l'utilisateur connecté */
+server.get("/lessons/progress", async (request, reply) => {
+  const session = await getSession(request);
+  if (!session) {
+    return reply.status(401).send({ error: "Not authenticated" });
+  }
+
+  try {
+    const progress = await prisma.lessonProgress.findMany({
+      where: { userId: session.user.id },
+      select: { lessonId: true },
+    });
+    reply.send(progress.map((p) => p.lessonId));
+  } catch (err) {
+    reply.status(500).send({ error: "Failed to fetch progress" });
+  }
+});
+
+/* Marque une leçon comme réussie pour l'utilisateur connecté */
+server.post<{ Params: { id: string } }>(
+  "/lessons/:id/complete",
+  async (request, reply) => {
+    const session = await getSession(request);
+    if (!session) {
+      return reply.status(401).send({ error: "Not authenticated" });
+    }
+
+    try {
+      const lesson = await prisma.lesson.findUnique({
+        where: { id: request.params.id },
+        select: { position: true },
+      });
+      if (!lesson) {
+        return reply.status(404).send({ error: "Lesson not found" });
+      }
+
+      // Pas de saut de leçon : la précédente doit être réussie
+      if (lesson.position > 0) {
+        const previous = await prisma.lessonProgress.findFirst({
+          where: {
+            userId: session.user.id,
+            lesson: { position: lesson.position - 1 },
+          },
+        });
+        if (!previous) {
+          return reply.status(403).send({ error: "Lesson locked" });
+        }
+      }
+
+      await prisma.lessonProgress.upsert({
+        where: {
+          userId_lessonId: { userId: session.user.id, lessonId: request.params.id },
+        },
+        create: { userId: session.user.id, lessonId: request.params.id },
+        update: {},
+      });
+      reply.status(204).send();
+    } catch (err) {
+      reply.status(500).send({ error: "Failed to save progress" });
+    }
+  },
+);
+
 const start = async () => {
   try {
     await server.listen({ port: 6543, host: "0.0.0.0" });
