@@ -18,10 +18,11 @@ model user {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  sessions    session[]
-  accounts    account[]
-  stats       PlayerStats?
-  gameHistory GameHistory[]
+  sessions       session[]
+  accounts       account[]
+  stats          PlayerStats?
+  gameHistory    GameHistory[]
+  lessonProgress LessonProgress[]
 
   @@map("user")
 }
@@ -124,6 +125,47 @@ model PlayerStats {
   user user @relation(fields: [idUser], references: [id], onDelete: Cascade)
 
   @@map("player_stats")
+}
+
+model Lesson {
+  id       String   @id // identifiant lisible, ex. "a-a"
+  position Int      @unique // ordre de déblocage
+  title    String
+  icon     String // nom d'icône Material Symbols
+  rule     String
+  tip      String
+  examples String[]
+
+  exercises LessonExercise[]
+  progress  LessonProgress[]
+
+  @@map("lessons")
+}
+
+model LessonExercise {
+  id          Int      @id @default(autoincrement())
+  position    Int
+  sentence    String // "___" marque le trou à compléter
+  choices     String[]
+  answer      String
+  explanation String
+
+  lessonId String
+  lesson   Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@map("lesson_exercises")
+}
+
+model LessonProgress {
+  completedAt DateTime @default(now())
+
+  userId   String
+  user     user   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId String
+  lesson   Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@id([userId, lessonId])
+  @@map("lesson_progress")
 }
 
 enum category {
