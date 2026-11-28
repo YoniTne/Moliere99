@@ -36,7 +36,9 @@ onMounted(() => {
   sessionStorage.clear();
   ws.onopen = async () => {
     user.value = await fetchUserSession();
-    ws?.send(JSON.stringify({ type: "connect_lobby" }));
+    // Mode choisi sur /gamemode (Battle Royale si absent)
+    const mode = new URLSearchParams(window.location.search).get("mode");
+    ws?.send(JSON.stringify({ type: "connect_lobby", mode }));
   };
   // Le serveur refuse les connexions sans session : on renvoie vers la connexion
   ws.onclose = async () => {
