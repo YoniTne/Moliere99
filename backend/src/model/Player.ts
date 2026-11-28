@@ -11,6 +11,8 @@ export class Player {
   finish: boolean;
   state: "winner" | "normal" | "eliminated" = "normal";
   lives = 3; // ne baisse qu'en Endurance
+  gauge = 0; // Battle Royale : écran qui se remplit, éliminé à 100
+  eliminationOrder: number | null = null; // 1 = premier éliminé, pour classer les éliminés
 
   precision: string;
   avgTime: number;
@@ -57,6 +59,11 @@ export class Player {
       .split(" ")
       .map((word) => word.charAt(0).toUpperCase())
       .join("");
+  }
+
+  // Temps passé sur la phrase en cours (ms), 0 avant la première
+  public timeOnSentence() {
+    return this.currentSentence ? Date.now() - this.#sentenceStart : 0;
   }
 
   public changecurrentSentence(sentence: Sentences) {
